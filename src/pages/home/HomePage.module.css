@@ -32,6 +32,8 @@
   min-width: 0;
   min-height: 0;
   padding: var(--spacing-8) var(--layout-page-margin);
+  /* 2026-11-29 사용자 요청: 본문(달력 쪽)은 흰 바탕 */
+  background: var(--bg-surface);
 }
 
 .calendarSection {
