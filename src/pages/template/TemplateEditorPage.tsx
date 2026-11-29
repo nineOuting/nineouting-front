@@ -125,8 +125,9 @@ export default function TemplateEditorPage() {
         }
         setTemplates(list);
         const source = list.find(({ templateId: id }) => id === (editingId ?? Number(copyFrom)));
-        // QA 64 기본 양식은 내 기본 양식으로 고친다. 공유받은 양식만 고칠 수 없다
-        if (editingId !== null && (!source || source.shared)) {
+        // QA 64 기본 양식은 내 기본 양식으로 고친다. 공유받은 양식만 고칠 수 없다.
+        // 워크스페이스 양식은 그 워크스페이스 소유자가 고친다 (2026-11-29, 소유자 확인은 저장할 때 서버가)
+        if (editingId !== null && (!source || (source.shared && !source.workspaceId))) {
           setToast({ text: '고칠 수 없는 양식이에요.', variant: 'error' });
         }
         setDraft(

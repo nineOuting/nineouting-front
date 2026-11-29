@@ -99,7 +99,7 @@ const toAccess = (scope: FolderAccessScope): FolderAccess => (scope === 'ALL' ? 
 /** REQ-029 내가 참여 중인 워크스페이스 */
 export async function listMyWorkspaces(): Promise<WorkspaceSummary[]> {
   const items = await request<WorkspaceResponse[]>('GET', '/api/workspaces');
-  return items.map(({ workspaceId, name }) => ({ workspaceId, name }));
+  return items.map(({ workspaceId, name, myRole }) => ({ workspaceId, name, isOwner: myRole === 'OWNER' }));
 }
 
 /** REQ-031 새 워크스페이스. 만든 사람이 소유자가 된다 */

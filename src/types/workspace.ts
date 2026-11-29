@@ -3,6 +3,8 @@ import type { Member } from './meeting';
 export interface WorkspaceSummary {
   workspaceId: number;
   name: string;
+  /** 내가 소유자인지 (워크스페이스 양식 편집 권한 등). 목록 조회에서만 채운다 */
+  isOwner?: boolean;
 }
 
 /** REQ-128 멤버별 폴더 접근 권한 */
