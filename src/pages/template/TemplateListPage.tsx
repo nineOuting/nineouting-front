@@ -70,7 +70,7 @@ function TemplateCard({
   // 워크스페이스 양식은 소유자에게는 고칠 수 있는 양식 (2026-11-29). 소유자가 아니면 onEdit이 없다
   const isReadOnly = Boolean(template.shared) && !onEdit;
   // 워크스페이스 양식 카드 (2026-11-29 사용자 요청): 제목 "{워크스페이스 이름} 기본 양식",
-  // 아래 칩 "{워크스페이스 이름} 워크스페이스" + "공유 양식". 이름을 못 받으면 양식 이름 그대로
+  // 아래 칩 "{워크스페이스 이름}" + "공유 양식". 썸네일 종이 제목도 같은 제목. 이름을 못 받으면 양식 이름 그대로
   const isWorkspaceTemplate = Boolean(template.workspaceId);
   const title = isWorkspaceTemplate && workspaceName ? `${workspaceName} 기본 양식` : template.name;
   const menuItems = isReadOnly
@@ -96,7 +96,7 @@ function TemplateCard({
         {/* 실제 양식(항목, 글자 크기와 색, 여백, 머리말, 배경)을 줄여 보여 준다. 회의 대기 양식 카드와 같은 종이 */}
         <span className={styles.cardPage} aria-hidden="true">
           <TemplatePaper
-            name={template.name}
+            name={title}
             items={template.items}
             layout={template.layout}
             scale={CARD_PAGE_WIDTH / PAPER_WIDTH}
@@ -159,7 +159,7 @@ function TemplateCard({
               {template.isDefault
                 ? '기본 양식'
                 : template.workspaceId
-                  ? `${workspaceName ?? ''} 워크스페이스`.trim()
+                  ? (workspaceName ?? '워크스페이스')
                   : '공유 양식'}
             </span>
           )}
