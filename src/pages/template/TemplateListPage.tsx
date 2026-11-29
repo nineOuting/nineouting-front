@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import { createMinutesTemplate, deleteMinutesTemplate, listMinutesTemplates, setTemplateFavorite } from '../../api/minutes';
+import { listMyWorkspaces } from '../../api/workspace';
 import addIcon from '../../assets/icons/add-sm.svg';
 import copyIcon from '../../assets/icons/copy.svg';
 import deleteIcon from '../../assets/icons/delete.svg';
@@ -15,6 +16,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import Icon from '../../components/Icon';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import type { MinutesTemplate } from '../../types/template';
+import type { WorkspaceSummary } from '../../types/workspace';
 import TemplatePaper, { PAPER_WIDTH } from '../meeting/TemplatePaper';
 import ActionMenu from '../workspace/ActionMenu';
 import TemplateImportModal from './TemplateImportModal';
@@ -35,6 +37,10 @@ interface TemplateCardProps {
   onEdit?: () => void;
   onDuplicate: () => void;
   onDelete?: () => void;
+  /** 워크스페이스 양식이면 그 워크스페이스 이름 (카드 아래 "{이름} 양식") */
+  workspaceName?: string;
+  /** 고칠 수 없는 워크스페이스 양식을 눌렀을 때 (소유자가 아닌 멤버) */
+  onLockedEdit?: () => void;
 }
 
 /** 디자인 TemplateListPage 카드 "11/10 수정". 수정 시각이 없으면 항목 개수 */
@@ -47,13 +53,26 @@ function modifiedLabel(template: MinutesTemplate) {
 }
 
 /** 디자인 Version02 TemplateCard: 위 미리보기(회색 바탕 위 종이) + 즐겨찾기, 아래 이름·설명·구분 + 더보기 메뉴 */
-function TemplateCard({ template, onToggleFavorite, onEdit, onDuplicate, onDelete }: TemplateCardProps) {
+function TemplateCard({
+  template,
+  onToggleFavorite,
+  onEdit,
+  onDuplicate,
+  onDelete,
+  workspaceName,
+  onLockedEdit,
+}: TemplateCardProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuAnchorRef = useRef<HTMLButtonElement>(null);
   const closeMenu = useCallback(() => setIsMenuOpen(false), []);
   // 공유받은 양식(REQ-199)은 고칠 수 없고 복제만 된다. 기본 양식은 카드를 누르면 내 기본 양식으로 고치고(QA 64),
   // ⋮ 메뉴는 복제만 둔다 (디자인 09 "기본 양식 ⋮ 메뉴", REQ-121)
-  const isReadOnly = Boolean(template.shared);
+  // 워크스페이스 양식은 소유자에게는 고칠 수 있는 양식 (2026-11-29). 소유자가 아니면 onEdit이 없다
+  const isReadOnly = Boolean(template.shared) && !onEdit;
+  // 워크스페이스 양식 카드 (2026-11-29 사용자 요청): 제목 "{워크스페이스 이름} 기본 양식",
+  // 아래 칩 "{워크스페이스 이름}" + "공유 양식". 썸네일 종이 제목도 같은 제목. 이름을 못 받으면 양식 이름 그대로
+  const isWorkspaceTemplate = Boolean(template.workspaceId);
+  const title = isWorkspaceTemplate && workspaceName ? `${workspaceName} 기본 양식` : template.name;
   const menuItems = isReadOnly
     ? [{ label: '복제해서 내 양식 만들기', icon: copyIcon, onSelect: onDuplicate }]
     : template.isDefault
@@ -70,13 +89,14 @@ function TemplateCard({ template, onToggleFavorite, onEdit, onDuplicate, onDelet
         type="button"
         className={styles.preview}
         aria-label={`${template.name} ${isReadOnly ? '복제해서 만들기' : '수정'}`}
-        onClick={isReadOnly ? onDuplicate : onEdit}
+        // 소유자가 아닌 멤버가 워크스페이스 양식을 누르면 안내만 (복제는 ⋮ 메뉴에서)
+        onClick={onLockedEdit ?? (isReadOnly ? onDuplicate : onEdit)}
         data-gtm={isReadOnly || !onEdit ? undefined : 'nn_template_edit_start'}
       >
         {/* 실제 양식(항목, 글자 크기와 색, 여백, 머리말, 배경)을 줄여 보여 준다. 회의 대기 양식 카드와 같은 종이 */}
         <span className={styles.cardPage} aria-hidden="true">
           <TemplatePaper
-            name={template.name}
+            name={title}
             items={template.items}
             layout={template.layout}
             scale={CARD_PAGE_WIDTH / PAPER_WIDTH}
@@ -95,7 +115,7 @@ function TemplateCard({ template, onToggleFavorite, onEdit, onDuplicate, onDelet
       </button>
       <div className={styles.info}>
         <div className={styles.nameRow}>
-          <p className={styles.name}>{template.name}</p>
+          <p className={styles.name}>{title}</p>
           <div className={styles.menuAnchor}>
             <button
               ref={menuAnchorRef}
@@ -129,11 +149,28 @@ function TemplateCard({ template, onToggleFavorite, onEdit, onDuplicate, onDelet
           {template.description || template.items.map(({ title }) => title).join(', ')}
         </p>
         <p className={styles.metaRow}>
-          <span className={[styles.kind, template.isDefault || isReadOnly ? styles.kindDefault : ''].filter(Boolean).join(' ')}>
-            {template.isDefault ? '기본 양식' : template.workspaceId ? '워크스페이스 양식' : template.shared ? '공유 양식' : '내 양식'}
-          </span>
+          {/* 2026-11-29 사용자 요청: 내 양식 카드는 "내 양식" 칩을 빼고 수정 날짜만 */}
+          {(template.isDefault || template.shared) && (
+            <span
+              className={[styles.kind, template.isDefault || isReadOnly || isWorkspaceTemplate ? styles.kindDefault : '']
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {template.isDefault
+                ? '기본 양식'
+                : template.workspaceId
+                  ? (workspaceName ?? '워크스페이스')
+                  : '공유 양식'}
+            </span>
+          )}
           <span className={styles.meta}>
-            {template.isDefault ? '기본 제공' : template.shared ? '워크스페이스 기본 양식' : modifiedLabel(template)}
+            {template.isDefault
+              ? '기본 제공'
+              : isWorkspaceTemplate
+                ? '공유 양식'
+                : template.shared
+                  ? '워크스페이스 기본 양식'
+                  : modifiedLabel(template)}
           </span>
         </p>
       </div>
@@ -150,6 +187,8 @@ export default function TemplateListPage() {
   const location = useLocation();
   // null이면 불러오는 중
   const [templates, setTemplates] = useState<MinutesTemplate[] | null>(null);
+  // 워크스페이스 양식의 이름, 소유자 여부. 못 받으면 비워 두고 고칠 수 없는 것으로 본다
+  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
   const [sortOrder, setSortOrder] = useState<SortOrder>('recent');
   const [deleting, setDeleting] = useState<MinutesTemplate | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -163,6 +202,9 @@ export default function TemplateListPage() {
     listMinutesTemplates()
       .then((list) => isCurrent && setTemplates(list))
       .catch((error: unknown) => isCurrent && setToast({ text: errorMessage(error), variant: 'error' }));
+    listMyWorkspaces()
+      .then((list) => isCurrent && setWorkspaces(list))
+      .catch(() => undefined);
     return () => {
       isCurrent = false;
     };
@@ -219,16 +261,30 @@ export default function TemplateListPage() {
   const defaults = sorted.filter(({ isDefault, shared }) => isDefault || shared);
   const mine = sorted.filter(({ isDefault, shared }) => !isDefault && !shared);
 
-  const renderCard = (template: MinutesTemplate) => (
-    <TemplateCard
-      key={template.templateId}
-      template={template}
-      onToggleFavorite={() => void toggleFavorite(template)}
-      onEdit={template.shared ? undefined : () => navigate(`/templates/${template.templateId}/edit`)}
-      onDuplicate={() => void duplicate(template)}
-      onDelete={template.isDefault || template.shared ? undefined : () => setDeleting(template)}
-    />
-  );
+  const renderCard = (template: MinutesTemplate) => {
+    // 워크스페이스 양식은 그 워크스페이스 소유자만 고친다 (2026-11-29 사용자 요청)
+    const workspace = template.workspaceId
+      ? workspaces.find(({ workspaceId }) => workspaceId === template.workspaceId)
+      : undefined;
+    const canEdit = !template.shared || Boolean(template.workspaceId && workspace?.isOwner);
+    const workspaceName = workspace?.name ?? '워크스페이스';
+    return (
+      <TemplateCard
+        key={template.templateId}
+        template={template}
+        workspaceName={workspace?.name}
+        onToggleFavorite={() => void toggleFavorite(template)}
+        onEdit={canEdit ? () => navigate(`/templates/${template.templateId}/edit`) : undefined}
+        onLockedEdit={
+          template.workspaceId && !canEdit
+            ? () => setToast({ text: `${workspaceName}의 소유주만 편집할 수 있습니다.`, variant: 'info' })
+            : undefined
+        }
+        onDuplicate={() => void duplicate(template)}
+        onDelete={template.isDefault || template.shared ? undefined : () => setDeleting(template)}
+      />
+    );
+  };
 
   useAppShell({ className: styles.page });
 
