@@ -46,7 +46,8 @@ import type { Member } from '../../types/meeting';
 import type { MinutesTemplate } from '../../types/template';
 import type { FolderAccess, FolderMeeting, FolderSummary, WorkspaceMember, WorkspaceSummary } from '../../types/workspace';
 import deleteIcon from '../../assets/icons/delete.svg';
-import groupIcon from '../../assets/icons/group-add-sm.svg';
+// 레거시 (2026-11-29): ⋮ 메뉴 [멤버 관리] 아이콘
+// import groupIcon from '../../assets/icons/group-add-sm.svg';
 import editIcon from '../../assets/icons/edit.svg';
 import ActionMenu from './ActionMenu';
 import CreateWorkspaceModal from './CreateWorkspaceModal';
@@ -497,11 +498,12 @@ export default function WorkspacePage() {
                 label="워크스페이스 메뉴"
                 anchorRef={moreAnchorRef}
                 onClose={() => setIsMoreOpen(false)}
-                // 피그마 프론트 "워크스페이스 ⋮ 메뉴" (REQ-163): 멤버 관리, 설정, 삭제는 소유자만. 멤버에게는 나가기만
+                // 피그마 프론트 "워크스페이스 ⋮ 메뉴" (REQ-163): 설정, 삭제는 소유자만. 멤버에게는 나가기만
                 items={[
                   ...(isOwner
                     ? [
-                        { label: '멤버 관리', icon: groupIcon, onSelect: () => setDialog({ type: 'members' }) },
+                        // 레거시 (2026-11-29 사용자 요청: 멤버 관리는 [멤버 N명]으로 연다): ⋮ 메뉴 [멤버 관리]
+                        // { label: '멤버 관리', icon: groupIcon, onSelect: () => setDialog({ type: 'members' }) },
                         { label: '워크스페이스 설정', icon: settingsIcon, onSelect: () => setDialog({ type: 'settings' }) },
                       ]
                     : []),
