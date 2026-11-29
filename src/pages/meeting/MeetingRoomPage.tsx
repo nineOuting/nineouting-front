@@ -1057,7 +1057,9 @@ export default function MeetingRoomPage() {
 
         <aside
           id="room-side-panel"
-          className={styles.sidePanel}
+          className={
+            !selectedDecision && sideTab === 'transcript' ? `${styles.sidePanel} ${styles.sidePanelTranscript}` : styles.sidePanel
+          }
           aria-label={selectedDecision ? '결정 근거' : sideTab === 'chat' ? '넵넵 AI' : '실시간 전사'}
         >
           {!selectedDecision && (
