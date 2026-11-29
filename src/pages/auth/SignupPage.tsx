@@ -20,6 +20,7 @@ import {
   EMAIL_RESEND_COOLDOWN_SECONDS,
   MESSAGES,
   NAME_MAX_LENGTH,
+  PASSWORD_DISALLOWED_REGEX,
   PASSWORD_REGEX,
   VERIFICATION_CODE_LENGTH,
   VERIFICATION_LOCK_SECONDS,
@@ -118,9 +119,9 @@ export default function SignupPage() {
   }, [codeCountdown.remaining]);
 
   const isPasswordValid = PASSWORD_REGEX.test(password);
-  // MSG-003. 조건 목록(8자, 영문, 숫자)이 모두 맞아도 특수문자, 공백, 한글이 있으면 가입할 수 없어
-  // 버튼만 꺼지고 이유가 안 보였다 (2026-11-29). 쓸 수 없는 글자는 바로, 나머지 조건은 칸을 벗어나면 알린다
-  const hasDisallowedChar = /[^A-Za-z\d]/.test(password);
+  // MSG-003. 조건 목록(8자, 영문, 숫자)이 모두 맞아도 쓸 수 없는 글자(공백, 한글)가 있으면 버튼만 꺼지고
+  // 이유가 안 보였다 (2026-11-29). 쓸 수 없는 글자는 바로, 나머지 조건은 칸을 벗어나면 알린다
+  const hasDisallowedChar = PASSWORD_DISALLOWED_REGEX.test(password);
   const passwordError =
     password && !isPasswordValid && (hasDisallowedChar || isPasswordTouched) ? MESSAGES.invalidPassword : undefined;
   const isPasswordMatched = password === passwordConfirm;

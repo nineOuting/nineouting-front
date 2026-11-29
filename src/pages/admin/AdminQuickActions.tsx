@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { adminApi, adminErrorMessage } from '../../api/admin';
+import { PASSWORD_REGEX } from '../../constants/auth';
 import styles from './AdminPage.module.css';
 
 // REQ-218 관리자 빠른 작업. 표를 직접 고치지 않고 각 서비스의 내부 기능을 불러
 // 비밀번호 해시, 이메일 중복 확인, 멤버 중복 같은 평소 규칙이 그대로 적용된다. 모두 감사 기록에 남는다
 
-// user-service 비밀번호 규칙과 같다 (PasswordPolicy): 8~64자, 영문과 숫자만, 각각 1자 이상
-const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,64}$/;
-const PASSWORD_RULE_MESSAGE = '8~64자, 영문과 숫자만 쓰고 각각 1자 이상 넣어 주세요';
+// 가입 화면과 같은 비밀번호 규칙 (user-service PasswordPolicy)
+const PASSWORD_RULE_MESSAGE = '8~64자, 영문과 숫자를 각각 1자 이상 넣어 주세요 (특수문자 가능, 공백과 한글 불가)';
 
 type Result = { ok: boolean; text: string };
 
@@ -36,7 +36,7 @@ function CreateUserForm({ onUnauthorized }: FormProps) {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const passwordError = password && !PASSWORD_RULE.test(password) ? PASSWORD_RULE_MESSAGE : '';
+  const passwordError = password && !PASSWORD_REGEX.test(password) ? PASSWORD_RULE_MESSAGE : '';
   const canSubmit = Boolean(email.trim() && name.trim() && password) && !passwordError && !busy;
 
   const submit = async (event: FormEvent) => {
