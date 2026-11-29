@@ -68,8 +68,9 @@ export default function MembersModal({
             error={inputError}
             onChange={(event) => onInputChange(event.target.value)}
           />
+          {/* 2026-11-29 사용자 요청: [멤버 추가] → [멤버 초대] (워크스페이스 멤버 관리 창) */}
           <Button type="submit" size="md">
-            멤버 추가
+            멤버 초대
           </Button>
         </form>
       )}

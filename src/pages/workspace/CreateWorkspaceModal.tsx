@@ -108,7 +108,7 @@ export default function CreateWorkspaceModal({ onClose }: CreateWorkspaceModalPr
     return (
       <Dialog
         title="새 워크스페이스 만들기"
-        description="1 / 2 · 이름을 정해 주세요"
+        description="이름을 정해 주세요"
         width="md"
         onClose={onClose}
         onSubmit={submitName}
@@ -141,7 +141,7 @@ export default function CreateWorkspaceModal({ onClose }: CreateWorkspaceModalPr
   return (
     <Dialog
       title="멤버 초대"
-      description="2 / 2 · 함께 쓸 멤버를 초대해요. 나중에 초대해도 돼요"
+      description="함께 쓸 멤버를 초대해요. 나중에 초대해도 돼요"
       width="md"
       onClose={() => goToWorkspace(created)}
       onSubmit={sendInvites}
