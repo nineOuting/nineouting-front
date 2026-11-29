@@ -15,6 +15,7 @@ import { listFavorites, listFolders, listMyWorkspaces, setFavorite } from '../..
 import { useAppShell } from '../../components/useAppShell';
 // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
 // import Button from '../../components/Button';
+import unknownCharacter from '../../assets/characters/unknown.svg';
 import EmptyState from '../../components/EmptyState';
 import Skeleton from '../../components/Skeleton';
 import Toast, { type ToastMessage } from '../../components/Toast';
@@ -32,6 +33,8 @@ import type { FolderOption } from './ProjectFilter';
 import WritingMinutesCard from './WritingMinutesCard';
 
 // 캘린더 API는 한 번에 42일까지 받는다. 이번 주 월요일부터 받아 이번 주 회의 수와 곧 다가오는 회의를 찾는다
+// 피그마 Character 기본 크기 (새 사용자 홈의 빈 상태)
+const NEW_USER_CHARACTER_SIZE = 160;
 const UPCOMING_RANGE_DAYS = 41;
 const DAYS_IN_WEEK = 7;
 /**
@@ -191,6 +194,9 @@ export default function HomePage() {
         {toast && <Toast message={toast} onClose={closeToast} />}
         <EmptyState
           className={styles.newUser}
+          // 피그마 NewUserHomePage (2317:45716): 아이콘 대신 넵넵 캐릭터 (물음표, 160px)
+          character={unknownCharacter}
+          characterSize={NEW_USER_CHARACTER_SIZE}
           title="첫 워크스페이스를 만들어 보세요"
           description="워크스페이스에서 팀과 프로젝트 폴더, 회의록을 함께 관리해요"
           // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
