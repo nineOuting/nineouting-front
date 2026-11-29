@@ -69,6 +69,10 @@ function TemplateCard({
   // ⋮ 메뉴는 복제만 둔다 (디자인 09 "기본 양식 ⋮ 메뉴", REQ-121)
   // 워크스페이스 양식은 소유자에게는 고칠 수 있는 양식 (2026-11-29). 소유자가 아니면 onEdit이 없다
   const isReadOnly = Boolean(template.shared) && !onEdit;
+  // 워크스페이스 양식 카드 (2026-11-29 사용자 요청): 제목 "{워크스페이스 이름} 기본 양식",
+  // 아래 칩 "{워크스페이스 이름} 워크스페이스" + "공유 양식". 이름을 못 받으면 양식 이름 그대로
+  const isWorkspaceTemplate = Boolean(template.workspaceId);
+  const title = isWorkspaceTemplate && workspaceName ? `${workspaceName} 기본 양식` : template.name;
   const menuItems = isReadOnly
     ? [{ label: '복제해서 내 양식 만들기', icon: copyIcon, onSelect: onDuplicate }]
     : template.isDefault
@@ -111,7 +115,7 @@ function TemplateCard({
       </button>
       <div className={styles.info}>
         <div className={styles.nameRow}>
-          <p className={styles.name}>{template.name}</p>
+          <p className={styles.name}>{title}</p>
           <div className={styles.menuAnchor}>
             <button
               ref={menuAnchorRef}
@@ -145,17 +149,27 @@ function TemplateCard({
           {template.description || template.items.map(({ title }) => title).join(', ')}
         </p>
         <p className={styles.metaRow}>
-          <span className={[styles.kind, template.isDefault || isReadOnly ? styles.kindDefault : ''].filter(Boolean).join(' ')}>
+          <span
+            className={[styles.kind, template.isDefault || isReadOnly || isWorkspaceTemplate ? styles.kindDefault : '']
+              .filter(Boolean)
+              .join(' ')}
+          >
             {template.isDefault
               ? '기본 양식'
               : template.workspaceId
-                ? `${workspaceName ?? '워크스페이스'} 양식`
+                ? `${workspaceName ?? ''} 워크스페이스`.trim()
                 : template.shared
                   ? '공유 양식'
                   : '내 양식'}
           </span>
           <span className={styles.meta}>
-            {template.isDefault ? '기본 제공' : template.shared ? '워크스페이스 기본 양식' : modifiedLabel(template)}
+            {template.isDefault
+              ? '기본 제공'
+              : isWorkspaceTemplate
+                ? '공유 양식'
+                : template.shared
+                  ? '워크스페이스 기본 양식'
+                  : modifiedLabel(template)}
           </span>
         </p>
       </div>
