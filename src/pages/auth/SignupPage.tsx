@@ -94,6 +94,7 @@ export default function SignupPage() {
 
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [isPasswordTouched, setIsPasswordTouched] = useState(false);
   const [isPasswordConfirmTouched, setIsPasswordConfirmTouched] = useState(false);
   const [name, setName] = useState('');
 
@@ -117,6 +118,11 @@ export default function SignupPage() {
   }, [codeCountdown.remaining]);
 
   const isPasswordValid = PASSWORD_REGEX.test(password);
+  // MSG-003. 조건 목록(8자, 영문, 숫자)이 모두 맞아도 특수문자, 공백, 한글이 있으면 가입할 수 없어
+  // 버튼만 꺼지고 이유가 안 보였다 (2026-11-29). 쓸 수 없는 글자는 바로, 나머지 조건은 칸을 벗어나면 알린다
+  const hasDisallowedChar = /[^A-Za-z\d]/.test(password);
+  const passwordError =
+    password && !isPasswordValid && (hasDisallowedChar || isPasswordTouched) ? MESSAGES.invalidPassword : undefined;
   const isPasswordMatched = password === passwordConfirm;
   const passwordConfirmError =
     isPasswordConfirmTouched && passwordConfirm && !isPasswordMatched ? MESSAGES.passwordMismatch : undefined;
@@ -315,7 +321,9 @@ export default function SignupPage() {
                   placeholder="8자 이상, 영문과 숫자를 섞어 주세요"
                   autoComplete="new-password"
                   value={password}
+                  error={passwordError}
                   onChange={(event) => setPassword(event.target.value)}
+                  onBlur={() => setIsPasswordTouched(true)}
                 />
                 <ul className={styles.rules} aria-label="비밀번호 조건">
                   {PASSWORD_RULES.map((rule) => (
