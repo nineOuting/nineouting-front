@@ -9,6 +9,9 @@
   min-height: 1123px;
   background: var(--color-white);
   color: var(--text-primary);
+  /* 양식 목록 카드처럼 버튼 안에 넣으면 버튼 기본 가운데 정렬을 물려받아 섹션이 가운데로 보였다 (2026-11-29).
+     실제 회의록처럼 왼쪽 정렬. 제목 정렬은 양식 설정(layout.align)을 따로 쓴다 */
+  text-align: left;
 }
 
 .edge {
