@@ -12,6 +12,8 @@
 .table {
   width: 100%;
   table-layout: fixed;
+  /* 브라우저 기본 칸 간격(2px) 때문에 회색 머리글이 칸마다 끊겨 보였다 (2026-11-29). 모서리 둥글림을 살리려고 collapse 대신 간격만 0 */
+  border-spacing: 0;
 }
 
 .headRow th {
@@ -69,6 +71,18 @@
 .writer,
 .attendees {
   width: 128px;
+}
+
+/* 날짜, 상태, 작성자, 참여자 글자를 왼쪽 경계에서 조금 띄운다 (머리글과 행 같이) */
+.headRow th.date,
+.headRow th.status,
+.headRow th.writer,
+.headRow th.attendees,
+.row td.date,
+.row td.status,
+.row td.writer,
+.row td.attendees {
+  padding-left: var(--spacing-2);
 }
 
 .row {
