@@ -5,7 +5,8 @@
   min-width: 1200px;
   height: 100vh;
   overflow: hidden;
-  background: var(--bg-page);
+  /* 2026-11-29 사용자 요청: 가운데 본문의 기본 바탕은 흰색 (연보라는 회의 중 실시간 전사 패널에만) */
+  background: var(--bg-surface);
 }
 
 /* 디자인 History: 되돌리기, 다시 실행 32px */

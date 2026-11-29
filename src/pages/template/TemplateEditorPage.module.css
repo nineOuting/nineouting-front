@@ -5,7 +5,8 @@
   flex-direction: column;
   min-width: calc(1200px - 64px);
   height: 100vh;
-  background: var(--bg-page);
+  /* 2026-11-29 사용자 요청: 가운데 본문의 기본 바탕은 흰색 (연보라는 회의 중 실시간 전사 패널에만) */
+  background: var(--bg-surface);
 }
 
 /* QA 79 왼쪽 작은 사이드바 + 편집 화면 (AppLayout 접힌 메뉴와 같은 모양) */

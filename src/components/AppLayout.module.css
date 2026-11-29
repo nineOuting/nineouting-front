@@ -4,7 +4,8 @@
   display: flex;
   height: 100vh;
   overflow: auto;
-  background: var(--bg-page);
+  /* 2026-11-29 사용자 요청: 가운데 본문의 기본 바탕은 흰색 (연보라는 회의 중 실시간 전사 패널에만). 왼쪽 메뉴, 상단 바는 각자 바탕 */
+  background: var(--bg-surface);
 }
 
 .sidebar {

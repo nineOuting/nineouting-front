@@ -137,6 +137,11 @@
   overflow: hidden;
 }
 
+/* 2026-11-29 사용자 요청: 실시간 전사 탭일 때 오른쪽 패널은 연보라 바탕 (넵넵 AI 탭은 말풍선이 연보라라 흰 바탕 그대로) */
+.sidePanelTranscript {
+  background: var(--bg-page);
+}
+
 /* 디자인 07 PanelTabs: 밑줄 탭, 탭 사이 4px (SCRUM-365) */
 .tabs {
   display: flex;
