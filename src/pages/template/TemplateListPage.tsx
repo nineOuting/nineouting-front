@@ -149,19 +149,20 @@ function TemplateCard({
           {template.description || template.items.map(({ title }) => title).join(', ')}
         </p>
         <p className={styles.metaRow}>
-          <span
-            className={[styles.kind, template.isDefault || isReadOnly || isWorkspaceTemplate ? styles.kindDefault : '']
-              .filter(Boolean)
-              .join(' ')}
-          >
-            {template.isDefault
-              ? '기본 양식'
-              : template.workspaceId
-                ? `${workspaceName ?? ''} 워크스페이스`.trim()
-                : template.shared
-                  ? '공유 양식'
-                  : '내 양식'}
-          </span>
+          {/* 2026-11-29 사용자 요청: 내 양식 카드는 "내 양식" 칩을 빼고 수정 날짜만 */}
+          {(template.isDefault || template.shared) && (
+            <span
+              className={[styles.kind, template.isDefault || isReadOnly || isWorkspaceTemplate ? styles.kindDefault : '']
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {template.isDefault
+                ? '기본 양식'
+                : template.workspaceId
+                  ? `${workspaceName ?? ''} 워크스페이스`.trim()
+                  : '공유 양식'}
+            </span>
+          )}
           <span className={styles.meta}>
             {template.isDefault
               ? '기본 제공'
