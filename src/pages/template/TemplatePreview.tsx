@@ -371,7 +371,6 @@ export default function TemplatePreview({
                   type="button"
                   className={styles.iconButton}
                   aria-label="삭제"
-                  disabled={items.length <= 1}
                   onClick={(event) => {
                     event.stopPropagation();
                     onRemove(index);
