@@ -191,13 +191,13 @@ export default function TemplateEditorPage() {
     ]);
     setSelectedIndex(draft.items.length);
   };
+  // 2026-11-29 사용자 요청: 항목이 하나뿐이어도 지울 수 있다 (지우고 새 항목을 넣는 등). 0개로는 저장하지 않는다 (save)
   const removeItem = (index: number) => {
-    if (draft.items.length <= 1) {
-      setToast({ text: '항목을 1개 이상 남겨 주세요.', variant: 'error' });
-      return;
-    }
-    setItems(draft.items.filter((_, position) => position !== index));
-    setSelectedIndex((selected) => (selected === null || selected < index ? selected : Math.max(0, selected - 1)));
+    const next = draft.items.filter((_, position) => position !== index);
+    setItems(next);
+    setSelectedIndex((selected) =>
+      next.length === 0 ? null : selected === null || selected < index ? selected : Math.max(0, selected - 1),
+    );
   };
   const moveItem = (from: number, to: number) => {
     const next = [...draft.items];
@@ -208,6 +208,11 @@ export default function TemplateEditorPage() {
   };
 
   const save = async () => {
+    // 서버도 항목 없는 양식은 거절한다 (TemplateRequest @NotEmpty와 같은 문구)
+    if (draft.items.length === 0) {
+      setToast({ text: '항목을 1개 이상 추가해 주세요.', variant: 'error' });
+      return;
+    }
     // 표 열 이름은 cols 길이로 맞춰 보낸다 (AI 서버가 길이가 다르면 거절한다). 모두 비었으면 뺀다 (SCRUM-419)
     // 열 너비는 cols 길이에 합 100일 때만 보낸다 (SCRUM-430). 표가 아니면 둘 다 뺀다
     const items = draft.items.map((item) => {
