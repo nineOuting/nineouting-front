@@ -151,8 +151,9 @@ function TemplateCard({
         <p className={styles.metaRow}>
           {/* 2026-11-29 사용자 요청: 내 양식 카드는 "내 양식" 칩을 빼고 수정 날짜만 */}
           {(template.isDefault || template.shared) && (
+            // 워크스페이스 양식 칩은 보라 (2026-11-30 디자인 TypeBadge: 다크 #180C5F, 라이트 연보라 = --primary-subtle)
             <span
-              className={[styles.kind, template.isDefault || isReadOnly || isWorkspaceTemplate ? styles.kindDefault : '']
+              className={[styles.kind, (template.isDefault || isReadOnly) && !isWorkspaceTemplate ? styles.kindDefault : '']
                 .filter(Boolean)
                 .join(' ')}
             >
@@ -267,7 +268,6 @@ export default function TemplateListPage() {
       ? workspaces.find(({ workspaceId }) => workspaceId === template.workspaceId)
       : undefined;
     const canEdit = !template.shared || Boolean(template.workspaceId && workspace?.isOwner);
-    const workspaceName = workspace?.name ?? '워크스페이스';
     return (
       <TemplateCard
         key={template.templateId}
@@ -277,7 +277,12 @@ export default function TemplateListPage() {
         onEdit={canEdit ? () => navigate(`/templates/${template.templateId}/edit`) : undefined}
         onLockedEdit={
           template.workspaceId && !canEdit
-            ? () => setToast({ text: `${workspaceName}의 소유주만 편집할 수 있습니다.`, variant: 'info' })
+            ? () =>
+                // MSG-133 (2026-11-29 디자인)
+                setToast({
+                  text: '워크스페이스 기본 양식은 소유자만 편집할 수 있어요. 복제해서 내 양식으로 편집해 보세요.',
+                  variant: 'info',
+                })
             : undefined
         }
         onDuplicate={() => void duplicate(template)}
