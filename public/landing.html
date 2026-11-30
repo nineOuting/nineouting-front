@@ -1,22 +1,34 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- 구글 태그 매니저: 랜딩은 앱 안 iframe이라 바깥 창의 도구가 이 안의 스크롤을 못 본다.
-     같은 컨테이너를 여기서도 띄워 Contentsquare가 섹션 도달, 클릭 히트맵을 잰다 (베타 테스트 H1) -->
+<!-- 구글 태그 매니저: 앱(index.html)과 같은 컨테이너. Contentsquare가 섹션 도달, 클릭 히트맵을 잰다 (베타 테스트 H1).
+     2026-11-30 iframe 안에서는 Contentsquare가 수집하지 않아, 첫 화면(/)이 이 파일로 바로 넘어오게 바꿨다 -->
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSVR5WFF"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-// 버튼은 바깥 앱에 알리고, 앱이 클릭 이벤트(nn_landing_*)를 기록한 뒤 페이지를 새로 띄우지 않고 이동한다.
-// 바깥 창을 바로 새로 띄우면 보내는 중인 이벤트가 사라질 수 있다. iframe 밖에서 열었으면 그냥 이동한다
+// 버튼 클릭 이벤트(nn_landing_*)를 GTM에 보내고, GTM이 태그를 다 실행한 뒤 이동한다.
+// 바로 이동하면 보내는 중인 이벤트가 사라질 수 있다. GTM이 막혔거나 늦으면 1초 뒤 그냥 이동한다
 function nepnepGo(path, event) {
-  if (window.parent !== window) {
-    window.parent.postMessage({ type: 'nepnep-landing', path: path, event: event }, window.location.origin);
-  } else {
-    window.location.href = path;
+  var moved = false;
+  function go() {
+    if (!moved) {
+      moved = true;
+      window.location.href = path;
+    }
   }
+  window.dataLayer.push({ event: event, eventCallback: go, eventTimeout: 1000 });
+  setTimeout(go, 1000);
 }
+</script>
+<!-- 채널톡: 앱 화면과 같은 버튼 (2026-11-30 랜딩을 iframe 없이 열면서 index.html에서 옮겨 옴) -->
+<script>
+  (function(){var w=window;if(w.ChannelIO){return w.console.error("ChannelIO script included twice.");}var ch=function(){ch.c(arguments);};ch.q=[];ch.c=function(args){ch.q.push(args);};w.ChannelIO=ch;function l(){if(w.ChannelIOInitialized){return;}w.ChannelIOInitialized=true;var s=document.createElement("script");s.type="text/javascript";s.async=true;s.src="https://cdn.channel.io/plugin/ch-plugin-web.js";var x=document.getElementsByTagName("script")[0];if(x.parentNode){x.parentNode.insertBefore(s,x);}}if(document.readyState==="complete"){l();}else{w.addEventListener("DOMContentLoaded",l);w.addEventListener("load",l);}})();
+
+  ChannelIO('boot', {
+    "pluginKey": "ebbc7f1f-b71a-4bf7-bb95-2d3ef27b6a5c"
+  });
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -416,8 +428,8 @@ body.flip{background:#fff}
 
 /* 맨 위로 버튼 */
 /* 채널톡 원래 버튼(앱 화면 오른쪽 아래 24px, 56px) 위: 아래 24 + 56 + 12, 오른쪽은 14px 더 안쪽 38px (2026-11-23).
-   랜딩은 iframe이라 오른쪽 여백에서 이 안의 스크롤바 폭(100vw - 100%)을 빼 바깥 화면 기준으로 맞춘다 */
-.totop{position:fixed;right:calc(38px - (100vw - 100%));bottom:92px;z-index:60;width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .4s var(--ease),border-color .2s,color .2s}
+   2026-11-30 iframe을 빼서 채널톡 버튼과 같은 창이다. 예전처럼 스크롤바 폭을 빼지 않는다 */
+.totop{position:fixed;right:38px;bottom:92px;z-index:60;width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .4s var(--ease),border-color .2s,color .2s}
 .totop span{font-size:10px;font-weight:800;letter-spacing:.08em}
 .totop.on{opacity:1;transform:none;pointer-events:auto}
 .totop:hover{border-color:var(--p);color:var(--p)}
