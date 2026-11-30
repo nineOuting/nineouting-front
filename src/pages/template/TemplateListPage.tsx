@@ -25,7 +25,9 @@ import styles from './TemplateListPage.module.css';
 const BUTTON_ICON_SIZE = 16;
 const ICON_SIZE = 20;
 const SAVED_MESSAGE = '양식을 저장했어요.';
-const NAME_MAX_LENGTH = 100;
+// 서버 양식 이름 한도 (TemplateRequest 50자). 100이면 긴 이름 복제가 400으로 실패했다 (2026-11-30)
+const NAME_MAX_LENGTH = 50;
+const COPY_SUFFIX = ' (사본)';
 // 카드 미리보기 종이 너비. 실제 A4 종이(794px)를 이만큼 줄여 첫 쪽 윗부분을 보여 준다
 const CARD_PAGE_WIDTH = 140;
 
@@ -229,7 +231,8 @@ export default function TemplateListPage() {
   const duplicate = async (template: MinutesTemplate) => {
     try {
       const copied = await createMinutesTemplate({
-        name: `${template.name} (사본)`.slice(0, NAME_MAX_LENGTH),
+        // 이름이 길면 원래 이름을 줄여 "(사본)"은 남긴다
+        name: template.name.slice(0, NAME_MAX_LENGTH - COPY_SUFFIX.length) + COPY_SUFFIX,
         description: template.description,
         items: template.items,
         layout: template.layout,
