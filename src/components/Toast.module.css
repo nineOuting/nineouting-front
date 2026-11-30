@@ -9,7 +9,8 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  max-width: min(560px, calc(100vw - var(--spacing-8)));
+  /* 긴 안내도 한 줄로 (2026-11-30, 디자인 MSG-133 토스트가 약 608px 한 줄). 짧은 토스트는 글자만큼만 넓다 */
+  max-width: min(720px, calc(100vw - var(--spacing-8)));
   padding: var(--spacing-3) var(--spacing-4);
   border-radius: var(--radius-md);
   background: var(--bg-floating-dark);
