@@ -95,16 +95,6 @@
   color: var(--neutral-default);
 }
 
-.agendaSelect {
-  height: 24px;
-  padding: 0 var(--spacing-1);
-  background: var(--bg-surface);
-  border: var(--border-width-default) solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-caption);
-  color: var(--text-secondary);
-}
-
 .textarea {
   width: 100%;
   min-height: 60px;
@@ -150,16 +140,6 @@
 /* REQ-083 회의록 작성자는 발언을 눌러서 바로 고친다 */
 .clickable {
   cursor: text;
-}
-
-/* 디자인 Version02: 줄의 안건 고르기는 마우스를 올렸을 때만 */
-.line .agendaSelect {
-  opacity: 0;
-}
-
-.line:hover .agendaSelect,
-.agendaSelect:focus {
-  opacity: 1;
 }
 
 .offlineNote {

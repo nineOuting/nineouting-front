@@ -10,8 +10,6 @@ import styles from './SidePanel.module.css';
 const USER_SCROLL_WINDOW_MS = 800;
 
 
-const NO_AGENDA = '';
-
 /** 맨 아래에서 이만큼(px) 안쪽이면 맨 아래를 보고 있는 것으로 본다 */
 const STICK_THRESHOLD = 40;
 
@@ -22,8 +20,6 @@ interface TranscriptPanelProps {
   /** REQ-089 줄마다 안건 (seq → 안건 id). 분류 전이면 없다 */
   lineAgendas?: Record<number, string | null>;
   agendaOptions?: { id: string; title: string }[];
-  /** REQ-089 줄의 안건 고치기 (회의록 작성자). null = 해당 없음 */
-  onChangeAgenda?: (seq: number, agendaId: string | null) => void;
   /** REQ-191 전사 속 용어 찾기 */
   termMatcher: TermMatcher;
   /** 용어 카드의 [더 묻기] → 내 도우미 */
@@ -34,14 +30,13 @@ interface TranscriptPanelProps {
   focusSeq?: number;
 }
 
-/** REQ-079, 083 실시간 전사. 회의록 작성자는 줄에 마우스를 올려 바로 고친다. REQ-089 줄마다 안건을 보여 주고 작성자는 바꿀 수 있다 */
+/** REQ-079, 083 실시간 전사. 회의록 작성자는 줄에 마우스를 올려 바로 고친다. REQ-089 줄마다 안건을 보여 준다 (작성자가 줄의 안건을 고르는 칸은 2026-12-01 뺐다) */
 export default function TranscriptPanel({
   lines,
   canEdit,
   onEdit,
   lineAgendas = {},
   agendaOptions = [],
-  onChangeAgenda,
   termMatcher,
   onAskTerm,
   isOffline = false,
@@ -144,24 +139,8 @@ export default function TranscriptPanel({
               <li key={line.seq} className={className} data-seq={line.seq}>
                 <div className={styles.lineMeta}>
                   <span className={styles.time}>{line.time}</span>
-                  {canEdit && onChangeAgenda ? (
-                    <select
-                      className={styles.agendaSelect}
-                      aria-label={`${line.time} 발언의 안건`}
-                      value={lineAgendas[line.seq] ?? NO_AGENDA}
-                      onChange={(event) => onChangeAgenda(line.seq, event.target.value || null)}
-                    >
-                      <option value={NO_AGENDA}>안건 없음</option>
-                      {agendaOptions.map(({ id, title }) => (
-                        <option key={id} value={id}>
-                          {title}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    titleOf(lineAgendas[line.seq]) && (
-                      <span className={styles.agendaTag}>{titleOf(lineAgendas[line.seq])}</span>
-                    )
+                  {titleOf(lineAgendas[line.seq]) && (
+                    <span className={styles.agendaTag}>{titleOf(lineAgendas[line.seq])}</span>
                   )}
                 </div>
                 {isEditing ? (
