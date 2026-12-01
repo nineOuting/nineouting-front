@@ -48,7 +48,7 @@ export default function DefaultTemplateCard({
   const save = async (picked: number) => {
     setIsSaving(true);
     try {
-      // REQ-213 워크스페이스 양식함: 고른 양식을 워크스페이스 사본으로 만들고 그 사본을 기본 양식으로 정한다 (서버가 한 번에).
+      // REQ-220 워크스페이스 양식함: 고른 양식을 워크스페이스 사본으로 만들고 그 사본을 기본 양식으로 정한다 (서버가 한 번에).
       // 서비스 기본 양식을 골라도 사본을 만들어 정하므로 시작하기 바의 "기본 양식 정하기"가 끝난 것으로 보인다 (피그마 11/24)
       const copy = await setWorkspaceDefaultTemplate(workspaceId, picked);
       // 이 워크스페이스의 예전 사본은 목록에서 빼고 새 사본을 넣는다
