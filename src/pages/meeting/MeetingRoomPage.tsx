@@ -13,7 +13,6 @@ import {
   renameMeetingAgenda,
   cancelMeetingEnd,
   carryOverAgendas,
-  correctLineAgenda,
   dismissOffTopic,
   editAgendaItem,
   editDecision,
@@ -783,17 +782,6 @@ export default function MeetingRoomPage() {
     }
   };
 
-  /** REQ-089 줄의 안건 고치기. 결과는 회의방(lineAgenda)으로도 온다 */
-  const changeLineAgenda = async (seq: number, agendaId: string | null) => {
-    try {
-      const corrected = await correctLineAgenda(meetingIdNumber, seq, agendaId === null ? null : Number(agendaId));
-      correctedSeqsRef.current.add(seq);
-      setLineAgendas((prev) => ({ ...prev, [seq]: toLineAgendaId(corrected.agendaId) }));
-    } catch (error) {
-      showError(error);
-    }
-  };
-
   /** REQ-093 [회의 끝내기]: AI가 결론 나지 않은 안건과 오늘 회의 요약을 정리하는 동안 기다린다 (녹음은 이어진다) */
   const startEnd = async () => {
     // 이어서 논의하기 전의 목록·요약이 남아 있으면 새로 정리한 값이 오기 전에 보이므로 비운다
@@ -1112,7 +1100,6 @@ export default function MeetingRoomPage() {
               onEdit={saveTranscript}
               lineAgendas={lineAgendas}
               agendaOptions={agendas.map(({ id, title }) => ({ id, title }))}
-              onChangeAgenda={(seq, agendaId) => void changeLineAgenda(seq, agendaId)}
               termMatcher={termMatcher}
               onAskTerm={(term) => openHelper(askAbout(term))}
               isOffline={!isOnline}
