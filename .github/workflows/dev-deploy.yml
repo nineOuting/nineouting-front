@@ -30,12 +30,17 @@ jobs:
     if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
     env:
       AWS_REGION: ap-northeast-2
       DEPLOY_BUCKET: nineouting-dev-frontend-443845329525
       DISTRIBUTION_ID: E3RZL25K92AORQ
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -73,3 +78,8 @@ jobs:
                       assert hashlib.sha256(response.read()).digest() == hashlib.sha256(file.read_bytes()).digest()
           print('PASS: DEV 정적 파일 응답 및 배포 내용 일치')
           PYTHON
+      # 배포가 끝난 빌드에 DEV 버전을 붙인다 (SCRUM-473). main 정식 버전이 이 빌드 묶음을 그대로 쓴다
+      - name: DEV 버전 릴리스
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release.sh dev

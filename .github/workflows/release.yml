@@ -1,0 +1,24 @@
+# main 머지마다 정식 버전 (v1.0.0부터 패치 번호 +1, SCRUM-473).
+# 다시 빌드하지 않고 코드가 같은 dev 사전 릴리스의 빌드 묶음을 그대로 붙인다. 배포는 하지 않는다 (prod 없음)
+name: 정식 버전 릴리스
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # 같은 코드의 dev 배포가 아직 진행 중이면 최대 15분 기다린다 (release.sh)
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 정식 릴리스
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/release.sh main
