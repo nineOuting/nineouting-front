@@ -188,6 +188,7 @@ footer{border-top:1px solid var(--line)}
 footer .wrap{height:96px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#6B7280}
 footer .logo svg{width:110px;color:var(--p);display:block}
 footer nav{display:flex;gap:24px;font-weight:700;color:#374151}
+footer nav button:hover{text-decoration:underline}
 
 
 /* ── 기능 섹션: U PLEAT 방식 (목록 행 → 닿으면 펼쳐지며 바가 위에 붙음) ── */
@@ -435,6 +436,26 @@ body.flip{background:#fff}
 .totop:hover{border-color:var(--p);color:var(--p)}
 #sband2::after{display:none}
 
+/* 하단 이용약관, 개인정보처리방침 창. 피그마 "Card 약관 보기 창"(REQ-209)을 앱의 밝은 테마 값으로 그린다.
+   본문은 앱의 terms.ts를 vite가 /terms.json으로 내보낸 것 (가입 화면 [보기] 창과 같은 글) */
+.tm{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:24px;background:rgb(0 0 0/.5)}
+.tm.on{display:flex}
+.tm-card{display:flex;flex-direction:column;gap:16px;width:560px;max-width:100%;max-height:calc(100vh - 48px);padding:24px;background:#fff;border-radius:12px;box-shadow:0 4px 8px 0 rgb(0 0 0/.1);letter-spacing:.03em}
+.tm-head{display:flex;align-items:flex-start;gap:8px}
+.tm-head h2{flex:1;min-width:0;font-size:20px;line-height:28px;font-weight:600;color:#0B0F17}
+.tm-x{display:flex;align-items:center;justify-content:center;width:28px;height:28px;padding:4px;border-radius:4px;color:#6B7280}
+.tm-x:hover{background:#F8F9FA}
+.tm-body{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;font-size:14px;line-height:20px;color:#374151;white-space:pre-line;word-break:break-word}
+.tm-body section{display:flex;flex-direction:column;gap:4px}
+.tm-body h3{font-size:14px;line-height:20px;font-weight:700;color:#0B0F17}
+.tm-tw{overflow-x:auto}
+.tm-body table{width:100%;min-width:480px;border-collapse:collapse;font-size:12px;line-height:16px;white-space:normal}
+.tm-body th,.tm-body td{padding:8px;border:1px solid #E5E7EB;text-align:left;vertical-align:top}
+.tm-body th{font-weight:600;color:#0B0F17;background:#F1F3F5}
+.tm-foot{display:flex;justify-content:flex-end}
+.tm-ok{height:40px;padding:0 16px;border-radius:8px;background:#361AD5;color:#fff;font-size:14px;line-height:20px;font-weight:700}
+.tm-ok:hover{background:#2B15AA}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -582,7 +603,60 @@ body.flip{background:#fff}
   <h2>다음 회의,<br><span class="p">넵넵</span>이랑 같이 해요.</h2>
   <p>베타 기간에는 모든 기능을 무료로 쓸 수 있어요.</p>
   <button class="btn" onclick="nepnepGo('/login', 'nn_landing_cta')">무료로 체험하기</button></div></section>
-<footer><div class="wrap"><span>© 2026 nep!nep!</span><nav><span>이용약관</span><span>개인정보처리방침</span></nav></div></footer>
+<footer><div class="wrap"><span>© 2026 nep!nep!</span><nav><button type="button" data-terms="service">이용약관</button><button type="button" data-terms="privacy">개인정보처리방침</button></nav></div></footer>
+
+<div class="tm" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+  <div class="tm-card">
+    <div class="tm-head"><h2 id="termsTitle"></h2><button type="button" class="tm-x" data-terms-close aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6451 4.36711C19.1718 3.89385 18.4073 3.89385 17.934 4.36711L12 10.289L6.06601 4.35498C5.59275 3.88171 4.82824 3.88171 4.35498 4.35498C3.88171 4.82824 3.88171 5.59275 4.35498 6.06601L10.289 12L4.35498 17.934C3.88171 18.4073 3.88171 19.1718 4.35498 19.6451C4.82824 20.1183 5.59275 20.1183 6.06601 19.6451L12 13.7111L17.934 19.6451C18.4073 20.1183 19.1718 20.1183 19.6451 19.6451C20.1183 19.1718 20.1183 18.4073 19.6451 17.934L13.7111 12L19.6451 6.06601C20.1062 5.60488 20.1062 4.82824 19.6451 4.36711V4.36711Z"/></svg></button></div>
+    <div class="tm-body" id="termsBody"></div>
+    <div class="tm-foot"><button type="button" class="tm-ok" data-terms-close>확인</button></div>
+  </div>
+</div>
+<script>
+/* 하단 이용약관, 개인정보처리방침 창. X, [확인], 바깥, Esc로 닫는다 */
+(function(){
+  const TITLES={service:'서비스 이용약관',privacy:'개인정보처리방침'};
+  const modal=document.getElementById('termsModal'), title=document.getElementById('termsTitle'), body=document.getElementById('termsBody');
+  let terms=null, current=null, opener=null;
+  const el=(tag,text)=>{const e=document.createElement(tag); if(text!=null)e.textContent=text; return e;};
+  const load=()=>terms||(terms=fetch('/terms.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{terms=null;throw e;}));
+  function table(t){
+    const wrap=el('div'), tb=el('table'), head=el('tr'), rows=el('tbody');
+    wrap.className='tm-tw';
+    t.head.forEach(c=>{const th=el('th',c); th.scope='col'; head.append(th);});
+    t.rows.forEach(r=>{const tr=el('tr'); r.forEach(c=>tr.append(el('td',c))); rows.append(tr);});
+    const thead=el('thead'); thead.append(head); tb.append(thead,rows); wrap.append(tb);
+    return wrap;
+  }
+  function render(sections){
+    body.replaceChildren(...sections.map(s=>{
+      const sec=el('section');
+      if(s.title)sec.append(el('h3',s.title));
+      s.body.forEach(b=>sec.append(typeof b==='string'?el('p',b):table(b)));
+      return sec;
+    }));
+    body.scrollTop=0;
+  }
+  function open(key){
+    opener=document.activeElement; current=key;
+    title.textContent=TITLES[key];
+    body.replaceChildren(el('p','불러오는 중이에요.'));
+    modal.classList.add('on'); document.documentElement.style.overflow='hidden';
+    modal.querySelector('.tm-ok').focus();
+    load().then(d=>{if(current===key)render(d[key]);})
+      .catch(()=>{if(current===key)body.replaceChildren(el('p','약관을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.'));});
+  }
+  function close(){
+    if(!current)return;
+    current=null; modal.classList.remove('on'); document.documentElement.style.overflow='';
+    if(opener)opener.focus();
+  }
+  document.querySelectorAll('[data-terms]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.terms)));
+  modal.querySelectorAll('[data-terms-close]').forEach(b=>b.addEventListener('click',close));
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+})();
+</script>
 
 
 <script>
