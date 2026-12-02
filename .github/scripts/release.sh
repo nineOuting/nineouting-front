@@ -64,12 +64,27 @@ if [[ -n "${DRY_RUN:-}" ]]; then
   exit 0
 fi
 
-if [[ "$mode" == main ]]; then
-  echo "version=$version" >> "${GITHUB_OUTPUT:-/dev/null}"
-fi
+# main이 이미 이 코드인데 정식 릴리스가 없으면(main이 먼저 머지되어 짝 없이 끝난 경우) main release를 다시 부른다.
+# main을 못 받아오면(브랜치가 없는 등) 넘어간다 (2026-12-02, 늦게 끝나는 쪽이 이어서 처리)
+call_main_release() {
+  local main_sha workflow
+  git fetch --quiet --force origin main 2>/dev/null || return 0
+  main_sha=$(git rev-parse origin/main)
+  if [[ "$(git rev-parse "$main_sha^{tree}")" == "$(git rev-parse "$sha^{tree}")" ]] \
+      && ! git tag --points-at "$main_sha" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+    workflow=${RELEASE_WORKFLOW:-release.yml}
+    gh workflow run "$workflow" --ref main
+    echo "main release 다시 실행: $workflow (main $main_sha)"
+  fi
+}
 
 if [[ -n "$existing" ]]; then
   echo "Already released $version at $sha"
+  if [[ "$mode" == main ]]; then
+    echo "version=$version" >> "${GITHUB_OUTPUT:-/dev/null}"
+  else
+    call_main_release
+  fi
   exit 0
 fi
 
@@ -78,25 +93,24 @@ if [[ "$mode" == dev ]]; then
   test -s dist/index.html || { echo "::error::dist/index.html이 없습니다" >&2; exit 1; }
   tar -C dist -czf "$work/$asset" .
   digest="sha256:$(sha256sum "$work/$asset" | cut -d' ' -f1)"
-  note=$(printf '## DEV 빌드\n- DEV(S3)에 배포한 빌드 묶음: `%s` (`%s`)\n\n' "$asset" "$digest")
+  note=$(printf '## DEV 빌드\n- 빌드 묶음: `%s` (`%s`). 서버에는 main 정식 릴리스 때 이 묶음이 올라간다\n\n' "$asset" "$digest")
   gh release create "$version" "$work/$asset" --target "$sha" --title "$version" --prerelease --latest=false \
     --generate-notes --notes "$note"
 else
-  # dev 배포가 아직 진행 중일 수 있어 기다린다 (30초씩 PAIR_WAIT_ATTEMPTS번)
-  dev_tag=''
-  for _ in $(seq 1 "${PAIR_WAIT_ATTEMPTS:-30}"); do
-    dev_tag=$(find_dev_pair)
-    [[ -n "$dev_tag" ]] && break
-    sleep 30
-    git fetch --quiet --force --tags origin
-  done
-  [[ -n "$dev_tag" ]] || { echo "::error::main과 코드가 같은 dev 사전 릴리스가 없습니다. main에만 있는 변경이 있거나 dev 배포가 아직 끝나지 않았습니다 (dev를 거쳐 다시 머지하거나, dev 배포가 끝난 뒤 이 작업을 다시 실행)" >&2; exit 1; }
+  # 기다리지 않는다. 짝이 아직 없으면 그냥 끝내고, 같은 코드의 dev release가 끝날 때 main release를 다시 부른다
+  dev_tag=$(find_dev_pair)
+  if [[ -z "$dev_tag" ]]; then
+    msg="main과 코드가 같은 dev 사전 릴리스가 아직 없습니다. dev 빌드가 끝나면 이어서 정식 릴리스와 배포를 합니다 (dev 빌드가 실패했거나 main에만 있는 변경이 있으면 진행되지 않음)"
+    echo "::notice::$msg"
+    echo "### 정식 릴리스 대기: $msg" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+    exit 0
+  fi
   digest=$(gh release view "$dev_tag" --json body -q .body | grep -oE 'sha256:[0-9a-f]{64}' | head -n 1 || true)
   [[ -n "$digest" ]] || { echo "::error::$dev_tag 릴리스 본문에 빌드 묶음 sha256이 없습니다" >&2; exit 1; }
   gh release download "$dev_tag" --pattern "$asset" --dir "$work"
   [[ "sha256:$(sha256sum "$work/$asset" | cut -d' ' -f1)" == "$digest" ]] \
     || { echo "::error::$dev_tag 빌드 묶음의 sha256이 본문과 다릅니다" >&2; exit 1; }
-  note=$(printf '## DEV 검증 빌드\n- 같은 코드로 DEV에 배포된 버전: [%s](https://github.com/%s/releases/tag/%s)\n- 빌드 묶음: `%s` (`%s`), 그 파일을 이 릴리스에도 그대로 붙였다\n- prod를 켜면 다시 빌드하지 않고 이 묶음을 올린다\n\n' \
+  note=$(printf '## DEV 검증 빌드\n- 같은 코드로 DEV에 배포된 버전: [%s](https://github.com/%s/releases/tag/%s)\n- 빌드 묶음: `%s` (`%s`), 그 파일을 이 릴리스에도 그대로 붙였다\n- 다시 빌드하지 않고 이 묶음을 서버(S3)에 올린다\n\n' \
     "$dev_tag" "${GITHUB_REPOSITORY:?}" "$dev_tag" "$asset" "$digest")
   gh release create "$version" "$work/$asset" --target "$sha" --title "$version" --latest \
     --generate-notes --notes "$note"
@@ -106,3 +120,8 @@ echo "Released $version at $sha ($digest)"
   echo "### $version"
   echo "- 빌드 묶음: \`$asset\` (\`$digest\`)"
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+if [[ "$mode" == main ]]; then
+  echo "version=$version" >> "${GITHUB_OUTPUT:-/dev/null}"
+else
+  call_main_release
+fi

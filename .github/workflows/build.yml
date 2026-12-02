@@ -34,6 +34,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      # main이 이미 같은 코드면 main release를 다시 부른다 (release.sh)
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:

@@ -5,6 +5,8 @@ name: 정식 버전 릴리스와 배포
 on:
   push:
     branches: [main]
+  # 같은 코드의 dev 빌드가 늦게 끝나면 그 작업이 main으로 다시 부른다 (release.sh)
+  workflow_dispatch:
 permissions:
   contents: write
   id-token: write
@@ -14,8 +16,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # 같은 코드의 dev 빌드가 아직 진행 중이면 최대 15분 기다린다 (release.sh)
-    timeout-minutes: 30
+    # 기다리지 않는다. 같은 코드의 dev 빌드가 아직 없으면 버전 없이 끝나고 아래 단계는 건너뛴다
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 15
     env:
       AWS_REGION: ap-northeast-2
       DEPLOY_BUCKET: nineouting-dev-frontend-443845329525
@@ -30,10 +33,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/scripts/release.sh main
       - name: 최신 main 실행인지 확인
+        if: steps.release.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: test "$(gh api repos/${{ github.repository }}/branches/main --jq .commit.sha)" = "$GITHUB_SHA"
       - name: 정식 릴리스 빌드 묶음 받기
+        if: steps.release.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
@@ -45,19 +50,23 @@ jobs:
           mkdir dist && tar -xzf release-asset/frontend-dist.tar.gz -C dist
           test -s dist/index.html
       - uses: aws-actions/configure-aws-credentials@v4
+        if: steps.release.outputs.version != ''
         with:
           role-to-assume: arn:aws:iam::443845329525:role/nineouting-dev-frontend-deploy
           aws-region: ap-northeast-2
       - name: S3 배포
+        if: steps.release.outputs.version != ''
         run: |
           test "$(aws sts get-caller-identity --query Account --output text)" = '443845329525'
           aws s3 sync dist/ "s3://$DEPLOY_BUCKET/" --exclude index.html --cache-control 'public,max-age=300' --no-progress
           aws s3 cp dist/index.html "s3://$DEPLOY_BUCKET/index.html" --content-type text/html --cache-control no-cache --no-progress
       - name: 캐시 갱신
+        if: steps.release.outputs.version != ''
         run: |
           invalidation=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*' --query Invalidation.Id --output text)
           aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$invalidation"
       - name: 정적 파일 확인
+        if: steps.release.outputs.version != ''
         run: |
           python3 - <<'PYTHON'
           import hashlib, urllib.request
