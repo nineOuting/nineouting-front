@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # 프론트 버전 릴리스 (2026-12-01, SCRUM-473). 백엔드 서비스 release.sh와 같은 규칙
-#   dev:  DEV 배포가 끝난 빌드마다 <다음 정식 버전>-dev.<순번> 사전 릴리스 (v1.0.0-dev.1, v1.0.0-dev.2 ...)
-#         배포한 dist를 frontend-dist.tar.gz로 묶어 붙이고 sha256을 본문에 적는다
+#   dev:  배포하지 않는다 (2026-12-02, SCRUM-476). 빌드마다 <다음 정식 버전>-dev.<순번> 사전 릴리스 (v1.0.0-dev.1, v1.0.0-dev.2 ...)
+#         dist를 frontend-dist.tar.gz로 묶어 붙이고 sha256을 본문에 적는다
 #   main: 머지마다 정식 버전. 처음 v1.0.0, 그다음 패치 번호만 하나씩
 #         다시 빌드하지 않는다. 코드가 똑같은(트리가 같은) dev 사전 릴리스의 빌드 묶음을 sha256 확인 뒤 그대로 붙인다.
-#         빌드에 환경 주소가 없어(/api만 씀) prod를 켜면 이 묶음을 그대로 올린다. main에만 있는 변경이 있으면 짝이 없어 실패한다
+#         빌드에 환경 주소가 없어(/api만 씀) 이 묶음을 그대로 서버(S3)에 올린다. main에만 있는 변경이 있으면 짝이 없어 실패한다
+#         버전을 작업 출력(version)으로 내보내고, release 작업이 그 버전의 묶음을 배포한다
 #
 #   bash release.sh dev|main          실제 릴리스 (dev는 dist/가 있어야 한다)
 #   DRY_RUN=1 bash release.sh dev     버전만 계산해 출력 (git 태그만 읽음)
@@ -61,6 +62,10 @@ if [[ -n "${DRY_RUN:-}" ]]; then
   echo "$version"
   [[ "$mode" == main ]] && echo "dev pair: $(find_dev_pair)"
   exit 0
+fi
+
+if [[ "$mode" == main ]]; then
+  echo "version=$version" >> "${GITHUB_OUTPUT:-/dev/null}"
 fi
 
 if [[ -n "$existing" ]]; then
