@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { askChat, getChat, type ChatCitation, type ChatMessage } from '../../../api/chat';
+import { askChatStream, getChat, type ChatCitation, type ChatMessage } from '../../../api/chat';
 import { errorMessage } from '../../../api/client';
 import errorIcon from '../../../assets/icons/error.svg';
 import liveIcon from '../../../assets/icons/evidence.svg';
@@ -27,6 +27,8 @@ const GENERAL_MARK = '[일반]';
 
 const HEAD_ICON_SIZE = 14;
 const SOURCE_GO_SIZE = 16;
+// 맨 아래에서 이만큼(px) 안쪽이면 맨 아래에 있는 것으로 보고, 답이 쓰이는 대로 따라 내려간다
+const FOLLOW_GAP = 40;
 
 // 디자인 AssistantAnswerCard: 답 카드 맨 위 "아이콘 + 어디서 찾았는지" 한 줄 (SCRUM-365).
 // 지금 회의, 지난 회의, 찾지 못함은 디자인대로, 사전 자료, 일반 지식은 디자인에 없어 같은 모양으로 더했다
@@ -107,6 +109,18 @@ function AnswerText({ text, hideGeneral = false }: { text: string; hideGeneral?:
       })}
     </p>
   );
+}
+
+/**
+ * 흘러나오는 글 끝에서 아직 닫히지 않은 표시를 숨긴다 ("[1", "[일반", 짝 없는 "**").
+ * 다음 조각이 와서 닫히면 AnswerText가 지우거나(근거 번호) 칩·굵은 글로 그린다
+ */
+function hideOpenMarks(text: string) {
+  let shown = text.replace(/\[(?:\d*|일|일반)$/, '').replace(/(?<!\*)\*$/, '');
+  if ((shown.split('**').length - 1) % 2 === 1) {
+    shown = shown.slice(0, shown.lastIndexOf('**'));
+  }
+  return shown.trimStart();
 }
 
 function AnswerHead({ message }: { message: ChatMessage }) {
@@ -203,7 +217,15 @@ export default function ChatPanel({
   const [asking, setAsking] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string>();
+  /** 답하는 중 지금까지 흘러나온 글 (done을 받으면 저장한 답으로 바뀐다) */
+  const [streamed, setStreamed] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
+  /** 사용자가 맨 아래를 보고 있는지. 위로 올려 읽는 중이면 끌어내리지 않는다 */
+  const followRef = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // 패널을 닫거나 회의에서 나가면 연결을 끊는다. 서버도 AI 호출을 멈추고 저장하지 않는다
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -220,24 +242,40 @@ export default function ChatPanel({
     };
   }, [meetingId]);
 
-  // 새 대화가 생기면 맨 아래로
+  // 새 대화가 생기거나 답이 쓰이면 맨 아래로. 단 사용자가 위로 올려 읽는 중이면 그대로 둔다
   useEffect(() => {
     const list = listRef.current;
-    if (list) {
+    if (list && followRef.current) {
       list.scrollTop = list.scrollHeight;
     }
-  }, [messages, asking, failed, termCards.length]);
+  }, [messages, asking, failed, streamed, termCards.length]);
+
+  const scroll = () => {
+    const list = listRef.current;
+    if (list) {
+      followRef.current = list.scrollHeight - list.scrollTop - list.clientHeight <= FOLLOW_GAP;
+    }
+  };
 
   const ask = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || asking) {
       return;
     }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    // 내가 물으면 맨 아래로 간다
+    followRef.current = true;
     setAsking(trimmed);
     setFailed(null);
     setQuery('');
+    setStreamed('');
     try {
-      const result = await askChat(meetingId, trimmed);
+      const result = await askChatStream(meetingId, trimmed, {
+        signal: controller.signal,
+        onDelta: (piece) => setStreamed((prev) => prev + piece),
+      });
+      // 기준은 done: answered는 저장한 답(출처 포함)으로, no_result는 "찾을 수 없어요" 답으로 바꾸고, failed는 흘러나온 글을 거둔다
       if (result.status === 'failed' || !result.question || !result.answer) {
         setFailed(trimmed);
       } else {
@@ -245,11 +283,19 @@ export default function ChatPanel({
         setMessages((prev) => [...(prev ?? []), question, answer]);
       }
     } catch {
-      setFailed(trimmed);
+      if (!controller.signal.aborted) {
+        setFailed(trimmed);
+      }
     } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
       setAsking(null);
+      setStreamed('');
     }
   };
+
+  const shownStream = hideOpenMarks(streamed);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -274,7 +320,7 @@ export default function ChatPanel({
 
   return (
     <>
-      <div ref={listRef} className={styles.messages} aria-live="polite">
+      <div ref={listRef} className={styles.messages} aria-live="polite" onScroll={scroll}>
         {messages === null && (
           <div className={room.empty}>
             <Spinner size={SPINNER_SIZE} />
@@ -312,12 +358,18 @@ export default function ChatPanel({
           ),
         )}
         {(asking ?? failed) && <div className={styles.question}>{asking ?? failed}</div>}
-        {asking && (
-          <div className={`${styles.answer} ${styles.pending}`}>
-            <Spinner size={SPINNER_SIZE} />
-            답을 찾고 있어요
-          </div>
-        )}
+        {asking &&
+          (shownStream ? (
+            // 답이 쓰이는 대로 보여 준다. 머리 줄과 출처는 done을 받은 뒤 저장한 답에서 붙는다
+            <div className={styles.answer} aria-busy="true">
+              <AnswerText text={shownStream} />
+            </div>
+          ) : (
+            <div className={`${styles.answer} ${styles.pending}`}>
+              <Spinner size={SPINNER_SIZE} />
+              답을 찾고 있어요
+            </div>
+          ))}
         {failed && !asking && (
           // 디자인 Card 넵넵이가 답을 못 만듦: 흰 카드, 위에 작은 아이콘과 "답을 만들지 못했어요" (디자인 체크 2026-11-19)
           <div className={`${styles.answer} ${styles.failed}`} role="alert">
