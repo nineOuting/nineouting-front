@@ -24,6 +24,7 @@ import {
   leaveFolder,
   listFolderMemberDetails,
   listWorkspaceMembers,
+  NAV_CHANGED_EVENT,
   removeFolderMember,
   renameFolder,
   transferFolderOwnership,
@@ -174,6 +175,21 @@ export default function FolderPage() {
   // REQ-205 권한 없는 폴더 링크
   // 폴더를 옮겨도 이 화면은 새로 만들어지지 않아, 어느 폴더의 안내인지 같이 둔다 (다른 폴더로 가면 안내가 남지 않게)
   const [accessNotice, setAccessNotice] = useState<{ folderId: number; kind: AccessNoticeKind } | null>(null);
+  // 안내를 띄운 채로 삭제 목록에서 복구하면(사이드 바 목록이 바뀌면) 폴더를 다시 받는다 (2026-12-02)
+  const [reloadKey, setReloadKey] = useState(0);
+  const isNoticeShownRef = useRef(false);
+  useEffect(() => {
+    isNoticeShownRef.current = accessNotice?.folderId === id;
+  }, [accessNotice, id]);
+  useEffect(() => {
+    const reload = () => {
+      if (isNoticeShownRef.current) {
+        setReloadKey((key) => key + 1);
+      }
+    };
+    window.addEventListener(NAV_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(NAV_CHANGED_EVENT, reload);
+  }, []);
   // 폴더 멤버 초대, 제외는 폴더 소유자와 워크스페이스 소유자, 다른 멤버는 목록 조회만 (2026-11-16 결정)
   const canManageMembers = isWorkspaceOwner || Boolean(folder?.isOwner);
   // 프로젝트 설정(이름, 색), 폴더 삭제도 프로젝트 소유자와 워크스페이스 소유자 (피그마 11/24 코멘트)
@@ -193,19 +209,25 @@ export default function FolderPage() {
   useEffect(() => {
     let isCurrent = true;
     const load = async () => {
-      const [info, rows, folderMembers, pending, meetingStats] = await Promise.all([
-        getFolder(id),
+      // 폴더 오류(삭제된 폴더, 권한 없음)를 먼저 본다. 다른 요청이 먼저 실패해도 그 안내를 띄우게 (2026-12-02)
+      const infoRequest = getFolder(id);
+      const restRequest = Promise.all([
         listFolderMeetingRows(id),
         listFolderMemberDetails(id),
         listFolderPendingAgendas(id),
         // REQ-200 그래프는 실패해도 화면은 보인다
         getFolderMeetingStats(id).catch(() => []),
       ]);
+      restRequest.catch(() => undefined);
+      const info = await infoRequest;
+      const [rows, folderMembers, pending, meetingStats] = await restRequest;
       const workspace = await getWorkspace(info.workspaceId);
       if (!isCurrent) {
         return;
       }
       setIsWorkspaceOwner(workspace.isOwner);
+      // 복구된 폴더처럼 이번에 받아졌으면 전에 띄운 안내(삭제됨, 권한 없음)를 지운다
+      setAccessNotice((prev) => (prev?.folderId === id ? null : prev));
       setFolder(info);
       setMeetings(rows);
       setMembers(folderMembers);
@@ -225,7 +247,7 @@ export default function FolderPage() {
     return () => {
       isCurrent = false;
     };
-  }, [id, showError]);
+  }, [id, showError, reloadKey]);
 
   // REQ-188 남은 안건 삭제 (MSG-081, [되돌리기])
   const discardPending = async (agenda: FolderPendingAgenda) => {

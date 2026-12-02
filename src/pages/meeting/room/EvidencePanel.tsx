@@ -1,6 +1,6 @@
 import checkIcon from '../../../assets/icons/check.svg';
 import closeIcon from '../../../assets/icons/close.svg';
-import errorIcon from '../../../assets/icons/error.svg';
+import unknownCharacter from '../../../assets/characters/unknown.svg';
 import evidenceIcon from '../../../assets/icons/evidence.svg';
 import pauseIcon from '../../../assets/icons/pause.svg';
 import Icon from '../../../components/Icon';
@@ -10,6 +10,8 @@ import styles from './EvidencePanel.module.css';
 const ICON_SIZE = 20;
 const SMALL_ICON_SIZE = 14;
 const CLOSE_ICON_SIZE = 16;
+// 디자인 3848:115291 근거 부족: 넵넵 캐릭터(unknown) 96
+const CHARACTER_SIZE = 96;
 
 interface EvidencePanelProps {
   decision: DecisionPoint;
@@ -48,7 +50,9 @@ export default function EvidencePanel({ decision, lines, onClose }: EvidencePane
       {lines.length === 0 ? (
         // MSG-028
         <div className={styles.empty}>
-          <Icon src={errorIcon} size={ICON_SIZE} />
+          {/* 예전 느낌표 아이콘 (2026-12-02 넵넵 캐릭터로 바꿈)
+          <Icon src={errorIcon} size={ICON_SIZE} /> */}
+          <Icon src={unknownCharacter} size={CHARACTER_SIZE} className={styles.emptyCharacter} />
           <p className={styles.emptyTitle}>결정 사항을 뒷받침할 발언이 부족해요</p>
           <p className={styles.emptyText}>
             지금까지의 발언만으로는 결정 근거를 확인하기 어려워요. 논의가 더 이어지면 자동으로 채워져요

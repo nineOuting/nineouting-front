@@ -120,6 +120,11 @@
   text-align: center;
 }
 
+/* 넵넵 캐릭터: 모양만 쓰고 색은 테마의 보라 */
+.emptyCharacter {
+  color: var(--primary-default);
+}
+
 .emptyTitle {
   margin-top: var(--spacing-2);
   font-size: var(--font-size-body-md);

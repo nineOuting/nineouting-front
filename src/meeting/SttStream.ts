@@ -9,6 +9,8 @@ const BYTES_PER_SAMPLE = 2;
 const INT16_MAX = 0x7fff;
 // 다른 연결이 자리를 이어받았다는 STT 종료 코드. 이때는 다시 붙지 않는다
 const CLOSE_REPLACED = 4001;
+// 연결이 너무 자주 바뀌어 STT가 새 연결을 거절한 코드. 창 둘이 서로 밀어내는 중이라 이때도 다시 붙지 않는다
+const CLOSE_REPLACED_TOO_OFTEN = 4002;
 // 끊긴 동안 모아 둘 음성 (10분). 넘으면 오래된 것부터 버린다
 const MAX_BACKLOG_CHUNKS = 6000;
 // 회의를 마무리할 때 STT의 ended 답을 기다리는 최대 시간
@@ -66,12 +68,17 @@ export class SttStream {
   private context: AudioContext | null = null;
   private pending = new Float32Array(0);
   private backlog: Chunk[] = [];
+  private readonly onTakenOver?: () => void;
 
-  /** @param offsetMs 회의 시작부터 지금까지의 음성 길이. 새로고침 뒤 다시 들어와도 시간축이 이어진다 */
-  constructor(meetingId: number, offsetMs: number, isPaused: boolean) {
+  /**
+   * @param offsetMs 회의 시작부터 지금까지의 음성 길이. 새로고침 뒤 다시 들어와도 시간축이 이어진다
+   * @param onTakenOver 같은 계정이 다른 기기나 탭에서 이 회의에 들어와 STT 연결을 가져갔을 때 (마이크는 이미 꺼짐)
+   */
+  constructor(meetingId: number, offsetMs: number, isPaused: boolean, onTakenOver?: () => void) {
     this.meetingId = meetingId;
     this.offsetMs = offsetMs;
     this.isPaused = isPaused;
+    this.onTakenOver = onTakenOver;
   }
 
   async start() {
@@ -220,9 +227,17 @@ export class SttStream {
     };
     socket.onclose = (event) => {
       // 마무리(end)로 닫은 연결이나 이미 바뀐 연결은 다시 붙지 않는다
-      if (socket === this.socket && event.code !== CLOSE_REPLACED) {
-        this.scheduleRetry();
+      if (socket !== this.socket) {
+        return;
       }
+      // 다른 기기나 탭이 이 회의의 STT 자리를 가져갔다: 마이크를 끄고 화면에 알린다 (2026-12-02, 다시 붙지 않는다)
+      if (event.code === CLOSE_REPLACED || event.code === CLOSE_REPLACED_TOO_OFTEN) {
+        this.backlog = [];
+        this.stop();
+        this.onTakenOver?.();
+        return;
+      }
+      this.scheduleRetry();
     };
     this.socket = socket;
   }

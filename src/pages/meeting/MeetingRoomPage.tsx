@@ -192,6 +192,8 @@ export default function MeetingRoomPage() {
     setSuggestion(null);
   }, []);
   const sttRef = useRef<SttStream | null>(null);
+  // MSG-143 다른 곳에서 접속해 이 화면의 마이크가 꺼졌다
+  const [isMicTakenOver, setIsMicTakenOver] = useState(false);
   // STT 연결을 새로 열 때 이어 보낼 음성 위치·멈춤 상태 (바뀔 때마다 다시 열지 않도록 ref로 읽는다)
   const elapsedRef = useRef(0);
   const isPausedRef = useRef(false);
@@ -414,7 +416,10 @@ export default function MeetingRoomPage() {
     if (!isWriter || !isLive || numericMeetingId === undefined) {
       return undefined;
     }
-    const stream = new SttStream(numericMeetingId, elapsedRef.current * MS_PER_SECOND, isPausedRef.current);
+    // 같은 계정이 다른 기기나 탭에서 들어오면 STT가 그쪽 마이크로 바뀐다. 이 화면은 마이크를 끄고 알린다 (MSG-143)
+    const stream = new SttStream(numericMeetingId, elapsedRef.current * MS_PER_SECOND, isPausedRef.current, () =>
+      setIsMicTakenOver(true),
+    );
     sttRef.current = stream;
     stream.start().catch(() => setToast({ text: MIC_FAILED_MESSAGE, variant: 'error' }));
     return () => {
@@ -425,6 +430,8 @@ export default function MeetingRoomPage() {
         stream.stop();
       }
       sttRef.current = null;
+      // 새 연결을 열면 그 연결 기준으로 다시 본다
+      setIsMicTakenOver(false);
     };
   }, [isWriter, isLive, numericMeetingId]);
 
@@ -982,6 +989,14 @@ export default function MeetingRoomPage() {
               action={{ label: '다시 연결', onClick: () => void reloadLive(meetingIdNumber).catch(showError) }}
             />
           )}
+          {isWriter && isLive && isMicTakenOver && (
+            // MSG-143 같은 계정이 다른 기기나 탭에서 들어와 녹음이 그쪽으로 옮겨 갔다 (버튼 없이 안내만)
+            <RoomBanner
+              tone="danger"
+              title="다른 곳에서 접속해 마이크가 꺼졌어요."
+              description="녹음은 새로 접속한 곳에서 이어져요. 이 기기에서 이어 하려면 새로고침해 주세요"
+            />
+          )}
           {isOnline && !isAiAvailable && (
             <RoomBanner
               tone="info"
@@ -1003,7 +1018,7 @@ export default function MeetingRoomPage() {
               description={`남은 안건 ${leftAgendaCount}개 · 다음 회의로 넘기거나 이어서 논의할 수 있어요`}
             />
           )}
-          {isWriter && isLive && !isPaused && silentSeconds >= SILENCE_SECONDS && silenceDismissedAt !== transcript.length && (
+          {isWriter && isLive && !isPaused && !isMicTakenOver && silentSeconds >= SILENCE_SECONDS && silenceDismissedAt !== transcript.length && (
             <SilenceNotice
               seconds={silentSeconds}
               onDismiss={() => setSilenceDismissedAt(transcript.length)}

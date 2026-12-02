@@ -171,8 +171,8 @@ export default function Sidebar({ workspaceId, onCollapse }: SidebarProps) {
       .filter((id) => !requestedRef.current.has(id))
       .forEach((id) => {
         requestedRef.current.add(id);
-        // 들어갈 수 없는 폴더도 보인다. 누르면 폴더 화면이 안내한다 (2026-11-24 QA)
-        listAllFolders(id)
+        // 들어갈 수 없는 폴더, 삭제된 폴더도 보인다. 누르면 폴더 화면이 안내한다 (2026-11-24 QA, 2026-12-02)
+        listAllFolders(id, true)
           .then((items) => {
             const next = items.map(({ folderId, name, color, accessible }) => ({ folderId, name, color, accessible }));
             sidebarCache.folders = { ...sidebarCache.folders, [id]: next };
