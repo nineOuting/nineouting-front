@@ -142,6 +142,41 @@ export async function downloadFile(path: string): Promise<{ blob: Blob; fileName
 }
 
 /**
+ * 흘려 받는 응답(text/event-stream)을 POST로 연다. 브라우저 EventSource는 POST와 인증 머리글을 못 써서 fetch로 연다.
+ * 401이면 request()처럼 토큰을 다시 받고 한 번 더 부른다. 200이 아니면 서버의 JSON 오류를 ApiError로 바꾼다.
+ * signal로 끊으면 AbortError를 그대로 던진다
+ */
+export async function openStream(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
+  const post = () => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'text/event-stream' };
+    const accessToken = getAccessToken();
+    if (accessToken) {
+      headers.Authorization = `Bearer ${accessToken}`;
+    }
+    return fetch(path, { method: 'POST', headers, credentials: 'same-origin', body: JSON.stringify(body), signal });
+  };
+  let response: Response;
+  try {
+    response = await post();
+    if (response.status === 401 && getAccessToken() && refreshAccessToken) {
+      await refreshOrExpire();
+      response = await post();
+    }
+  } catch (error) {
+    if (signal?.aborted || isApiError(error)) {
+      throw error;
+    }
+    throw new ApiError(NETWORK_ERROR, NETWORK_ERROR_MESSAGE, 0);
+  }
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
+    const fieldErrors = Array.isArray(payload?.data) ? (payload.data as FieldError[]) : [];
+    throw new ApiError(payload?.code ?? NETWORK_ERROR, payload?.message || NETWORK_ERROR_MESSAGE, response.status, fieldErrors);
+  }
+  return response;
+}
+
+/**
  * 서버가 준 업로드 주소(presigned URL)로 파일을 저장소(S3)에 바로 올린다.
  * 인증 머리글은 붙이지 않는다 (주소 자체에 권한이 들어 있다). Content-Type은 주소를 받을 때 알린 값과 같아야 한다.
  * onProgress를 주면 올린 바이트 수를 알려 준다 (fetch는 올리기 진행률을 주지 않아 XMLHttpRequest를 쓴다)
