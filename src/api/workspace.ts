@@ -61,6 +61,8 @@ interface FolderNode {
   accessible: boolean;
   /** REQ-202 프로젝트 색 번호 (0~7) */
   color?: number;
+  /** 쓰레기통에 있는 폴더 (includeDeleted로 받을 때만 true) */
+  deleted?: boolean;
 }
 
 interface MemberResponse {
@@ -166,9 +168,16 @@ export async function listFolders(workspaceId: number): Promise<Omit<FolderSumma
     .map(({ folderId, name, isDefault, ownerUserId, color }) => ({ folderId, name, isDefault, ownerUserId, color }));
 }
 
-/** REQ-037 워크스페이스의 모든 프로젝트 폴더. 들어갈 수 없는 폴더도 accessible=false로 온다 (워크스페이스 화면, 사이드 바) */
-export async function listAllFolders(workspaceId: number): Promise<Omit<FolderSummary, 'meetingCount'>[]> {
-  const nodes = await request<FolderNode[]>('GET', `/api/workspaces/${workspaceId}/folders`);
+/**
+ * REQ-037 워크스페이스의 모든 프로젝트 폴더. 들어갈 수 없는 폴더도 accessible=false로 온다 (워크스페이스 화면, 사이드 바).
+ * includeDeleted면 삭제된 폴더도 목록에 남긴다. 누르면 폴더 화면이 "삭제된 폴더예요"를 띄운다 (사이드 바, 2026-12-02 피그마 3848:116153)
+ */
+export async function listAllFolders(
+  workspaceId: number,
+  includeDeleted = false,
+): Promise<Omit<FolderSummary, 'meetingCount'>[]> {
+  const query = includeDeleted ? '?includeDeleted=true' : '';
+  const nodes = await request<FolderNode[]>('GET', `/api/workspaces/${workspaceId}/folders${query}`);
   return nodes.map(({ folderId, name, isDefault, ownerUserId, color, accessible }) => ({
     folderId,
     name,
