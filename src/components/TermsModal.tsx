@@ -1,9 +1,6 @@
-import { useEffect, useId } from 'react';
-import type { TermsContent } from '../constants/terms';
-import Placeholder from './Placeholder';
+import type { TermsBlock, TermsContent } from '../constants/terms';
+import Dialog from './Dialog';
 import styles from './TermsModal.module.css';
-
-const CLOSE_ICON_SIZE = 40;
 
 interface TermsModalProps {
   terms: TermsContent;
@@ -12,43 +9,49 @@ interface TermsModalProps {
 
 /** 회원가입 → 약관 "보기" 클릭 시 표시. 오른쪽 위 X 버튼으로 회원가입 화면으로 돌아간다 */
 export default function TermsModal({ terms, onClose }: TermsModalProps) {
-  const titleId = useId();
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
   return (
-    <div className={styles.dim}>
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.modal}>
-        <div className={styles.header}>
-          <div className={styles.heading}>
-            <h2 id={titleId} className={styles.title}>
-              {terms.title}
-            </h2>
-            <p className={styles.description}>{terms.description}</p>
-          </div>
-          <button type="button" className={styles.close} aria-label="닫기" onClick={onClose} autoFocus>
-            <Placeholder size={CLOSE_ICON_SIZE} className={styles.closeIcon} />
-          </button>
-        </div>
-        <div className={styles.body}>
-          {terms.sections.map((section) => (
-            <section key={section.title}>
-              <p>{section.title}</p>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </section>
-          ))}
-        </div>
+    <Dialog title={terms.title} description={terms.description} width="lg" onClose={onClose}>
+      <div className={styles.body}>
+        {terms.sections.map((section, index) => (
+          <section key={section.title || index} className={styles.section}>
+            {section.title && <p className={styles.sectionTitle}>{section.title}</p>}
+            {section.body.map((block, blockIndex) => (
+              <Block key={blockIndex} block={block} />
+            ))}
+          </section>
+        ))}
       </div>
+    </Dialog>
+  );
+}
+
+function Block({ block }: { block: TermsBlock }) {
+  if (typeof block === 'string') {
+    return <p>{block}</p>;
+  }
+  // 열이 많은 표(국외 이전)는 창 안에서 옆으로 넘겨 본다
+  return (
+    <div className={styles.tableWrap}>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            {block.head.map((cell) => (
+              <th key={cell} scope="col">
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((row) => (
+            <tr key={row.join('|')}>
+              {row.map((cell, cellIndex) => (
+                <td key={cellIndex}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

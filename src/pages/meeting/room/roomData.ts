@@ -2,11 +2,12 @@ import type {
   AgendaBoard,
   AgendaResponse,
   AgendaStatusCode,
-  LiveSummaryResponse,
+  BoardEndSnapshot,
+  BoardTodo,
   MeetingDetailResponse,
   TranscriptLineResponse,
 } from '../../../api/meeting';
-import type { AgendaStatus, DecisionStatus, LiveSummary, RoomAgenda, TranscriptLine } from '../../../types/meetingRoom';
+import type { AgendaStatus, DecisionStatus, RoomAgenda, RoomTodo, TranscriptLine } from '../../../types/meetingRoom';
 
 // meeting-service 응답을 회의 진행 화면 모양으로 바꾼다
 
@@ -46,14 +47,31 @@ export function toRoomAgenda(agenda: AgendaResponse): RoomAgenda {
       status: 'notDiscussed',
       evidenceSeqs: [],
     })),
+    summary: [],
+    summaryItems: [],
+    todos: [],
     opinions: [],
     openIssues: [],
   };
 }
 
+/** REQ-097 보드의 할 일을 화면 모양으로 */
+export function toRoomTodos(todos: BoardTodo[] | undefined): RoomTodo[] {
+  return (todos ?? []).map(({ id, task, assigneeName, dueText, assigneeStatus, assigneeUserId, evidenceSeqs, edited }) => ({
+    id,
+    task,
+    assignee: assigneeName ?? undefined,
+    due: dueText ?? undefined,
+    assigneeStatus: assigneeStatus ?? null,
+    assigneeUserId,
+    evidenceSeqs: evidenceSeqs ?? [],
+    edited: edited ?? false,
+  }));
+}
+
 /**
  * REQ-086~088, 124~125 안건 보드를 안건 목록에 입힌다. 제목·결정할 사항 문구는 회의 정보 그대로 두고,
- * 상태·결정 내용·근거 발언·의견만 보드에서 가져온다. 보드에 없는 안건(방금 추가한 안건 등)은 그대로 둔다
+ * 상태·결정 내용·근거 발언·요약·의견만 보드에서 가져온다. 보드에 없는 안건(방금 추가한 안건 등)은 그대로 둔다
  */
 export function applyBoard(agendas: RoomAgenda[], board: AgendaBoard): RoomAgenda[] {
   const byId = new Map(board.agendas.map((agenda) => [String(agenda.agendaId), agenda]));
@@ -78,13 +96,40 @@ export function applyBoard(agendas: RoomAgenda[], board: AgendaBoard): RoomAgend
           status,
           // 논의 전의 문구("아직 논의되지 않았어요")는 보여 주지 않는다
           summary: status === 'notDiscussed' ? undefined : point.decisionText,
-          evidenceSeqs: point.evidenceSeqs,
+          evidenceSeqs: point.evidenceSeqs ?? [],
+          // 결정할 사항은 상태·내용이 한 덩어리다. 어느 하나라도 사람이 고쳤으면 AI가 둘 다 바꾸지 않는다
+          statusEdited: (point.statusEdited ?? false) || (point.edited ?? false),
+          needsCheck: point.needsCheck,
         };
       }),
+      summary: (boardAgenda.summary ?? []).map(({ text }) => text),
+      summaryItems: (boardAgenda.summary ?? []).map(({ id, text, evidenceSeqs }) => ({ id, text, evidenceSeqs: evidenceSeqs ?? [] })),
+      todos: toRoomTodos(boardAgenda.todos),
       opinions: opinions.filter(({ kind }) => !OPEN_ISSUE_KINDS.has(kind)).map(({ text }) => text),
       openIssues: opinions.filter(({ kind }) => OPEN_ISSUE_KINDS.has(kind)).map(({ text }) => text),
     };
   });
+}
+
+/** REQ-093~097 끝내기 뒤 보드 값(남은 안건 목록·오늘 회의 요약)에 든 안건만, 그 값의 상태·요약·할 일로 */
+export function snapshotAgendas(agendas: RoomAgenda[], snapshot: BoardEndSnapshot): RoomAgenda[] {
+  const ids = new Set(snapshot.agendas.map(({ agendaId }) => String(agendaId)));
+  return applyBoard(
+    agendas.filter(({ id }) => ids.has(id)),
+    { version: 0, currentAgendaId: null, agendas: snapshot.agendas, offTopic: null },
+  );
+}
+
+/**
+ * REQ-097 오늘 회의 요약 화면: 요약에 든 안건을 지금 보드 값으로 보여 준다. ai-service의 요약은 끝내기를 누른 때의
+ * 복사본이라 그 뒤 고친 것(결정 내용, 상태, 요약 문장, 할 일)이 없다. 보드는 고친 것을 반영해 계속 온다.
+ * 회의가 끝난 것으로 보고 정리하므로 논의 중은 미결로 보인다 (ai-service도 같은 규칙)
+ */
+export function summaryAgendas(agendas: RoomAgenda[], snapshot: BoardEndSnapshot): RoomAgenda[] {
+  const ids = new Set(snapshot.agendas.map(({ agendaId }) => String(agendaId)));
+  return agendas
+    .filter(({ id }) => ids.has(id))
+    .map((agenda) => (agenda.status === 'discussing' ? { ...agenda, status: 'undecided' as const } : agenda));
 }
 
 /** 2026-10-23T14:00:00 (한국 시간, 시간대 없음) → 브라우저 시각 */
@@ -120,13 +165,6 @@ export function mergeTranscript(lines: TranscriptLine[], line: TranscriptLine) {
 
 export function removeTranscript(lines: TranscriptLine[], seq: number, rev: number) {
   return lines.filter((line) => line.seq !== seq || line.rev > rev);
-}
-
-export function toLiveSummary(response: LiveSummaryResponse | null): LiveSummary | null {
-  if (!response || response.summary.length === 0) {
-    return null;
-  }
-  return { summary: response.summary.map(({ text }) => text), opinions: [], openIssues: [] };
 }
 
 /** REQ-081 경과 시간 = 지금 - 시작 - 멈춘 시간 (멈춘 동안은 늘지 않는다) */

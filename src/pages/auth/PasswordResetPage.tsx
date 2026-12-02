@@ -6,7 +6,9 @@ import dot from '../../assets/dot.svg';
 import AuthLayout from '../../components/AuthLayout';
 import Button from '../../components/Button';
 import PasswordField from '../../components/PasswordField';
-import Placeholder from '../../components/Placeholder';
+import chevronLeftIcon from '../../assets/icons/chevron-left.svg';
+import Icon from '../../components/Icon';
+import checkIcon from '../../assets/icons/check.svg';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import {
   AUTH_ERROR_CODES,
@@ -75,11 +77,11 @@ export default function PasswordResetPage() {
         <div className={`${auth.cardBody} ${styles.body}`}>
           <div className={auth.intro}>
             <button type="button" className={auth.backButton} aria-label="뒤로 가기" onClick={() => navigate(-1)}>
-              <Placeholder size={BACK_ICON_SIZE} />
+              <Icon src={chevronLeftIcon} size={BACK_ICON_SIZE} />
             </button>
             <div className={auth.titleGroup}>
               <h1 className={auth.displayTitle}>새 비밀번호 설정</h1>
-              <p className={auth.subtitle}>{'8자리 이상, 영문과 숫자를 각각 1자 이상\n포함해 주세요.'}</p>
+              <p className={auth.subtitle}>앞으로 사용할 비밀번호를 입력해 주세요</p>
             </div>
           </div>
           <div className={styles.form}>
@@ -109,7 +111,7 @@ export default function PasswordResetPage() {
                         </li>
                       )}
                       <li className={rule.test(password) ? styles.rulePassed : styles.rule}>
-                        <Placeholder size={RULE_ICON_SIZE} />
+                        <Icon src={checkIcon} size={RULE_ICON_SIZE} />
                         {rule.label}
                       </li>
                     </Fragment>
@@ -118,14 +120,14 @@ export default function PasswordResetPage() {
               </div>
               <PasswordField
                 label="새 비밀번호 확인"
-                placeholder="비밀번호를 다시 입력해 주세요."
+                placeholder="비밀번호를 한 번 더 입력해 주세요"
                 autoComplete="new-password"
                 value={passwordConfirm}
                 error={passwordConfirm && !isPasswordMatched ? MESSAGES.passwordMismatch : undefined}
                 onChange={(event) => setPasswordConfirm(event.target.value)}
               />
             </div>
-            <Button type="submit" disabled={!canSubmit || isSubmitting}>
+            <Button isLoading={isSubmitting} type="submit" disabled={!canSubmit || isSubmitting}>
               비밀번호 변경
             </Button>
           </div>

@@ -41,10 +41,28 @@ export function errorMessage(error: unknown) {
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 let refreshAccessToken: (() => Promise<void>) | null = null;
+let expireSession: (() => void) | null = null;
 
 /** access 토큰이 만료(401)되면 refresh 쿠키로 다시 받고 한 번 더 부른다. auth.ts가 등록한다 (서로 import하지 않도록) */
 export function setTokenRefresher(refresher: () => Promise<void>) {
   refreshAccessToken = refresher;
+}
+
+/** 다시 받기도 실패하면(로그인 만료) 부른다. auth.ts가 로그아웃시키고 로그인 화면으로 보낸다 */
+export function setSessionExpiredHandler(handler: () => void) {
+  expireSession = handler;
+}
+
+/** 쓰던 중 로그인이 만료됐다: 안내문을 띄우지 않고 로그아웃시켜 로그인 화면으로 보낸다 */
+async function refreshOrExpire() {
+  try {
+    await refreshAccessToken?.();
+  } catch (error) {
+    if (isApiError(error) && (error.status === 401 || error.status === 403)) {
+      expireSession?.();
+    }
+    throw error;
+  }
 }
 
 /** user-service 등 백엔드 API 호출. 응답 형식은 { success, data, message, code } (docs/coding-conventions.md 4장) */
@@ -57,7 +75,7 @@ export async function request<T = void>(method: Method, path: string, body?: unk
     if (!canRetry || !refreshAccessToken) {
       throw error;
     }
-    await refreshAccessToken();
+    await refreshOrExpire();
     return send<T>(method, path, body);
   }
 }
@@ -106,7 +124,7 @@ export async function downloadFile(path: string): Promise<{ blob: Blob; fileName
   try {
     response = await fetchFile();
     if (response.status === 401 && getAccessToken() && refreshAccessToken) {
-      await refreshAccessToken();
+      await refreshOrExpire();
       response = await fetchFile();
     }
   } catch {
@@ -121,4 +139,32 @@ export async function downloadFile(path: string): Promise<{ blob: Blob; fileName
   const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition)?.[1];
   const plain = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
   return { blob: await response.blob(), fileName: encoded ? decodeURIComponent(encoded) : (plain ?? 'download') };
+}
+
+/**
+ * 서버가 준 업로드 주소(presigned URL)로 파일을 저장소(S3)에 바로 올린다.
+ * 인증 머리글은 붙이지 않는다 (주소 자체에 권한이 들어 있다). Content-Type은 주소를 받을 때 알린 값과 같아야 한다.
+ * onProgress를 주면 올린 바이트 수를 알려 준다 (fetch는 올리기 진행률을 주지 않아 XMLHttpRequest를 쓴다)
+ */
+export function putToStorage(uploadUrl: string, file: Blob, contentType: string,
+  onProgress?: (loaded: number, total: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl);
+    xhr.setRequestHeader('Content-Type', contentType);
+    if (onProgress) {
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          onProgress(event.loaded, event.total);
+        }
+      };
+    }
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300
+        ? resolve()
+        : reject(new ApiError('UPLOAD_FAILED', '파일을 올리지 못했어요. 다시 시도해 주세요.', xhr.status));
+    xhr.onerror = () =>
+      reject(new ApiError(NETWORK_ERROR, '파일을 올리지 못했어요. 네트워크를 확인하고 다시 시도해 주세요.', 0));
+    xhr.send(file);
+  });
 }

@@ -1,143 +1,291 @@
-/* 디자인 23:577: 회색 바탕, 상단 바 64px, 흰 머리줄 96px(좌우 62px), 아래 문서 776 + 37 + 요약·전사 504 */
+/* 디자인 MinutesEditorPage: 위 편집 바 56px + 회의 정보 줄 48px + 문서(왼쪽) / 요약, 전사(오른쪽 400px). 화면 높이에 맞춘다 */
 .page {
-  min-width: 1440px;
-  min-height: 100vh;
-  padding-bottom: 40px;
-  background: var(--grey-10);
+  display: flex;
+  flex-direction: column;
+  min-width: 1200px;
+  height: 100vh;
+  overflow: hidden;
+  /* 2026-11-29 사용자 요청: 가운데 본문의 기본 바탕은 흰색 (연보라는 회의 중 실시간 전사 패널에만) */
+  background: var(--bg-surface);
 }
 
-.topBar {
+/* 디자인 History: 되돌리기, 다시 실행 32px */
+.history {
   display: flex;
   align-items: center;
-  height: 64px;
-  padding-left: 32px;
+  gap: var(--gap-inline);
 }
 
-.logo {
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-black);
-  text-decoration: none;
+.historyButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.historyButton:hover:not(:disabled) {
+  background: var(--bg-surface-muted);
+}
+
+.historyButton:disabled {
+  opacity: 0.4;
 }
 
 .headBar {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  justify-content: space-between;
-  height: 96px;
-  padding: 24px 62px;
-  background: var(--color-white);
-  border-bottom: 1px solid var(--grey-20);
-}
-
-.info {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
+  gap: var(--gap-content);
+  height: 48px;
+  padding: 0 var(--layout-page-margin);
+  background: var(--bg-surface);
+  border-bottom: var(--border-width-default) solid var(--border-default);
 }
 
 .title {
-  margin: 0;
+  flex-shrink: 0;
+  max-width: 320px;
   overflow: hidden;
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-black);
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-lg);
+  color: var(--text-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .meta {
   display: flex;
+  flex: 1;
   align-items: center;
-  gap: 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: var(--gap-content);
+  min-width: 0;
 }
 
 .metaItem {
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 4px;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
+  gap: var(--gap-title-subtitle);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-disabled);
   white-space: nowrap;
 }
 
+.metaIcon {
+  color: var(--text-disabled);
+}
+
 .status {
-  padding: 2px 12px;
-  background: var(--blue-10);
-  border-radius: 1000px;
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--success-subtle);
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-caption);
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--blue-100);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--success-default);
 }
 
-.actions {
+/* 디자인 ChangeTemplateButton: 글자 버튼 */
+.anchor {
+  position: relative;
+}
+
+.changeTemplate {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: var(--spacing-1);
+  height: 32px;
+  padding: 0 var(--spacing-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-link);
+  white-space: nowrap;
 }
 
-.primary,
+.changeTemplate:hover {
+  background: var(--secondary-ghost-hover);
+}
+
+.templateMenu {
+  min-width: 260px;
+}
+
+.download {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gap-inline);
+  height: 32px;
+  padding: 0 var(--button-md-padding-x);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--primary-default);
+}
+
+.download:hover {
+  background: var(--primary-ghost-hover);
+}
+
 .secondary {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: 125px;
-  height: 44px;
-  padding: 16px;
-  border-radius: 8px;
-  font-size: var(--font-size-b2);
-  font-weight: 500;
-  line-height: 1.5;
+  gap: var(--gap-inline);
+  height: var(--button-sm-height);
+  padding: 0 var(--button-md-padding-x);
+  background: var(--secondary-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--button-sm-font-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-on-secondary);
 }
 
-.primary {
-  background: var(--blue-100);
-  border: none;
-  color: var(--color-white);
-}
-
-.secondary {
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  color: var(--color-black);
-}
-
-.spinner {
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--grey-30);
-  border-top-color: var(--blue-100);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.content {
+.workspace {
   display: flex;
-  justify-content: center;
-  gap: 37px;
-  margin-top: 20px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 문서 위 안내 (AI 초안, 작성자 정리 중). 없으면 자리를 차지하지 않는다 */
+.notices {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--spacing-2);
+  /* 문서 종이 폭을 따르고, 긴 문구가 쪽 폭을 넓히지 않게 */
+  width: 0;
+  min-width: 100%;
+}
+
+.notices:empty {
+  display: none;
 }
 
 .message {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: var(--gap-content);
   padding-top: 160px;
-  font-size: var(--font-size-b1);
-  color: var(--grey-70);
+  font-size: var(--font-size-body-lg);
+  color: var(--text-secondary);
+}
+
+/* REQ-101, REQ-161 AI 초안 만드는 중, 실패 안내 (MSG-055, MSG-056) - 디자인 InlineAlert */
+.draftNotice {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--info-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.draftFailed {
+  justify-content: space-between;
+  background: var(--danger-subtle);
+  color: var(--danger-default);
+}
+
+/* REQ-175 초안 준비 안내 (MSG-071) */
+/* 디자인 09 회의록 편집 Banner (11/27): 회색 바탕, ✦ 18px, 14px 굵은 글자, 패딩 4 · 24 */
+.aiDraftNotice {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-6);
+  background: var(--status-pending-subtle);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.aiDraftIcon {
+  flex-shrink: 0;
+}
+
+/* 디자인 Version02 상단 바 다운로드: 글자 버튼 */
+.downloadAction {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.downloadAction:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+.downloadOpen {
+  background: var(--secondary-default);
+  color: var(--text-on-secondary);
+}
+
+.downloadMenu {
+  top: calc(100% + var(--spacing-2)); /* 더보기 메뉴 공통 간격 (ActionMenu) */
+  right: 0;
+  width: 220px;
+}
+
+/* 디자인 Version02 서식 도구 막대 */
+.formatBar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  height: 48px;
+  padding-right: 400px;
+  background: var(--bg-surface);
+  border-bottom: var(--border-width-default) solid var(--border-default);
+}
+
+.formatButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.formatButton:hover:not(:disabled) {
+  background: var(--neutral-ghost-hover);
+}
+
+.formatButton:disabled {
+  color: var(--text-disabled);
+}
+
+.formatDivider {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--spacing-1);
+  background: var(--border-default);
+}
+
+.formatBold {
+  font-weight: var(--font-weight-bold);
+}
+
+.formatItalic {
+  font-style: italic;
+  font-family: serif;
+}
+
+.formatUnderline {
+  text-decoration: underline;
 }

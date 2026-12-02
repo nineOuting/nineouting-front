@@ -1,32 +1,65 @@
+/*
+ * 디자인 Version02 Toast: 화면 위쪽 가운데 어두운 알림, 흰 글자, 파란 아이콘과 [되돌리기] (REQ-177)
+ * 라이트, 다크 모드 모두 어두운 바탕이라 의미 토큰 대신 기본 색 토큰을 쓴다. 바탕만 다크에서 페이지와 구분되게 밝힌다 (--bg-floating-dark)
+ */
 .toast {
   position: fixed;
-  top: 80px;
   left: 50%;
-  z-index: 10;
+  z-index: 300;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 56px;
-  padding: 16px 24px;
-  border: 1px solid;
-  border-radius: 8px;
+  gap: var(--spacing-3);
+  /* 긴 안내도 한 줄로 (2026-11-30, 디자인 MSG-133 토스트가 약 608px 한 줄). 짧은 토스트는 글자만큼만 넓다 */
+  max-width: min(720px, calc(100vw - var(--spacing-8)));
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-floating-dark);
+  box-shadow: var(--shadow-md);
+  color: var(--gray-0);
   transform: translateX(-50%);
 }
 
-.error {
-  background: var(--red-10);
-  border-color: var(--red-100);
+.icon {
+  flex-shrink: 0;
 }
 
-.info {
-  background: var(--blue-10);
-  border-color: var(--blue-90);
+.info .icon {
+  color: var(--blue-700);
+}
+
+.success .icon {
+  color: var(--green-500);
+}
+
+.error .icon {
+  color: var(--red-500);
 }
 
 .text {
-  font-size: var(--font-size-b2);
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
-  color: var(--color-black);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+}
+
+.action {
+  flex-shrink: 0;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--blue-600);
+}
+
+.action:hover {
+  background: var(--bg-floating-dark-hover);
+}
+
+/* REQ-177 기본은 화면 아래, 회의 중 화면은 위쪽 */
+.bottom {
+  bottom: var(--spacing-8);
+}
+
+.top {
+  top: var(--spacing-14);
 }

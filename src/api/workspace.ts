@@ -9,6 +9,19 @@ import type {
 } from '../types/workspace';
 import { request } from './client';
 
+/** 워크스페이스, 폴더 목록이 바뀌었을 때 window에 보내는 이벤트. 사이드 바가 듣고 다시 받는다 */
+export const NAV_CHANGED_EVENT = 'nineouting:nav-changed';
+
+/**
+ * 성공하면 사이드 바에 알린다. 사이드 바는 화면이 바뀔 때만 새로 만들어져서, 같은 화면 안에서 만들거나 바꾸면
+ * (예: 워크스페이스 화면에서 새 워크스페이스로 이동, 폴더 이름 바꾸기) 알려 주지 않으면 예전 목록이 남는다
+ */
+async function notifyNav<T>(pending: Promise<T>) {
+  const result = await pending;
+  window.dispatchEvent(new Event(NAV_CHANGED_EVENT));
+  return result;
+}
+
 // workspace-service API (docs/services/workspace-service.md 4장)
 
 export const WORKSPACE_ERROR_CODES = {
@@ -30,8 +43,14 @@ interface WorkspaceResponse {
 export interface WorkspaceDetail {
   workspaceId: number;
   name: string;
+  /** REQ-163 워크스페이스 설명 (없으면 빈 글자) */
+  description: string;
   isOwner: boolean;
   memberCount: number;
+  /** REQ-199 회의록 기본 양식. null이면 서비스 기본 양식 */
+  defaultTemplateId: number | null;
+  /** REQ-198 소유자가 멤버의 폴더 접근 권한을 한 번이라도 정했는지 */
+  folderAccessConfigured: boolean;
 }
 
 interface FolderNode {
@@ -40,6 +59,8 @@ interface FolderNode {
   isDefault: boolean;
   ownerUserId: number | null;
   accessible: boolean;
+  /** REQ-202 프로젝트 색 번호 (0~7) */
+  color?: number;
 }
 
 interface MemberResponse {
@@ -67,6 +88,8 @@ export interface FolderInfo {
   name: string;
   isDefault: boolean;
   isOwner: boolean;
+  /** REQ-202 프로젝트 색 번호 (0~7) */
+  color: number;
 }
 
 const UNKNOWN_NAME = '알 수 없는 사용자';
@@ -76,21 +99,53 @@ const toAccess = (scope: FolderAccessScope): FolderAccess => (scope === 'ALL' ? 
 /** REQ-029 내가 참여 중인 워크스페이스 */
 export async function listMyWorkspaces(): Promise<WorkspaceSummary[]> {
   const items = await request<WorkspaceResponse[]>('GET', '/api/workspaces');
-  return items.map(({ workspaceId, name }) => ({ workspaceId, name }));
+  return items.map(({ workspaceId, name, myRole }) => ({ workspaceId, name, isOwner: myRole === 'OWNER' }));
+}
+
+/** REQ-031 새 워크스페이스. 만든 사람이 소유자가 된다 */
+export async function createWorkspace(name: string): Promise<WorkspaceSummary> {
+  const { workspaceId, name: createdName } = await notifyNav(request<WorkspaceResponse>('POST', '/api/workspaces', { name }));
+  return { workspaceId, name: createdName };
 }
 
 /** REQ-028 멤버만 들어올 수 있다 (아니면 403) */
 export async function getWorkspace(workspaceId: number): Promise<WorkspaceDetail> {
-  const detail = await request<{ workspaceId: number; name: string; myRole: WorkspaceRole; memberCount: number }>(
-    'GET',
-    `/api/workspaces/${workspaceId}`,
-  );
+  const detail = await request<{
+    workspaceId: number;
+    name: string;
+    description: string | null;
+    myRole: WorkspaceRole;
+    memberCount: number;
+    defaultTemplateId?: number | null;
+    folderAccessConfigured?: boolean;
+  }>('GET', `/api/workspaces/${workspaceId}`);
   return {
     workspaceId: detail.workspaceId,
     name: detail.name,
+    description: detail.description ?? '',
     isOwner: detail.myRole === 'OWNER',
     memberCount: detail.memberCount,
+    defaultTemplateId: detail.defaultTemplateId ?? null,
+    folderAccessConfigured: detail.folderAccessConfigured ?? false,
   };
+}
+
+/** REQ-199 회의록 기본 양식 바꾸기 (워크스페이스 소유자). null이면 서비스 기본 양식 */
+export function changeDefaultTemplate(workspaceId: number, templateId: number | null) {
+  return request('PUT', `/api/workspaces/${workspaceId}/default-template`, { templateId });
+}
+
+/** REQ-202 프로젝트 색 바꾸기 (프로젝트 소유자, 워크스페이스 소유자) */
+export function changeFolderColor(folderId: number, color: number) {
+  return notifyNav(request('PUT', `/api/folders/${folderId}/color`, { color }));
+}
+
+/** REQ-163 워크스페이스 이름, 설명 수정 (소유자). 바뀐 값을 돌려준다 */
+export async function updateWorkspace(workspaceId: number, name: string, description: string) {
+  const detail = await notifyNav(
+    request<{ name: string; description: string | null }>('PATCH', `/api/workspaces/${workspaceId}`, { name, description }),
+  );
+  return { name: detail.name, description: detail.description ?? '' };
 }
 
 /** REQ-030 마지막으로 접속한 워크스페이스 기억 */
@@ -100,7 +155,7 @@ export function markLastVisited(workspaceId: number) {
 
 /** REQ-138 워크스페이스 삭제 (소유자) */
 export function deleteWorkspace(workspaceId: number) {
-  return request('DELETE', `/api/workspaces/${workspaceId}`);
+  return notifyNav(request('DELETE', `/api/workspaces/${workspaceId}`));
 }
 
 /** REQ-037 내가 들어갈 수 있는 프로젝트 폴더 (기본 폴더가 맨 위). 회의 수는 meeting-service에서 따로 받는다 */
@@ -108,21 +163,34 @@ export async function listFolders(workspaceId: number): Promise<Omit<FolderSumma
   const nodes = await request<FolderNode[]>('GET', `/api/workspaces/${workspaceId}/folders`);
   return nodes
     .filter(({ accessible }) => accessible)
-    .map(({ folderId, name, isDefault }) => ({ folderId, name, isDefault }));
+    .map(({ folderId, name, isDefault, ownerUserId, color }) => ({ folderId, name, isDefault, ownerUserId, color }));
+}
+
+/** REQ-037 워크스페이스의 모든 프로젝트 폴더. 들어갈 수 없는 폴더도 accessible=false로 온다 (워크스페이스 화면, 사이드 바) */
+export async function listAllFolders(workspaceId: number): Promise<Omit<FolderSummary, 'meetingCount'>[]> {
+  const nodes = await request<FolderNode[]>('GET', `/api/workspaces/${workspaceId}/folders`);
+  return nodes.map(({ folderId, name, isDefault, ownerUserId, color, accessible }) => ({
+    folderId,
+    name,
+    isDefault,
+    ownerUserId,
+    color,
+    accessible,
+  }));
 }
 
 /** REQ-039~040 새 프로젝트 폴더 */
 export function createFolder(workspaceId: number, name: string) {
-  return request<FolderNode>('POST', `/api/workspaces/${workspaceId}/folders`, { name });
+  return notifyNav(request<FolderNode>('POST', `/api/workspaces/${workspaceId}/folders`, { name }));
 }
 
 export function renameFolder(folderId: number, name: string) {
-  return request<FolderNode>('PATCH', `/api/folders/${folderId}`, { name });
+  return notifyNav(request<FolderNode>('PATCH', `/api/folders/${folderId}`, { name }));
 }
 
 /** REQ-058 폴더 삭제 (폴더 소유자, 기본 폴더 불가) */
 export function deleteFolder(folderId: number) {
-  return request('DELETE', `/api/folders/${folderId}`);
+  return notifyNav(request('DELETE', `/api/folders/${folderId}`));
 }
 
 /** REQ-033 워크스페이스 멤버 (소유자만 볼 수 있다) */
@@ -148,10 +216,26 @@ export interface InvitationInfo {
   workspaceName: string;
   /** 초대받은 이메일 */
   email: string;
+  /** MSG-059 초대한 사람 이름 (찾지 못하면 null) */
+  inviterName: string | null;
   /** 로그인한 계정이 초대받은 이메일인지 (다르면 수락할 수 없다) */
   emailMatches: boolean;
   /** 이미 워크스페이스 멤버인지 */
   member: boolean;
+}
+
+export interface InvitePreview {
+  workspaceName: string;
+  inviterName: string | null;
+}
+
+/**
+ * 로그인 전 초대 첫 화면 (피그마 프론트 InviteLandingPage). 로그인 없이 부른다 (workspace-service, api-gateway SCRUM-351).
+ * 쓸 수 없는 초대면 메일 초대는 INVITATION_INVALID, 링크 초대는 INVITE_LINK_INVALID
+ */
+export function previewInvite(kind: 'invitations' | 'invites', token: string) {
+  const base = kind === 'invitations' ? '/api/workspaces/invitations' : '/api/invites';
+  return request<InvitePreview>('GET', `${base}/${encodeURIComponent(token)}/preview`);
 }
 
 /** REQ-127 초대 메일의 링크를 연 사람에게 보여 줄 정보 */
@@ -161,7 +245,31 @@ export function getInvitation(token: string) {
 
 /** REQ-127 초대 수락. 승인 없이 바로 멤버가 된다 */
 export function acceptInvitation(token: string) {
-  return request<WorkspaceResponse>('POST', `/api/workspaces/invitations/${encodeURIComponent(token)}/accept`);
+  return notifyNav(request<WorkspaceResponse>('POST', `/api/workspaces/invitations/${encodeURIComponent(token)}/accept`));
+}
+
+export interface PendingInvitation {
+  invitationId: number;
+  email: string;
+  invitedAt: string;
+  expiresAt: string;
+  /** 유효 기간이 지나 메일 속 링크를 더는 쓸 수 없다 */
+  expired: boolean;
+}
+
+/** REQ-164 초대 대기 목록 (소유자) */
+export function listPendingInvitations(workspaceId: number) {
+  return request<PendingInvitation[]>('GET', `/api/workspaces/${workspaceId}/invitations`);
+}
+
+/** REQ-164 [다시 보내기] */
+export function resendInvitation(workspaceId: number, invitationId: number) {
+  return request('POST', `/api/workspaces/${workspaceId}/invitations/${invitationId}/resend`);
+}
+
+/** REQ-164 [취소] */
+export function cancelInvitation(workspaceId: number, invitationId: number) {
+  return request('DELETE', `/api/workspaces/${workspaceId}/invitations/${invitationId}`);
 }
 
 /** REQ-034 초대 링크 발급 (소유자). 1일 동안 쓸 수 있고, 새로 발급하면 이전 링크는 무효 */
@@ -173,22 +281,29 @@ export async function issueInviteLink(workspaceId: number) {
 export interface InviteLinkInfo {
   workspaceId: number;
   workspaceName: string;
+  /** MSG-059 링크를 만든 사람 이름 (찾지 못하면 null) */
+  inviterName: string | null;
   /** 이미 멤버인지 (PENDING·REJECTED는 승인 단계가 있던 때의 값이다) */
   isMember: boolean;
 }
 
 /** REQ-015 초대 링크(/invites/{token})를 연 사람에게 보여 줄 정보 */
 export async function getInviteLink(token: string): Promise<InviteLinkInfo> {
-  const info = await request<{ workspaceId: number; workspaceName: string; myStatus: string }>(
+  const info = await request<{ workspaceId: number; workspaceName: string; inviterName: string | null; myStatus: string }>(
     'GET',
     `/api/invites/${encodeURIComponent(token)}`,
   );
-  return { workspaceId: info.workspaceId, workspaceName: info.workspaceName, isMember: info.myStatus === 'MEMBER' };
+  return {
+    workspaceId: info.workspaceId,
+    workspaceName: info.workspaceName,
+    inviterName: info.inviterName ?? null,
+    isMember: info.myStatus === 'MEMBER',
+  };
 }
 
 /** REQ-015 초대 링크로 참여. 승인 없이 바로 멤버가 된다 (2026-10-28) */
 export function joinByInviteLink(token: string) {
-  return request<WorkspaceResponse>('POST', `/api/invites/${encodeURIComponent(token)}/join`);
+  return notifyNav(request<WorkspaceResponse>('POST', `/api/invites/${encodeURIComponent(token)}/join`));
 }
 
 export interface TrashFolder {
@@ -208,7 +323,7 @@ export function listTrash(workspaceId: number) {
 
 /** REQ-143 복구. 그사이 같은 이름 폴더가 생겼으면 FOLDER_NAME_DUPLICATED */
 export function restoreTrashFolder(workspaceId: number, folderId: number) {
-  return request('POST', `/api/workspaces/${workspaceId}/trash/folders/${folderId}/restore`);
+  return notifyNav(request('POST', `/api/workspaces/${workspaceId}/trash/folders/${folderId}/restore`));
 }
 
 /** REQ-143 영구 삭제. 안의 회의·회의록도 지워진다 */
@@ -228,9 +343,14 @@ export function removeWorkspaceMember(workspaceId: number, userId: number) {
   return request('DELETE', `/api/workspaces/${workspaceId}/members/${userId}`);
 }
 
+/** REQ-129 워크스페이스 소유권 양도 (소유자). 나는 일반 멤버가 된다 */
+export function transferWorkspaceOwnership(workspaceId: number, userId: number) {
+  return request('PUT', `/api/workspaces/${workspaceId}/owner`, { userId });
+}
+
 /** REQ-032 워크스페이스 나가기 (소유자는 OWNER_CANNOT_LEAVE) */
 export function leaveWorkspace(workspaceId: number) {
-  return request('DELETE', `/api/workspaces/${workspaceId}/members/me`);
+  return notifyNav(request('DELETE', `/api/workspaces/${workspaceId}/members/me`));
 }
 
 /** REQ-038 폴더 열기 (최근 방문으로 기록된다) */
@@ -242,6 +362,7 @@ export async function getFolder(folderId: number): Promise<FolderInfo> {
     name: detail.name,
     isDefault: detail.isDefault,
     isOwner: detail.isOwner,
+    color: detail.color ?? 0,
   };
 }
 
@@ -274,9 +395,14 @@ export function removeFolderMember(folderId: number, userId: number) {
   return request('DELETE', `/api/folders/${folderId}/members/${userId}`);
 }
 
+/** REQ-043 폴더 소유권 양도 (폴더 소유자, 초대된 폴더 멤버에게). 나는 폴더 멤버로 남는다 */
+export function transferFolderOwnership(folderId: number, userId: number) {
+  return request('PUT', `/api/folders/${folderId}/owner`, { userId });
+}
+
 /** REQ-139 폴더 나가기 (폴더 소유자는 FOLDER_OWNER_CANNOT_LEAVE) */
 export function leaveFolder(folderId: number) {
-  return request('DELETE', `/api/folders/${folderId}/members/me`);
+  return notifyNav(request('DELETE', `/api/folders/${folderId}/members/me`));
 }
 
 interface FavoriteResponse {
@@ -286,19 +412,21 @@ interface FavoriteResponse {
   /** 워크스페이스 즐겨찾기면 null */
   folderId: number | null;
   folderName: string | null;
+  /** REQ-202 프로젝트 색 번호 (폴더만) */
+  folderColor?: number | null;
 }
 
-/** REQ-143 홈의 즐겨찾기 (등록한 순) */
+/** REQ-151 홈의 즐겨찾기 (등록한 순) */
 export async function listFavorites(): Promise<Favorite[]> {
   const items = await request<FavoriteResponse[]>('GET', '/api/users/me/favorites');
-  return items.map(({ workspaceId, workspaceName, folderId, folderName }) =>
+  return items.map(({ workspaceId, workspaceName, folderId, folderName, folderColor }) =>
     folderId === null
       ? { type: 'workspace', workspaceId, workspaceName }
-      : { type: 'folder', workspaceId, workspaceName, folderId, folderName: folderName ?? '' },
+      : { type: 'folder', workspaceId, workspaceName, folderId, folderName: folderName ?? '', folderColor: folderColor ?? undefined },
   );
 }
 
-/** REQ-144 즐겨찾기 등록·해제 (여러 번 해도 결과가 같다) */
+/** REQ-153 즐겨찾기 등록·해제 (여러 번 해도 결과가 같다) */
 export function setFavorite(favorite: Pick<Favorite, 'type' | 'workspaceId'> & { folderId?: number }, on: boolean) {
   const path =
     favorite.type === 'folder'

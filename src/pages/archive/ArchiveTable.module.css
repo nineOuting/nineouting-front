@@ -1,76 +1,91 @@
-/* 디자인 23:1336: 회의명 332 · 폴더 136 · 날짜 68 · 참석자 80 · 장소 152 · 작업 22 */
+/* 디자인 10 ArchivePage 표: 회색 머리줄, 줄 사이 선 (바깥 테두리는 감싼 카드가 그린다) */
 .table {
-  overflow: hidden;
-  border: 1px solid var(--grey-20);
-  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .row {
-  display: grid;
-  grid-template-columns: 332px 136px 68px 80px 152px 1fr 22px;
-  column-gap: 16px;
-  align-items: center;
-  padding: 12px 16px;
-}
-
-/* 날짜와 참석자, 참석자와 장소 사이는 48px */
-.people,
-.location {
-  margin-left: 32px;
-}
-
-.location {
-  grid-column: 5;
-}
-
-.action {
-  grid-column: 7;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: var(--spacing-4);
+  /* 디자인 ArchiveListRow 53: 위아래 16 + 글자 20 + 아래 선 1 (SCRUM-366) */
+  min-height: 53px;
+  padding: 0 var(--spacing-4);
+  border-bottom: var(--border-width-default) solid var(--border-default);
 }
 
 .head {
-  padding: 8px 16px;
-  background: var(--grey-10);
+  /* 디자인 ArchiveListHeader 41: 위아래 12 + 글자 16 + 아래 선 1 */
+  min-height: 41px;
+  background: var(--bg-surface-muted);
   font-size: var(--font-size-caption);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--grey-70);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
 }
 
 .item {
-  border-top: 1px solid var(--grey-20);
   cursor: pointer;
 }
 
 .item:hover {
-  background: var(--milkblue-10);
+  background: var(--interactive-hover);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
 }
 
 .name {
   overflow: hidden;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--color-black);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.folder,
-.location {
+.folder {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-2);
+  width: 152px;
   min-width: 0;
+}
+
+.folderIcon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.date {
+  width: 128px;
+}
+
+.people {
+  width: 56px;
+}
+
+.location {
+  width: 112px;
 }
 
 .item .folder,
 .item .date,
+.item .people,
 .item .location {
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-50);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  /* ⋮와 머리글 "작업"은 칸 가운데 (피그마는 ⋮ 오른쪽 끝, 글자 왼쪽이지만 치우쳐 보여 가운데로, 2026-11-25 QA) */
+  justify-content: center;
+  width: 64px;
 }
 
 .ellipsis {
@@ -81,15 +96,32 @@
 
 .iconButton {
   display: flex;
-  padding: 0;
-  background: none;
-  border: none;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
 }
 
-.empty {
-  padding: 24px 16px;
-  border-top: 1px solid var(--grey-20);
-  font-size: var(--font-size-b2);
-  color: var(--grey-60);
-  text-align: center;
+.iconButton:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+.menuAnchor {
+  position: relative;
+  display: inline-flex;
+}
+
+/* REQ-160 디자인 10: ⋮ 하나만, 줄에 마우스를 올리거나 키보드로 들어오거나 메뉴가 열려 있으면 보인다 (SCRUM-366) */
+.item .menuAnchor {
+  visibility: hidden;
+}
+
+.item:hover .menuAnchor,
+.item:focus-within .menuAnchor,
+.item .menuOpen {
+  visibility: visible;
+}
+
+.menu {
+  right: 0;
+  left: auto;
 }

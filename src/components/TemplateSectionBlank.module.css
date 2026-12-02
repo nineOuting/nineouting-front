@@ -1,0 +1,61 @@
+/* 디자인 09 DocSection content: 설명 줄 → 8 → 기록 방식 모양 */
+.blank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+/* 회색 설명 한 줄 (Caption 12px) */
+.description {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--neutral-default);
+  white-space: pre-wrap;
+}
+
+.emptyDescription {
+  color: var(--text-disabled);
+}
+
+/* 목록·체크리스트 자리: 흐린 회색 한 줄 */
+.line {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0;
+  line-height: var(--line-height-body-md);
+  color: var(--text-tertiary);
+}
+
+/* 체크리스트 빈 네모 (디자인 CheckboxOffIcon 자리) */
+.box {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border: var(--border-width-default) solid var(--text-tertiary);
+  border-radius: 3px;
+}
+
+/* 양식 편집 미리보기에서 고른 섹션의 설명: 회색 한 줄 모양 그대로, 입력 중에만 밑줄 (디자인 없음, SCRUM-430) */
+.descriptionInput {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  field-sizing: content;
+  background: transparent;
+  border: none;
+  border-bottom: var(--border-width-default) solid transparent;
+  outline: none;
+  font-family: inherit;
+  resize: none;
+}
+
+.descriptionInput:focus {
+  border-bottom-color: var(--border-focus);
+}
+
+.descriptionInput::placeholder {
+  color: var(--text-disabled);
+}

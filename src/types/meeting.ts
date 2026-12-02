@@ -1,3 +1,5 @@
+import type { TemplateItem, TemplateLayout } from './template';
+
 export interface Member {
   userId: number;
   name: string;
@@ -35,15 +37,28 @@ export interface Meeting extends MeetingBasicInfo {
   status: MeetingStatus;
   agendas: Agenda[];
   writer?: Member;
-  /** 회의록 양식·사전 자료는 아직 백엔드에 없어 화면에만 둔다 (REQ-100, 067) */
-  templateId?: string;
+  /** REQ-123 대기 화면에서 고른 회의록 양식 (minutes-service). 사전 자료는 MeetingMaterials가 따로 불러온다 (REQ-067) */
+  templateId?: number;
+  /** 고른 양식의 이름 (고를 때 저장한 값이라 그 뒤 이름을 바꿔도 그대로, SCRUM-419). 작성자의 개인 양식도 이름을 알 수 있다 */
+  templateName?: string;
   materials: string[];
+  /** 회의를 마무리한 시각 (끝난 회의만) */
+  finishedAt?: string;
 }
 
+/** 대기 화면 양식 고르기 창에 보여 줄 양식 (REQ-123) */
 export interface MinutesTemplate {
-  templateId: string;
+  templateId: number;
   name: string;
+  /** 상세 보기 부제 */
+  description?: string;
   isFavorite: boolean;
+  /** 서비스 기본 양식("기본 회의록"). 워크스페이스가 양식을 따로 정하지 않았으면 이 양식이 워크스페이스 양식이다 */
+  isDefault?: boolean;
+  /** 카드 미리보기에 그릴 섹션 (순서, 기록 방식, 표 크기) */
+  items?: TemplateItem[];
+  /** 종이 설정 (여백, 정렬, 회의 기본 정보, 머리말·꼬리말, 배경). 카드·상세 미리보기에 쓴다 */
+  layout?: TemplateLayout;
 }
 
 export interface PreviousMeeting {

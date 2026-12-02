@@ -1,12 +1,15 @@
-import dividerTranscript from '../../../assets/divider-transcript.svg';
-import Placeholder from '../../../components/Placeholder';
+import checkIcon from '../../../assets/icons/check.svg';
+import closeIcon from '../../../assets/icons/close.svg';
+import errorIcon from '../../../assets/icons/error.svg';
+import evidenceIcon from '../../../assets/icons/evidence.svg';
+import pauseIcon from '../../../assets/icons/pause.svg';
+import Icon from '../../../components/Icon';
 import type { DecisionPoint, TranscriptLine } from '../../../types/meetingRoom';
-import room from './room.module.css';
-import { DecisionStatusPill } from './StatusPill';
-import styles from './SidePanel.module.css';
+import styles from './EvidencePanel.module.css';
 
-const ICON_SIZE = 24;
-const EMPTY_ICON_SIZE = 48;
+const ICON_SIZE = 20;
+const SMALL_ICON_SIZE = 14;
+const CLOSE_ICON_SIZE = 16;
 
 interface EvidencePanelProps {
   decision: DecisionPoint;
@@ -14,45 +17,55 @@ interface EvidencePanelProps {
   onClose: () => void;
 }
 
-/** REQ-125 결정 근거. 결정 내용과 근거 발언을 시각과 함께 보여 주고, 닫으면 실시간 전사로 돌아간다 */
+/**
+ * REQ-125 디자인 Version02 Live_07·08 결정 근거: 결정할 사항과 근거 발언(시각 + 말)을 파란 칸으로 보여 준다.
+ * 근거가 없으면 "발언이 부족해요"를 안내한다. 닫으면 실시간 전사로 돌아간다
+ */
 export default function EvidencePanel({ decision, lines, onClose }: EvidencePanelProps) {
   return (
-    <>
-      <div className={styles.headWithClose}>
-        <div className={styles.head}>
-          <div className={room.titleRow}>
-            <Placeholder size={ICON_SIZE} />
-            <h2 className={room.title}>{decision.title}</h2>
-            <DecisionStatusPill status={decision.status} />
-          </div>
-          <p className={room.caption}>아래 발언들을 바탕으로 결정 사항을 찾았어요</p>
-        </div>
-        <button type="button" className={room.iconButton} aria-label="결정 근거 닫기" onClick={onClose}>
-          <Placeholder size={ICON_SIZE} />
+    <div className={styles.panel}>
+      <div className={styles.head}>
+        <h2 className={styles.title}>
+          {/* 디자인 EvidenceIcon (따옴표) */}
+          <Icon src={evidenceIcon} size={ICON_SIZE} />
+          결정 근거
+        </h2>
+        <button type="button" className={styles.close} aria-label="결정 근거 닫기" onClick={onClose}>
+          <Icon src={closeIcon} size={CLOSE_ICON_SIZE} />
         </button>
       </div>
-      <img src={dividerTranscript} alt="" width={429} height={1} className={`${room.divider} ${styles.divider}`} />
+
+      {lines.length > 0 && <p className={styles.count}>근거 발언 {lines.length}</p>}
+      <p className={[styles.decision, styles[decision.status]].filter(Boolean).join(' ')}>
+        <span className={styles.statusIcon} aria-hidden="true">
+          {decision.status === 'decided' && <Icon src={checkIcon} size={SMALL_ICON_SIZE} />}
+          {(decision.status === 'undecided' || decision.status === 'decisionCheck') && <Icon src={pauseIcon} size={SMALL_ICON_SIZE - 2} />}
+        </span>
+        {decision.title}
+      </p>
+      {/* 디자인 07: 결정 내용은 가운데 카드에만 보이고 근거 창에는 넣지 않는다 (SCRUM-365) */}
 
       {lines.length === 0 ? (
         // MSG-028
-        <div className={room.empty}>
-          <Placeholder size={EMPTY_ICON_SIZE} />
-          <p className={room.emptyTitle}>결정 사항을 뒷받침할 발언이 부족합니다.</p>
-          <p className={room.emptyCaption}>현재까지의 발언만으로는 결정 근거를 확인하기 어렵습니다.</p>
+        <div className={styles.empty}>
+          <Icon src={errorIcon} size={ICON_SIZE} />
+          <p className={styles.emptyTitle}>결정 사항을 뒷받침할 발언이 부족해요</p>
+          <p className={styles.emptyText}>
+            지금까지의 발언만으로는 결정 근거를 확인하기 어려워요. 논의가 더 이어지면 자동으로 채워져요
+          </p>
         </div>
       ) : (
-        <div className={styles.evidence}>
-          {decision.summary && <p className={styles.evidenceSummary}>{decision.summary}</p>}
-          <ol className={styles.evidenceLines}>
+        <>
+          <ol className={styles.lines}>
             {lines.map((line) => (
-              <li key={line.seq}>
+              <li key={line.seq} className={styles.line}>
                 <span className={styles.time}>{line.time}</span>
                 <p className={styles.text}>{line.text}</p>
               </li>
             ))}
           </ol>
-        </div>
+        </>
       )}
-    </>
+    </div>
   );
 }

@@ -1,126 +1,207 @@
+/* 디자인 Version02 Live: 위 64px 회의 바 + 왼쪽 안건 240px | 가운데 고른 안건 | 오른쪽 전사·내 도우미 420px */
 .page {
   display: flex;
   flex-direction: column;
-  background: var(--grey-10);
+  min-width: 1200px;
+  height: 100vh;
+  background: var(--bg-surface);
 }
 
-.meetingHeader {
+.topBar {
   display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  height: 96px;
-  padding: 24px 56px;
-  background: var(--color-white);
-  border-bottom: 1px solid var(--grey-20);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  height: 64px;
+  padding: 0 var(--spacing-6) 0 var(--spacing-4);
+  background: var(--bg-surface);
+  border-bottom: var(--border-width-default) solid var(--border-default);
 }
 
-.headerInfo {
+.topLeft,
+.topRight {
   display: flex;
-  flex: 1;
-  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
   min-width: 0;
 }
 
+.iconButton {
+  display: flex;
+  flex-shrink: 0;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.iconButton:hover {
+  background: var(--neutral-ghost-hover);
+}
+
 .title {
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-black);
-}
-
-.metaRow {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-}
-
-.recording {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.recordingState,
-.pausedState {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.recordingState {
-  color: var(--red-100);
-}
-
-/* 멈춤 표시는 디자인에 없어 회색 점으로 표시했다 (REQ-081) */
-.pausedState {
-  color: var(--grey-70);
-}
-
-.elapsed,
-.attendees {
-  color: var(--grey-50);
-}
-
-.headerActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 381px;
-}
-
-.pauseButton,
-.endButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 16px;
-  border-radius: 8px;
-  font-size: var(--font-size-b2);
-  font-weight: 500;
-  line-height: 1.5;
+  overflow: hidden;
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-lg);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pauseButton {
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  color: var(--color-black);
+.avatars {
+  display: flex;
+  flex-shrink: 0;
 }
 
-.endButton {
-  background: var(--blue-100);
-  border: none;
-  color: var(--color-white);
+.avatars > * + * {
+  margin-left: -8px;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--primary-subtle);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-default);
+  object-fit: cover;
+}
+
+.aiPaused {
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--warning-subtle, var(--danger-subtle));
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  color: var(--warning-default, var(--danger-default));
+}
+
+/* 참석자: 보기 전용 · 회의록 작성자 */
+.viewerPill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  height: 32px;
+  padding: 0 var(--spacing-3);
+  background: var(--bg-surface-muted);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
 }
 
 .body {
   display: flex;
   flex: 1;
-  align-items: flex-start;
+  min-height: 0;
 }
 
+.agendaNav {
+  flex-shrink: 0;
+  width: 240px;
+  overflow-y: auto;
+  background: var(--bg-sidebar, var(--bg-surface-muted));
+}
+
+/* 가운데: 위 알림 줄 + 내용. 아래 녹음 바에 가리지 않게 아래 여백을 넉넉히 */
 .board {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  width: 790px;
-  margin: 30px 0 40px 25px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  border-right: var(--border-width-default) solid var(--border-default);
 }
 
-/* 오른쪽 패널은 헤더 아래선과 겹쳐 붙고 화면 끝까지 이어진다 */
+.boardContent {
+  padding: var(--spacing-6) var(--spacing-6) 120px;
+}
+
+/* 디자인 07 Live 가운데 내용: 1440 기준 폭 724px. 넓은 화면에서는 이 폭으로 묶고 가운데에 둔다 (회의 대기와 같은 방식, SCRUM-365) */
+.boardContent > * {
+  width: 100%;
+  max-width: 724px;
+  margin-inline: auto;
+}
+
 .sidePanel {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
-  align-self: stretch;
-  width: 499px;
-  min-height: calc(100vh - 159px);
-  margin: -1px 0 0 auto;
-  padding: 31px 32px 0 38px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 20px 0 0;
+  width: 420px;
+  min-height: 0;
+  padding: var(--spacing-6) var(--spacing-6) 0;
+  overflow: hidden;
+}
+
+/* 2026-11-29 사용자 요청: 실시간 전사 탭일 때 오른쪽 패널은 연보라 바탕 (넵넵 AI 탭은 말풍선이 연보라라 흰 바탕 그대로) */
+.sidePanelTranscript {
+  background: var(--bg-page);
+}
+
+/* 디자인 07 PanelTabs: 밑줄 탭, 탭 사이 4px (SCRUM-365) */
+.tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--spacing-1);
+  margin-bottom: var(--spacing-5, 20px);
+  border-bottom: var(--border-width-default) solid var(--border-default);
+}
+
+/* 디자인 PanelTab: 위 8, 아래 12, 좌우 12 (밑줄 포함 높이 46) */
+.tab {
+  padding: var(--spacing-2) var(--spacing-3) var(--spacing-3);
+  border-bottom: 2px solid transparent;
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body-lg);
+  color: var(--text-secondary);
+}
+
+.tab:hover {
+  color: var(--text-primary);
+}
+
+/* 디자인 PanelTab 선택: B1 Bold, 링크 파랑 글자와 밑줄 */
+.tabActive {
+  border-bottom-color: var(--interactive-selected-border);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-link);
+}
+
+.leaveNote {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+  background: var(--bg-surface-muted);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+/* 디자인 Live_22 NewDot: 확인하지 않은 용어가 있을 때 탭 이름 옆 점 */
+.tabDot {
+  width: 6px;
+  height: 6px;
+  background: var(--primary-default);
+  border-radius: var(--radius-full);
+}
+
+/* 새로 나온 용어 수 */
+.tabBadge {
+  padding: 1px var(--spacing-2);
+  background: var(--primary-default);
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-on-primary);
 }

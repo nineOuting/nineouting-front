@@ -1,8 +1,12 @@
+/* 디자인 Checkbox: 16px, 켜면 파랑(세컨더리) */
 .checkbox {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--gap-inline);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
@@ -16,37 +20,77 @@
 .box {
   position: relative;
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-50);
-  border-radius: 4px;
+  width: 16px;
+  height: 16px;
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-strong);
+  border-radius: var(--radius-sm);
 }
 
-/* 로그인 상태 유지 체크박스는 디자인에서 회색으로 잡혀 있다 */
-.muted .box {
-  background: var(--grey-30);
+.muted {
+  color: var(--text-secondary);
 }
 
-/* 체크된 모양은 디자인에 없어 브랜드 색으로 채우고 체크 표시를 그렸다 */
 .input:checked + .box {
-  background: var(--blue-100);
-  border-color: var(--blue-100);
+  background: var(--control-track-on-secondary);
+  border-color: var(--control-track-on-secondary);
 }
 
 .input:checked + .box::after {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 6px;
-  width: 5px;
-  height: 9px;
-  border: solid var(--color-white);
+  top: 45%;
+  left: 50%;
+  width: 4px;
+  height: 8px;
+  border: solid var(--control-knob);
   border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* 색을 받은 상자: 테두리와 켠 바탕이 그 색 */
+.colored .box {
+  border-color: var(--checkbox-color);
+}
+
+.colored .input:checked + .box {
+  background: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+}
+
+.input:disabled + .box {
+  background: var(--bg-surface-muted);
+  border-color: var(--border-default);
 }
 
 .input:focus-visible + .box {
-  outline: 2px solid var(--blue-70);
+  outline: var(--border-width-focus) solid var(--border-focus);
   outline-offset: 2px;
+}
+
+/*
+ * look="icon": 디자인 시스템 체크박스 아이콘을 상자 안 ::before에 모양(mask)으로 쓰고 색을 칠한다 (SCRUM-366).
+ * 상자 자체는 비워 둬서 키보드 포커스 테두리(위 규칙)가 그대로 보인다
+ */
+.icon .box,
+.icon .input:checked + .box {
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.icon .box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--checkbox-color, var(--control-track-on-secondary));
+  mask: var(--checkbox-off) center / contain no-repeat;
+}
+
+.icon .input:checked + .box::before {
+  mask-image: var(--checkbox-on);
+}
+
+.icon .input:checked + .box::after {
+  content: none;
 }

@@ -19,6 +19,7 @@
 
 .list {
   padding-left: 18px;
+  list-style: disc;
 }
 
 .checklist {
@@ -30,6 +31,18 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.task {
+  flex: 1;
+  min-width: 0;
+}
+
+.meta {
+  flex-shrink: 0;
+  margin-left: 8px;
+  opacity: 0.7;
+  white-space: nowrap;
 }
 
 /* 디자인 23:486: 12px 회색 네모 */
@@ -54,6 +67,31 @@
   field-sizing: content;
 }
 
+/* REQ-194 서식 칸. 서식 막대의 글머리 기호, 정렬이 그대로 보이게 */
+.rich {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rich ul,
+.rich ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.rich ul {
+  list-style: disc;
+}
+
+.rich ol {
+  list-style: decimal;
+}
+
+.rich:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.6;
+}
+
 .textarea:focus {
   outline: 1px solid var(--blue-70);
 }
@@ -65,22 +103,41 @@
   line-height: 1.4;
 }
 
+/* 디자인 DocTable: 칸 안쪽 8px, 선 border/default, 머리 줄은 12px 굵은 회색 글씨 (디자인 체크 2026-11-19) */
 .table td {
   height: 22px;
-  padding: 4px;
-  border: 1px solid var(--grey-10);
+  padding: 8px;
+  border: 1px solid var(--border-default);
+}
+
+.table tr:first-child td {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+/* 열 너비를 정한 표: 정한 비율대로 칸을 나눈다 (SCRUM-430) */
+.fixed {
+  table-layout: fixed;
 }
 
 .borderNONE td {
   border-color: transparent;
 }
 
-.borderBOLD td {
-  border: 2px solid var(--grey-40);
+/* 가로선만: 칸의 위·아래 선만 (서버 PDF와 같다) */
+.borderHORIZONTAL td {
+  border-right-style: none;
+  border-left-style: none;
 }
 
-.fixed {
-  table-layout: fixed;
+/* 바깥선만: 칸 선을 지우고 표 둘레만. 선을 겹쳐 그릴 때 none은 표 선에 지므로 표 선이 남는다 */
+.borderOUTER td {
+  border-style: none;
+}
+
+.borderOUTER {
+  border: 1px solid var(--border-default);
 }
 
 .cellInput {
@@ -97,5 +154,53 @@
 
 .cellInput:focus {
   background: var(--color-white);
-  outline: 1px solid var(--blue-70);
+  outline: 1px solid var(--border-focus);
+}
+
+/* 양식 미리보기에서 같은 표에 같은 열 이름: 빨간 밑줄 (디자인 없음, SCRUM-430) */
+.cellInvalid,
+.cellInvalid:focus {
+  box-shadow: inset 0 -2px 0 var(--danger-default);
+}
+
+.cellInput::placeholder {
+  color: var(--text-disabled);
+}
+
+/* 양식 미리보기에서 고른 표의 머리 칸: 오른쪽 경계에 열 너비 손잡이 (디자인 없음, SCRUM-430) */
+.headerCell {
+  position: relative;
+}
+
+/* 경계 양쪽 4px까지 잡히게 9px 폭, 가운데 3px 선은 마우스를 올리거나 포커스·끄는 동안만 보인다 */
+.resizeHandle {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  z-index: 1;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizeHandle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 3px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+.resizeHandle:hover::after,
+.resizeHandle:active::after,
+.resizeHandle:focus-visible::after {
+  background: var(--border-focus);
+}
+
+.resizeHandle:focus-visible {
+  outline: none;
 }

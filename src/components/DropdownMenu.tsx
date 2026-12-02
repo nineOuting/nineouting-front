@@ -1,4 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import checkIcon from '../assets/icons/check.svg';
+import Icon from './Icon';
+import menu from './Menu.module.css';
 import styles from './DropdownMenu.module.css';
 
 export interface DropdownItem {
@@ -6,6 +9,10 @@ export interface DropdownItem {
   label: string;
   description?: string;
   isSelected?: boolean;
+  /** 빨간 글자 (피그마 멤버 권한 칩 메뉴의 [워크스페이스에서 내보내기]) */
+  isDanger?: boolean;
+  /** 위에 구분선 */
+  hasDividerBefore?: boolean;
 }
 
 interface DropdownMenuProps {
@@ -18,12 +25,13 @@ interface DropdownMenuProps {
   onClose: () => void;
   /** 여는 버튼이 좁을 때 목록 너비 등을 덧붙인다 */
   className?: string;
+  /** 고른 항목 글자 앞에 체크 표시 (디자인 10 정렬 메뉴) */
+  showCheck?: boolean;
 }
 
-/**
- * 입력 칸 아래에 뜨는 선택 목록. 디자인에 목록 모양이 없어 칸 모양에 맞춰 간단히 만들었다.
- * 부모는 position: relative 여야 한다.
- */
+const CHECK_ICON_SIZE = 16;
+
+/** 입력 칸 아래에 뜨는 선택 목록 (디자인 Menu). 부모는 position: relative 여야 한다 */
 export default function DropdownMenu({
   items,
   emptyText,
@@ -32,6 +40,7 @@ export default function DropdownMenu({
   onSelect,
   onClose,
   className,
+  showCheck = false,
 }: DropdownMenuProps) {
   const listRef = useRef<HTMLUListElement>(null);
 
@@ -56,17 +65,21 @@ export default function DropdownMenu({
   }, [anchorRef, onClose]);
 
   return (
-    <ul ref={listRef} role="listbox" aria-label={label} className={[styles.menu, className].filter(Boolean).join(' ')}>
-      {items.length === 0 && <li className={styles.empty}>{emptyText}</li>}
+    <ul ref={listRef} role="listbox" aria-label={label} className={[menu.menu, styles.menu, className].filter(Boolean).join(' ')}>
+      {items.length === 0 && <li className={menu.empty}>{emptyText}</li>}
       {items.map((item) => (
         <li key={item.id} role="option" aria-selected={Boolean(item.isSelected)}>
+          {item.hasDividerBefore && <div className={menu.divider} role="separator" />}
           <button
             type="button"
-            className={[styles.item, item.isSelected ? styles.selected : ''].filter(Boolean).join(' ')}
+            className={[menu.item, item.isSelected ? menu.selected : '', item.isDanger ? menu.danger : ''].filter(Boolean).join(' ')}
             onClick={() => onSelect(item.id)}
           >
-            <span>{item.label}</span>
-            {item.description && <span className={styles.description}>{item.description}</span>}
+            {showCheck && item.isSelected && <Icon src={checkIcon} size={CHECK_ICON_SIZE} />}
+            <span className={menu.texts}>
+              <span>{item.label}</span>
+              {item.description && <span className={menu.description}>{item.description}</span>}
+            </span>
           </button>
         </li>
       ))}

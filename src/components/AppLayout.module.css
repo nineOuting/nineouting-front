@@ -1,52 +1,190 @@
+/* 디자인: 왼쪽 메뉴 240px + 오른쪽(상단 바 56px + 본문)
+   이 틀이 스크롤한다. 창이 좁아 가로 스크롤바가 생겨도 그 위로 메뉴 높이가 맞춰져 아래가 가리지 않는다 (QA 2026-11-23) */
 .layout {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  grid-template-rows: 64px 1fr;
-  min-height: 100vh;
-  min-width: 1440px;
-}
-
-.header {
-  grid-column: 1 / -1;
   display: flex;
-  justify-content: center;
-  padding-top: 16px;
-  background: var(--layout-placeholder);
-}
-
-.logo {
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-black);
+  height: 100vh;
+  overflow: auto;
+  /* 2026-11-29 사용자 요청: 가운데 본문의 기본 바탕은 흰색 (연보라는 회의 중 실시간 전사 패널에만). 왼쪽 메뉴, 상단 바는 각자 바탕 */
+  background: var(--bg-surface);
 }
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  width: var(--layout-sidebar-width);
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg-sidebar);
+  border-right: var(--border-width-default) solid var(--border-default);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  /* 화면 전체 최소 너비 1200px (메뉴 240px + 본문) */
+  min-width: calc(1200px - var(--layout-sidebar-width));
+}
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--layout-header-height);
+  padding: var(--spacing-2) var(--layout-page-margin);
+  background: var(--bg-surface-raised);
+  border-bottom: var(--border-width-default) solid var(--border-default);
+}
+
+.brand,
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: var(--spacing-4);
+}
+
+.actions {
+  gap: var(--gap-inline);
+}
+
+.anchor {
+  position: relative;
+  display: flex;
+}
+
+.iconButton {
+  position: relative;
+  display: flex;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.iconButton:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+.badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--danger-default);
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  line-height: 16px;
+  color: var(--text-on-primary);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1);
+  border-radius: var(--radius-md);
+}
+
+.profile:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+.avatar {
+  display: block;
+  flex-shrink: 0;
+  width: var(--profile-md);
+  height: var(--profile-md);
+  border: var(--border-width-default) solid var(--avatar-empty-border);
+  border-radius: var(--radius-full);
+  background: var(--avatar-empty-bg);
+  object-fit: cover;
+}
+
+/* 내 정보를 받는 동안 사진 자리 (회색 자리 기본 모서리보다 앞서게) */
+.profile .avatarPlaceholder {
+  border-radius: var(--radius-full);
+}
+
+/* 프로필 메뉴 머리의 사진 (디자인 UserActions 40px) */
+.menuAvatar {
+  width: var(--profile-lg);
+  height: var(--profile-lg);
+}
+
+.name {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+/* 디자인 프로필 Menu */
+.profileMenu {
+  right: 0;
+  width: 240px;
+}
+
+.profileHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+}
+
+/* 이메일이 길어도 사진이 줄지 않고 글은 한 줄로 (디자인 체크 2026-11-19) */
+.profileHeader > :first-child {
+  flex-shrink: 0;
+}
+
+.profileTexts {
   display: flex;
   flex-direction: column;
-  background: var(--layout-placeholder);
-}
-
-.sidebarFooter {
-  margin-top: auto;
-  padding: 0 0 21px 41px;
-}
-
-.main {
   min-width: 0;
 }
 
-/* 회의 중 화면: 접힌 메뉴(72px)와 옅은 회색 상단 바 */
-.compact {
-  grid-template-columns: 72px 1fr;
-  background: var(--grey-10);
+.profileName {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
 }
 
-.compact .header,
-.compact .sidebar {
-  background: var(--grey-10);
+.profileEmail {
+  overflow: hidden;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.menuIcon {
-  margin: 28px 0 0 24px;
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 홈: 화면 전체는 세로로 움직이지 않고 본문 안쪽(달력, 오른쪽 열)만 스크롤한다. 좁은 창의 가로 스크롤은 그대로 */
+.fitScreen {
+  overflow-y: hidden;
+}
+
+.fitScreen .main {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* REQ-001 접힌 사이드바 */
+.rail {
+  width: 64px;
 }

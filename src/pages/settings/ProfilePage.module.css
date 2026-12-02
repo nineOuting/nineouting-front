@@ -1,0 +1,137 @@
+/* 디자인 ProfileCard */
+.profileCard {
+  gap: var(--gap-section);
+}
+
+.avatarRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border: var(--border-width-default) solid var(--avatar-empty-border);
+  border-radius: var(--radius-full);
+  background: var(--avatar-empty-bg);
+  object-fit: cover;
+}
+
+.avatarText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.label {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.avatarLoading {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 디자인 PhotoButtons: 150px 버튼 두 개. 팝오버는 이 줄 아래에 뜬다 */
+.photoButtons {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+}
+
+.photoButton {
+  width: 150px;
+  height: var(--button-sm-height);
+  background: var(--secondary-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--button-sm-font-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-on-secondary);
+}
+
+.photoButton:hover:not(:disabled) {
+  background: var(--secondary-hover);
+}
+
+/* 사진 올리는 중: 회색으로 잠시 막힘 */
+.photoButton:disabled {
+  background: var(--secondary-disabled);
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+/* 디자인 Button secondary sm */
+.smallButton {
+  flex-shrink: 0;
+  height: var(--button-sm-height);
+  padding: 0 var(--button-md-padding-x);
+  background: var(--secondary-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--button-sm-font-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-on-secondary);
+}
+
+.smallButton:hover {
+  background: var(--secondary-hover);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-content);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-title-subtitle);
+}
+
+.caption {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+
+/* 디자인 AccountCard: 로그아웃과 회원 탈퇴 사이 선, [탈퇴하기]는 빨간 글자 */
+.withdrawRow {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: var(--border-width-default) solid var(--border-default);
+}
+
+.withdrawButton {
+  height: 32px;
+  padding: 0 var(--spacing-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--danger-default);
+}
+
+.withdrawButton:hover {
+  background: var(--danger-subtle);
+}

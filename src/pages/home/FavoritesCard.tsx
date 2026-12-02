@@ -1,16 +1,18 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import dividerHomeFavorites from '../../assets/divider-home-favorites.svg';
-import dotFavorite from '../../assets/dot-favorite.svg';
-import Placeholder from '../../components/Placeholder';
+import folderIcon from '../../assets/icons/folder-md.svg';
+import starIcon from '../../assets/icons/star-fill.svg';
+import starOutlineIcon from '../../assets/icons/star-outline.svg';
+import workspaceIcon from '../../assets/icons/nav-workspace.svg';
+import Icon from '../../components/Icon';
 import type { Favorite } from '../../types/workspace';
+import { folderIconColor, folderSubtleColor } from '../../utils/folderColor';
 import card from './HomeCard.module.css';
 import styles from './FavoritesCard.module.css';
 
-const ICON_SIZE = 26;
-const ITEM_ICON_SIZE = 24;
-const STAR_ICON_SIZE = 16;
-const DOT_SIZE = 5;
-const DIVIDER_WIDTH = 1124;
+const ICON_SIZE = 20;
+// 처음에는 3개만 보이고 [전체보기]로 모두 펼친다
+const PREVIEW_COUNT = 3;
 
 interface FavoritesCardProps {
   items: Favorite[];
@@ -20,49 +22,72 @@ interface FavoritesCardProps {
 const favoritePath = (favorite: Favorite) =>
   favorite.type === 'folder' ? `/folders/${favorite.folderId}` : `/workspaces/${favorite.workspaceId}`;
 
-/** REQ-143~144 즐겨찾기한 워크스페이스·폴더. 별을 누르면 즐겨찾기에서 뺀다 */
+/**
+ * REQ-151~153 즐겨찾기한 워크스페이스, 폴더 (피그마 Page 8 FavoritesSection).
+ * 폴더 아이콘은 프로젝트 색(REQ-202). 별을 누르면 즐겨찾기에서 뺀다
+ */
 export default function FavoritesCard({ items, onRemove }: FavoritesCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  // 3개 이하면 더 펼칠 것이 없다. 펼친 채로 즐겨찾기를 해제해 3개 이하가 되면 [전체보기]로 돌아간다
+  const canExpand = items.length > PREVIEW_COUNT;
+  const isShowingAll = isExpanded && canExpand;
+  const shown = isShowingAll ? items : items.slice(0, PREVIEW_COUNT);
+
   return (
-    <section className={`${card.card} ${styles.card}`} aria-labelledby="favorites-title">
-      <div className={card.head}>
+    <section className={card.section} aria-labelledby="favorites-title">
+      <div className={card.sectionHead}>
         <h2 id="favorites-title" className={card.title}>
-          <Placeholder size={ICON_SIZE} />
           즐겨찾기
         </h2>
+        {/* 피그마 HomePage_v6: 즐겨찾기가 있으면 [전체보기]를 늘 보여 준다. 3개 이하면 더 펼칠 것이 없어 비활성 */}
+        {items.length > 0 && (
+          <button
+            type="button"
+            className={card.textButton}
+            disabled={!canExpand}
+            onClick={() => setIsExpanded(!isShowingAll)}
+          >
+            {isShowingAll ? '접기' : '전체보기'}
+          </button>
+        )}
       </div>
-      <img src={dividerHomeFavorites} alt="" width={DIVIDER_WIDTH} height={1} className={card.divider} />
       {items.length === 0 ? (
-        <p className={styles.empty}>워크스페이스나 폴더 화면에서 별을 눌러 즐겨찾기에 추가해 보세요.</p>
+        // 디자인 EmptyFavorites: 아이콘, 제목, 설명을 가운데에
+        <div className={`${card.listBox} ${styles.empty}`}>
+          <Icon src={starOutlineIcon} size={20} className={styles.emptyIcon} />
+          <p className={styles.emptyTitle}>아직 즐겨찾기가 없어요</p>
+          <p className={styles.emptyDescription}>폴더에 별을 누르면 여기 모아 둘게요.</p>
+        </div>
       ) : (
-        <ul className={styles.list}>
-          {items.map((favorite) => {
-            const name = favorite.type === 'folder' ? favorite.folderName : favorite.workspaceName;
+        <ul className={card.listBox}>
+          {shown.map((favorite) => {
+            const isFolder = favorite.type === 'folder';
+            const name = isFolder ? favorite.folderName : favorite.workspaceName;
             return (
               <li key={`${favorite.type}-${favorite.folderId ?? favorite.workspaceId}`} className={styles.item}>
                 <Link to={favoritePath(favorite)} className={styles.link}>
-                  <Placeholder size={ITEM_ICON_SIZE} />
+                  <span
+                    className={styles.iconBox}
+                    style={
+                      isFolder
+                        ? { background: folderSubtleColor(favorite.folderColor), color: folderIconColor(favorite.folderColor) }
+                        : undefined
+                    }
+                  >
+                    <Icon src={isFolder ? folderIcon : workspaceIcon} size={ICON_SIZE} />
+                  </span>
                   <span className={styles.texts}>
-                    <span className={styles.name}>{name}</span>
-                    <span className={styles.kind}>
-                      {favorite.type === 'folder' ? (
-                        <>
-                          폴더
-                          <img src={dotFavorite} alt="" width={DOT_SIZE} height={DOT_SIZE} />
-                          <span className={styles.ellipsis}>{favorite.workspaceName}</span>
-                        </>
-                      ) : (
-                        '워크스페이스'
-                      )}
-                    </span>
+                    <span className={card.rowTitle}>{name}</span>
+                    <span className={card.rowCaption}>{isFolder ? favorite.workspaceName : '워크스페이스'}</span>
                   </span>
                 </Link>
                 <button
                   type="button"
-                  className={card.iconButton}
+                  className={styles.star}
                   aria-label={`${name} 즐겨찾기 해제`}
                   onClick={() => onRemove(favorite)}
                 >
-                  <Placeholder size={STAR_ICON_SIZE} />
+                  <Icon src={starIcon} size={ICON_SIZE} />
                 </button>
               </li>
             );

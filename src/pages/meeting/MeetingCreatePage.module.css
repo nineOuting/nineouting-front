@@ -1,82 +1,80 @@
-.page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+/* 디자인 Version02 CreateMeetingModal: 폴더 화면 위에 뜨는 560px 창, 안쪽 28px, 둥근 16px, 묶음 사이 24px */
+.modal {
+  width: min(var(--layout-modal-width-md, 560px), calc(100vw - 48px));
+  border-radius: 16px;
 }
 
-.card {
+.form {
   display: flex;
   flex-direction: column;
-  gap: 43px;
-  width: 592px;
-  padding: 64px 48px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 28px;
+  gap: 24px;
+  min-height: 0;
+  padding: 28px;
 }
 
-.header {
+/* 칸이 많아 화면보다 길어지면 버튼 줄은 남기고 위쪽만 스크롤한다 */
+.scroll {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
 }
 
 .title {
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-black);
+  font-size: var(--font-size-heading-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
 }
 
-.iconButton {
-  display: flex;
-  padding: 0;
-  border: none;
-  background: none;
+.subtitle {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-secondary);
 }
 
+/* 디자인 LoadPreviousButton: 글자 버튼(보라), 높이 32px */
 .loadPrevious {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 16px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 8px;
-  color: var(--grey-50);
+  gap: var(--gap-inline);
+  height: 32px;
+  padding: 0 var(--button-md-padding-x);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--primary-default);
 }
 
-.boxLead {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 21px;
-}
-
-.sectionTitle {
-  font-size: var(--font-size-h2);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--color-black);
+.loadPrevious:hover {
+  background: var(--primary-ghost-hover);
 }
 
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 23px;
+  gap: 20px;
+  width: 100%;
 }
 
 .row {
   display: flex;
   align-items: flex-start;
-  gap: 26px;
+  gap: 12px;
 }
 
 .row > * {
@@ -87,78 +85,190 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--gap-label-field);
 }
 
-/* TextField의 기본 라벨(18px)보다 작은 회의 생성 화면 라벨 */
-.field > label,
 .label {
-  font-size: var(--font-size-b1);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--grey-70);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
 }
 
-.box {
+.helper {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-secondary);
+}
+
+.error {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--danger-default);
+}
+
+/* TextField와 같은 칸 모양 (폴더, 시간, 참석자 선택) */
+.box,
+.selectBox {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--spacing-2);
   width: 100%;
-  height: 57px;
-  padding: 0 16px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 8px;
-}
-
-.box:focus-within {
-  border-color: var(--blue-70);
-}
-
-.boxError,
-.boxError:focus-within {
-  border-color: var(--red-90);
-}
-
-.boxButton {
+  height: var(--input-md-height);
+  padding: 0 var(--input-md-padding-x);
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--input-md-font-size);
+  line-height: var(--line-height-body-md);
   text-align: left;
 }
 
-.placeholderText {
-  color: var(--grey-50);
+.box:hover:not(:disabled),
+.selectBox:hover {
+  border-color: var(--border-strong);
 }
 
-.timeInput {
+.box:disabled {
+  background: var(--bg-surface-muted);
+  cursor: default;
+}
+
+.box:focus-visible,
+.selectBox:focus-within,
+.boxOpen,
+.boxOpen:hover {
+  border-color: var(--border-focus);
+}
+
+.boxError,
+.boxError:hover,
+.boxError:focus-visible {
+  border-color: var(--border-error);
+}
+
+/* 폴더 선택: 브라우저 기본 화살표를 숨기고 디자인 아이콘을 쓴다 */
+.selectBox {
+  position: relative;
+}
+
+.select {
   flex: 1;
   min-width: 0;
+  height: 100%;
   padding: 0;
   border: none;
   outline: none;
   background: transparent;
-  font-weight: 500;
-  color: var(--grey-100);
+  font: inherit;
+  color: var(--text-primary);
+  cursor: pointer;
+  appearance: none;
 }
 
-.timeSeparator {
-  color: var(--grey-50);
+.selectBox .trailingIcon {
+  pointer-events: none;
 }
 
-.error {
-  padding: 0 8px;
-  font-size: var(--font-size-caption);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--red-80);
+.leadingIcon,
+.trailingIcon {
+  flex-shrink: 0;
+  color: var(--neutral-default);
+}
+
+.trailingIcon {
+  margin-left: auto;
+}
+
+.placeholderText {
+  color: var(--text-disabled);
+}
+
+.value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menuAnchor {
   position: relative;
 }
 
-.caption {
-  padding: 0 8px;
+/* 시간 목록: 칸 너비, 다섯 줄 정도 보이게 */
+.timeMenu {
+  top: calc(var(--line-height-body-md) + var(--gap-label-field) + var(--input-md-height) + 8px);
+  right: 0;
+  left: 0;
+  max-height: 208px;
+}
+
+.endMenu {
+  top: calc(var(--line-height-body-md) + var(--gap-label-field) + var(--input-md-height) + 4px);
+  left: 0;
+  width: 324px;
+}
+
+/* 디자인 DurationField: 작은 제목, 칩 사이 8px */
+.durationField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -8px;
+}
+
+.durationLabel {
   font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-50);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 디자인 FilterChip: 높이 32px, 테두리, 고르면 옅은 파랑 */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--spacing-3);
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-secondary);
+}
+
+.chip:hover {
+  background: var(--interactive-hover);
+}
+
+.chipSelected,
+.chipSelected:hover {
+  background: var(--secondary-default);
+  border-color: var(--interactive-selected-border);
+  color: var(--text-on-secondary);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.folderMenu {
+  top: calc(var(--line-height-body-md) + var(--gap-label-field) + var(--input-md-height) + 4px);
+  right: 0;
+  left: 0;
 }

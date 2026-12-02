@@ -1,95 +1,175 @@
-/* 디자인 23:906: 240px, 좌우 15px, 위는 상단 바(64px) 아래 5px, 아래 64px */
+/* 피그마 Sidebar (2172:133237): 240px, 메뉴 줄은 폭 전체, 한 줄 40px */
 .sidebar {
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
-  padding: 5px 15px 64px;
-  background: var(--grey-20);
+  gap: var(--spacing-4);
+  padding: var(--spacing-4) 0;
 }
 
-.menu,
-.bottom,
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-list);
+  width: 100%;
+}
+
 .group {
   display: flex;
   flex-direction: column;
-  gap: 11px;
 }
 
-.bottom {
-  gap: 10px;
-}
-
-.divider {
-  display: block;
-  width: 100%;
-  max-width: none;
-}
-
-.row {
+.item,
+.subItem {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: var(--gap-inline);
   width: 100%;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--color-black);
-  text-decoration: none;
-  text-align: left;
-}
-
-.label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   min-width: 0;
-  color: inherit;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+  text-align: left;
   text-decoration: none;
 }
 
-.wideGap {
-  gap: 11px;
+.item {
+  height: 40px;
+  padding: 0 var(--spacing-3);
 }
 
-.text,
-.workspaceName {
+.subItem {
+  height: 36px;
+  padding: 0 var(--spacing-3);
+}
+
+.item:hover,
+.subItem:hover {
+  color: var(--text-primary);
+  text-decoration: none;
+  /* 메뉴 바탕(bg-sidebar)과 같은 색이 되지 않게 한 단계 진하게 */
+  background: var(--neutral-subtle);
+}
+
+.selected,
+.selected:hover {
+  color: var(--primary-default);
+  background: var(--interactive-selected);
+}
+
+/* 피그마 SideMenuItem 선택: 폭 전체 연보라 바탕, 오른쪽 보라 줄, 각진 모서리 */
+.item.selected,
+.item.selected:hover {
+  background: var(--primary-subtle);
+  border-right: var(--border-width-focus) solid var(--primary-default);
+  border-radius: 0;
+}
+
+.secondary {
+  color: var(--text-secondary);
+}
+
+.subItem:disabled {
+  color: var(--text-disabled);
+  background: none;
+}
+
+.icon {
+  color: var(--neutral-default);
+}
+
+.selected .icon {
+  color: var(--primary-default);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.workspaceName {
-  font-size: var(--font-size-b1);
-}
-
-/* 폴더는 워크스페이스 이름 아래로 37px 들여 쓴다 */
-.folder {
+/* 워크스페이스 줄: 이름과 펼치기 버튼이 한 줄 (피그마 SideMenuItem) */
+.workspaceRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  height: 40px;
+  border-radius: var(--radius-md);
+}
+
+.workspaceRow .item {
+  flex: 1;
   min-width: 0;
-  padding-left: 37px;
-  color: var(--color-black);
-  text-decoration: none;
 }
 
-.iconButton {
-  display: flex;
-  padding: 0;
+.workspaceRow:has(> .item.selected) {
+  background: var(--primary-subtle);
+  border-right: var(--border-width-focus) solid var(--primary-default);
+  border-radius: 0;
+}
+
+.workspaceRow > .item.selected,
+.workspaceRow > .item.selected:hover {
   background: none;
-  border: none;
+  border-right: none;
 }
 
-.me {
+.collapse,
+.expand {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
 }
 
-.row:disabled {
-  color: var(--color-black);
+.collapse,
+.expand {
+  width: 28px;
+  height: 28px;
+}
+
+.collapse:hover,
+.expand:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+/* 폴더: 왼쪽 32px 들여 쓴다 */
+.subList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: 0 0 0 var(--spacing-8);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: 0 var(--spacing-4);
+}
+
+.subItem:disabled .icon {
+  color: var(--text-disabled);
+}
+
+/* REQ-202 폴더 아이콘을 프로젝트 색으로 */
+.folderColor {
+  display: flex;
+}
+
+/* 메뉴 아이콘의 회색(.icon)이 폴더 색을 덮지 않게 (피그마 SubMenuItem 아이콘은 폴더 색) */
+.folderColor .icon {
+  color: inherit;
 }

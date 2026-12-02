@@ -21,7 +21,35 @@ export interface DecisionPoint {
   status: DecisionStatus;
   /** 결정 내용 한 줄 요약 (REQ-124, 126) */
   summary?: string;
-  /** 결정 근거 발언의 seq (REQ-125) */
+  /** 결정 근거 발언의 seq (REQ-125). 사용자가 결정으로 정한 사항은 비어 있을 수 있다 */
+  evidenceSeqs: number[];
+  /** 사용자가 상태나 결정 내용을 직접 정함. AI가 전사로 둘 다 바꾸지 않는다 (agenda-status-contract.md 7.5) */
+  statusEdited?: boolean;
+  /** 확인 필요 (근거가 달라졌거나, 결정을 뒤집는 말이 나왔거나, 결정 내용이 아직 없음) */
+  needsCheck?: boolean;
+}
+
+/** 담당자를 참석자 명단과 맞춘 결과 (ai-service agenda-opinions-contract.md 4.2). null은 명단이 없어 비교하지 못함 */
+export type AssigneeStatus = 'MATCHED' | 'UNASSIGNED' | 'NOT_IN_ROSTER' | 'AMBIGUOUS' | null;
+
+/** REQ-097 할 일. 담당자·기한을 회의에서 정하지 않았으면 없다 */
+export interface RoomTodo {
+  id: string;
+  task: string;
+  assignee?: string;
+  due?: string;
+  assigneeStatus?: AssigneeStatus;
+  assigneeUserId?: number | null;
+  /** 고칠 때 그대로 돌려보낸다 */
+  evidenceSeqs?: number[];
+  /** 사람이 고치거나 확정한 할 일. 아니면 담당자는 AI 추정 (디자인 07 AssigneeChip suggested) */
+  edited?: boolean;
+}
+
+/** REQ-085 안건 요약 문장 (고칠 때 번호와 근거가 필요하다) */
+export interface RoomSummaryItem {
+  id: string;
+  text: string;
   evidenceSeqs: number[];
 }
 
@@ -30,14 +58,13 @@ export interface RoomAgenda {
   title: string;
   status: AgendaStatus;
   decisionPoints: DecisionPoint[];
-  /** REQ-087 안건 보드의 의견 (주요 의견: 의견·근거, 아직 합의되지 않은 부분: 우려·질문) */
-  opinions: string[];
-  openIssues: string[];
-}
-
-/** REQ-085 실시간 요약. 주요 의견·합의 안 된 부분(REQ-087)은 지금 논의 중인 안건의 안건 보드에서 채운다 */
-export interface LiveSummary {
+  /** REQ-085 이 안건의 지금까지 요약 (안건 보드) */
   summary: string[];
+  /** summary와 같은 문장의 번호와 근거 (고치기용) */
+  summaryItems?: RoomSummaryItem[];
+  /** REQ-097 할 일·담당자 (안건 보드) */
+  todos: RoomTodo[];
+  /** REQ-087 안건 보드의 의견 (주요 의견: 의견·근거, 아직 합의되지 않은 부분: 우려·질문) */
   opinions: string[];
   openIssues: string[];
 }

@@ -1,108 +1,93 @@
-.card {
-  gap: 25px;
-  width: 592px;
-  padding: 40px 48px;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-}
-
-.heading {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.title {
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-black);
-}
-
-.caption {
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
-}
-
-.createButton {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 23px;
-  border: none;
-  border-radius: 8px;
-  background: var(--blue-100);
-  font-size: var(--font-size-b2);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--color-white);
-  white-space: nowrap;
-}
-
+/* 디자인 TemplateGrid: 152px 카드를 16px 간격으로 */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 144px);
-  gap: 25px;
-  height: 423px;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
+  grid-template-columns: repeat(3, 152px);
+  gap: var(--spacing-4);
 }
 
+/* 디자인 TemplateListCard: 카드 전체 테두리, 고르면 border/focus */
 .item {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-page);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.item:hover {
+  border-color: var(--border-strong);
+}
+
+.itemSelected,
+.itemSelected:hover {
+  border: var(--border-width-focus) solid var(--border-focus);
+}
+
+.pick {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  width: 100%;
+  text-align: left;
 }
 
-.previewWrap {
-  position: relative;
-}
-
+/* 미리보기 116px 안에 세로 쪽(76x100) */
 .preview {
-  display: block;
-  width: 144px;
-  height: 204px;
-  padding: 0;
-  background: var(--grey-10);
-  border: 1px solid transparent;
-  border-radius: 5px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 116px;
+  background: var(--bg-surface-muted);
 }
 
-.previewSelected {
-  border-color: var(--blue-100);
+/* 디자인 Preview Page 76x100: 줄인 종이의 첫 쪽 윗부분만 */
+.page {
+  display: block;
+  width: 76px;
+  height: 100px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
 }
 
 .star {
   position: absolute;
-  top: 9px;
-  left: 112px;
+  top: 4px;
+  right: 4px;
   display: flex;
-  padding: 0;
-  border: none;
-  background: none;
+  padding: var(--spacing-1);
+  color: var(--text-tertiary);
 }
 
-/* 즐겨찾기 안 한 모양은 디자인에 없어 흐리게 표시했다 */
-.starOff {
-  opacity: 0.3;
+.starOn {
+  color: var(--project-yellow-default);
 }
 
 .name {
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-100);
+  padding: var(--spacing-2) var(--spacing-3);
+  overflow: hidden;
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 디자인 06 DefaultTemplateBadge: 미리보기 오른쪽 아래(오른쪽 8, 아래 4), 높이 24, 모서리 4, 연보라 바탕에 보라 글자 (SCRUM-410) */
+.defaultBadge {
+  position: absolute;
+  right: var(--spacing-2);
+  bottom: var(--spacing-1);
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--spacing-2);
+  background: var(--primary-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--primary-default);
+  white-space: nowrap;
 }

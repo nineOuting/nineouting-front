@@ -1,0 +1,326 @@
+/* REQ-185, 186 회의 중 챗봇 (임시 디자인: 실시간 전사 패널과 같은 카드 안에서 탭으로 바꾼다) */
+.messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--primary-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: var(--spacing-2);
+  max-width: 95%;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--bg-surface-muted);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.pending {
+  flex-direction: row;
+  align-items: center;
+  font-size: var(--font-size-body-md);
+  color: var(--text-secondary);
+}
+
+.failed {
+  padding: var(--spacing-3);
+  background: var(--bg-page);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+/* 디자인 AssistantAnswerCard 머리 줄: 작은 아이콘 + 어디서 찾았는지 (실패 카드도 같은 모양) */
+.answerHead {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+.generalMark {
+  margin-left: var(--spacing-1);
+  padding: 0 var(--spacing-1);
+  background: var(--neutral-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  color: var(--neutral-default);
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  list-style: none;
+}
+
+/* 디자인 SourceQuote: 회색 바탕, 왼쪽 파란 막대, 출처 이름과 인용 */
+.source {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--bg-surface-muted);
+  border: none;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  font: inherit;
+}
+
+.sourceLink {
+  cursor: pointer;
+}
+
+.sourceLink:hover {
+  background: var(--secondary-ghost-hover);
+}
+
+.sourceBar {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 2px;
+  background: var(--secondary-strong);
+}
+
+.sourceText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  overflow-wrap: anywhere;
+}
+
+.sourceName {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.sourceQuote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--text-primary);
+}
+
+.retry {
+  align-self: flex-start;
+  padding: var(--spacing-1) var(--spacing-3);
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-body-md);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.form {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+  padding-top: var(--spacing-3);
+}
+
+.input {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  padding: var(--spacing-2);
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+  resize: vertical;
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.input:focus {
+  border-color: var(--border-focus);
+}
+
+.input:disabled {
+  background: var(--bg-surface-muted);
+  color: var(--text-disabled);
+}
+
+.send {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 var(--spacing-4);
+  background: var(--primary-default);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-on-primary);
+  cursor: pointer;
+}
+
+.send:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.send:disabled {
+  background: var(--primary-disabled);
+  cursor: default;
+}
+
+/* 오른쪽 패널 위 [실시간 전사] [챗봇] 탭 */
+.tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--spacing-1);
+  margin-bottom: var(--spacing-4);
+  padding: var(--spacing-1);
+  background: var(--bg-surface-muted);
+  border-radius: var(--radius-md);
+}
+
+.tab {
+  flex: 1;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-body-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.tabActive {
+  background: var(--bg-surface);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+/* 디자인 Version02 내 도우미 */
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  padding-top: var(--spacing-2);
+}
+
+.privateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: 2px var(--spacing-2);
+  background: var(--bg-surface-muted);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+}
+
+.introTitle {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.introText {
+  font-size: var(--font-size-body-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.suggestions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  padding-top: var(--spacing-3);
+}
+
+.suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  height: 26px;
+  padding: 0 var(--spacing-3);
+  background: var(--secondary-default);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-link);
+}
+
+.suggestion:hover:not(:disabled) {
+  background: var(--interactive-selected);
+}
+
+/* 둥근 입력칸 + 동그란 보내기 */
+.form {
+  position: relative;
+  align-items: center;
+  margin-bottom: var(--spacing-3);
+}
+
+/* 디자인 07 Live_19 (11/27): 입력칸 12px 아래 가운데 AiNoticeLabel text, 아이콘 없음 */
+.notice {
+  flex-shrink: 0;
+  align-self: center;
+  margin-bottom: var(--spacing-4);
+}
+
+.form .input {
+  min-height: 48px;
+  padding: 13px 52px 13px var(--spacing-4);
+  border-color: var(--border-default);
+  border-radius: 24px;
+  resize: none;
+}
+
+.form .send {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+
+.form .send:disabled {
+  background: var(--border-strong);
+  cursor: default;
+}
+
+.question {
+  border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
+}
+
+.answer {
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-lg);
+}

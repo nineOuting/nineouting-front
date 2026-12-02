@@ -1,0 +1,88 @@
+/* 피그마 Page 8 SummaryBar의 DefaultTemplate */
+.inline {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  min-width: 0;
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+
+.label {
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.change {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 var(--spacing-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-link);
+}
+
+.change:hover:not(:disabled) {
+  background: var(--neutral-ghost-hover);
+}
+
+/* 소유자가 아니면 보이지만 비활성 (피그마 11/24 "기본 양식 변경 (소유자 아님)") */
+.change:disabled {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+.tooltipAnchor {
+  position: relative;
+  display: flex;
+}
+
+/* 디자인 Tooltip: 어두운 바탕 작은 글자. [변경] 위 가운데 (MSG-129) */
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 20;
+  display: none;
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--bg-floating-dark);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--gray-0);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.tooltipAnchor:hover .tooltip {
+  display: block;
+}
+
+/* 기본 양식 창 카드: 배지를 미리보기 오른쪽 아래에 둔다 */
+.previewWithBadge {
+  position: relative;
+}
+
+/* 피그마 DefaultTemplateBadge */
+.badge {
+  position: absolute;
+  right: var(--spacing-2);
+  bottom: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--primary-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--primary-default);
+}

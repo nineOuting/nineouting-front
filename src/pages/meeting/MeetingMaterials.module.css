@@ -1,0 +1,179 @@
+/* 디자인 Version02 MeetingWaiting 사전 자료: 테두리 카드 안 파일 줄, 비면 회색 칸 */
+.list {
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+.list > li + li {
+  border-top: var(--border-width-default) solid var(--border-default);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+
+.texts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.texts:hover .name {
+  text-decoration: underline;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+.remove {
+  display: flex;
+  flex-shrink: 0;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.remove:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+.empty {
+  padding: var(--spacing-4);
+  background: var(--bg-surface-muted);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.error {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--danger-default);
+}
+
+
+
+
+
+/* 올리기 창 */
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-8);
+  background: var(--bg-surface-muted);
+  border: var(--border-width-default) dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.dropZoneActive {
+  background: var(--primary-subtle);
+  border-color: var(--primary-default);
+}
+
+.dropIcon {
+  color: var(--text-secondary);
+}
+
+.dropTitle {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.dropText {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+.pickButton {
+  width: 150px;
+  height: 32px;
+  font-size: var(--font-size-caption);
+}
+
+
+
+
+.formats {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+
+/* 검색할 수 없는 자료: 크기 대신 이유 (MSG-078~080) */
+.warning {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--warning-default, var(--danger-default));
+}
+
+/* 올리기 창: 파일마다 진행률, 완료, 실패 (디자인 06 상태 모음) */
+.uploadList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-4);
+}
+
+.uploadItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.uploadError {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--danger-default);
+}
+
+.progress {
+  display: block;
+  height: 4px;
+  margin-top: var(--spacing-1);
+  overflow: hidden;
+  background: var(--neutral-subtle);
+  border-radius: var(--radius-full, 999px);
+}
+
+.progressBar {
+  display: block;
+  height: 100%;
+  background: var(--primary-default);
+  transition: width 0.2s;
+}

@@ -1,0 +1,127 @@
+/* 디자인 Version02 Live AgendaNav: 왼쪽 240px, 회색 바탕, 점과 세로 줄로 이어진 안건 목록 */
+/* 디자인 07 AgendaSidebar: 위아래 24, 왼쪽 20, 오른쪽 16 (SCRUM-365) */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-6);
+  padding: var(--spacing-6) var(--spacing-4) var(--spacing-6) var(--spacing-5, 20px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+/* 디자인 Header: "오늘의 안건" 보조색, 개수 3단계 색 */
+.title {
+  flex-shrink: 0;
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-lg);
+  color: var(--text-secondary);
+}
+
+.count {
+  flex: 1;
+  white-space: nowrap;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-tertiary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  /* 디자인 AgendaSidebarItem Body: 아래 24 */
+  padding-bottom: var(--spacing-6);
+}
+
+/* 다음 안건까지 이어지는 점선 */
+.item:not(:last-child)::before {
+  position: absolute;
+  top: 18px;
+  bottom: 2px;
+  left: 4px;
+  border-left: 1px dashed var(--border-strong);
+  content: '';
+}
+
+.dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border-default);
+}
+
+.decided .dot {
+  background: var(--text-primary);
+}
+
+/* 디자인 AgendaSidebarItem status=discussing: 짙은 회색 점(#374151) + 연회색 3px 테두리(#F1F3F5) (SCRUM-365) */
+.discussing .dot {
+  background: var(--text-secondary);
+  box-shadow: 0 0 0 3px var(--neutral-subtle);
+}
+
+.undecided .dot,
+.decisionCheck .dot {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--text-primary);
+}
+
+.button {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+  text-align: left;
+}
+
+/* 디자인 AgendaSidebarItem Text: 상태 Caption 3단계 색, 안건 제목 B2 SemiBold 보조색. 보고 있는 안건도 색을 바꾸지 않는다 */
+.status {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-tertiary);
+}
+
+.agendaTitle {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.button:hover .agendaTitle {
+  text-decoration: underline;
+}
+
+.iconButton {
+  display: flex;
+  flex-shrink: 0;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.iconButton:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+/* 피그마 "회의 중 안건 메뉴": 누른 안건 아래 왼쪽에 맞춘다 */
+.menu {
+  top: calc(100% - var(--spacing-4));
+  left: var(--spacing-5, 20px);
+  right: auto;
+}

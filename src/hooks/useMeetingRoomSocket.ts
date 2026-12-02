@@ -1,5 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { issueRoomTicket, type AgendaBoard, type LiveSummaryResponse, type TranscriptLineResponse } from '../api/meeting';
+import {
+  issueRoomTicket,
+  type AgendaBoard,
+  type AgendaClassificationMessage,
+  type LineAgendaResponse,
+  type LiveSummaryResponse,
+  type TranscriptLineResponse,
+  type TranscriptTerms,
+} from '../api/meeting';
 import { retryDelay, socketUrl } from '../meeting/socketUrl';
 
 /** 회의방 WebSocket 메시지 (docs/services/meeting-service.md 4.3.2, meeting-service RoomMessage) */
@@ -7,11 +15,17 @@ export type RoomMessage =
   | { type: 'transcript' | 'transcriptEdited'; line: TranscriptLineResponse }
   | { type: 'transcriptDeleted'; seq: number; rev: number }
   | { type: 'paused' | 'resumed' | 'finished' }
+  // 회의 중 전체 흐름 요약. 화면은 안건 보드의 안건 요약을 쓰므로 받아도 쓰지 않는다
   | { type: 'liveSummary'; liveSummary: LiveSummaryResponse }
   | { type: 'aiStatus'; available: boolean }
-  // 안건 보드가 바뀜. 줄별 분류(agendaClassification)·고친 분류(lineAgenda)는 화면에 아직 쓰지 않는다
   | { type: 'agendaBoard'; data: AgendaBoard }
-  | { type: 'agendaClassification' | 'lineAgenda' };
+  // REQ-089 줄별 자동 분류가 바뀜 / 작성자가 줄의 안건을 고침
+  | { type: 'agendaClassification'; data: AgendaClassificationMessage }
+  | { type: 'lineAgenda'; data: LineAgendaResponse }
+  // 할 일 완료 체크가 바뀜. data = 체크한 할 일 항목 번호 전체
+  | { type: 'todoChecks'; data: string[] }
+  // REQ-191 전사 속 용어 목록이 바뀜. data = ai-service가 보낸 것 그대로 (늘 전체)
+  | { type: 'transcriptTerms'; data: TranscriptTerms };
 
 interface RoomSocketHandlers {
   onMessage: (message: RoomMessage) => void;

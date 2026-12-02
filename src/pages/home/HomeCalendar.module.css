@@ -1,237 +1,281 @@
-/* 디자인 23:700 */
+/* 디자인 CalendarCard */
 .calendar {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 16px;
-  height: 654px;
-  padding: 20px 18px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-30);
-  border-radius: 10px;
+  min-height: 0;
+  /* 피그마 Page 8: 도구 줄 아래 바로 달력. 테두리 상자 없이 */
+  gap: var(--spacing-3);
 }
 
 .toolbar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-}
-
-.month {
   display: flex;
   align-items: center;
-  gap: 11px;
+  justify-content: space-between;
+  gap: var(--spacing-2);
 }
 
-.pill {
+.dateNav,
+.viewOptions {
   display: flex;
   align-items: center;
-  height: 26px;
-  padding: 5px 11px;
-  background: var(--grey-50);
-  border: none;
-  border-radius: 8px;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: #000;
+  gap: var(--spacing-2);
+}
+
+.today {
+  height: 32px;
+  padding: 0 var(--button-md-padding-x);
+  background: var(--secondary-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-on-secondary);
+}
+
+.today:hover {
+  background: var(--secondary-hover);
 }
 
 .iconButton {
   display: flex;
-  padding: 0;
-  background: none;
-  border: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
 }
 
-.monthLabel {
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: #000;
+.iconButton:hover {
+  background: var(--neutral-ghost-hover);
 }
 
-/* 디자인 23:708: 회색 바탕 위에 고른 보기만 진한 회색 */
+/* 디자인 RangeTitle 187px: 날짜 길이가 바뀌어도 다음 버튼이 움직이지 않게 폭을 둔다 */
+.rangeLabel {
+  min-width: 187px;
+  text-align: center;
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* 디자인 ViewSwitch: 회색 바탕 위에 고른 보기만 흰색 */
 .toggle {
   display: flex;
-  height: 26px;
-  padding: 1px;
-  background: var(--grey-20);
-  border-radius: 4px;
+  gap: var(--gap-inline);
+  padding: var(--spacing-1);
+  background: var(--bg-surface-muted);
+  border-radius: var(--radius-md);
 }
 
 .toggleOption {
-  padding: 2px 7px;
-  background: none;
-  border: none;
-  border-radius: 4px;
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-70);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-disabled);
 }
 
 .toggleActive {
-  background: var(--grey-90);
-  color: var(--color-white);
+  background: var(--control-knob);
+  color: var(--text-secondary);
 }
 
 .filter {
   position: relative;
-  justify-self: end;
 }
 
 .filterButton {
-  gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-inline);
+  height: 32px;
+  padding: 0 var(--spacing-3);
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
-.filterMenu {
-  right: 0;
-  left: auto;
-  min-width: 180px;
+.flipped {
+  transform: rotate(180deg);
 }
 
 .error {
-  font-size: var(--font-size-b2);
-  color: var(--red-80);
+  font-size: var(--font-size-body-md);
+  color: var(--danger-default);
 }
 
-/* 주간: 시간 열 38px + 요일 7칸. 칸 높이 69px = 1시간 */
+/* 주간: 시간 열 48px + 요일 7칸. 칸 높이 56px = 1시간. 남은 화면 높이만큼 보이고 안에서 스크롤한다 */
 .week {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  filter: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.12));
 }
 
 .weekHead,
 .weekBody {
   display: grid;
-  grid-template-columns: 54px repeat(7, 1fr);
+  grid-template-columns: 48px repeat(7, 1fr);
+}
+
+/* 피그마 Page 8 DayHeaderRow: 옅은 회색 바탕, 둥근 8px */
+.weekHead {
+  margin-bottom: var(--spacing-3);
+  background: var(--bg-sidebar);
+  border-radius: var(--radius-md);
 }
 
 .weekBody {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  border-bottom: var(--border-width-default) solid var(--border-default);
 }
 
 .timeSpacer {
   display: block;
 }
 
+.dayHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-2) 0;
+}
+
 .dayName {
-  padding: 12px;
-  background: var(--color-white);
-  border: 1px solid #e8e8e8;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: #969696;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
 }
 
-.dayNumber {
-  margin-left: 4px;
+.dateCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
 }
 
-.today {
-  color: var(--blue-100);
-  font-weight: 600;
+.isToday .dayName {
+  color: var(--primary-default);
+}
+
+.isToday .dateCircle {
+  background: var(--primary-default);
+  color: var(--text-on-primary);
 }
 
 .times {
   display: flex;
   flex-direction: column;
-  padding-right: 16px;
 }
 
 .time {
-  height: 69px;
+  flex-shrink: 0;
+  height: 56px;
   font-size: var(--font-size-caption);
-  line-height: 1.4;
-  text-align: center;
-  color: var(--grey-60);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
 }
 
 .dayColumn {
   position: relative;
   display: flex;
   flex-direction: column;
+  border-left: var(--border-width-default) solid var(--border-default);
+}
+
+.todayColumn {
+  background: none;
 }
 
 .hourCell {
-  height: 69px;
   flex-shrink: 0;
-  background: #f8f8f8;
-  border: 1px solid #e8e8e8;
+  height: 56px;
+  border-top: var(--border-width-default) solid var(--border-default);
 }
 
-/* 디자인 23:1246(위클리)·23:1254(먼슬리) */
+/* 디자인 CalendarEvent: 예정 회의는 보라, 끝난 회의는 회색 (REQ-020) */
 .event {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--spacing-1);
   overflow: hidden;
-  padding: 7px 9px;
-  background: #ddf0fc;
-  border: none;
-  border-radius: 3px;
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--primary-subtle);
+  border-left: var(--border-width-focus) solid var(--primary-default);
+  /* 디자인: 왼쪽 색 줄 쪽은 각지게 */
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   text-align: left;
 }
 
-/* REQ-020 끝난 회의는 예정된 회의와 색으로 구분한다 */
 .past {
-  background: var(--grey-20);
-}
-
-.past .dot {
-  filter: grayscale(1);
+  background: var(--neutral-subtle);
+  border-left-color: var(--border-strong);
 }
 
 .weekEvent {
   position: absolute;
-  left: 1px;
-  right: 1px;
+  left: 3px;
+  right: 4px;
+}
+
+.eventTitle,
+.eventMeta {
+  overflow: hidden;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .eventTitle {
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: #000;
-  white-space: nowrap;
-}
-
-.dot {
-  flex-shrink: 0;
-}
-
-.ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
 }
 
 .eventMeta,
-.eventFolder {
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-60);
-  white-space: nowrap;
-}
-
-.eventFolder {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+.past .eventTitle {
+  color: var(--text-secondary);
 }
 
 /* 월간: 요일 7칸, 날짜 칸에 회의 2개까지 */
+/* 남은 화면 높이를 주 수만큼 나눈다. 한 칸이 96px보다 작아지면 달력 안에서 스크롤 */
 .monthGrid {
   display: grid;
   flex: 1;
   grid-template-columns: repeat(7, 1fr);
-  grid-auto-rows: min-content;
+  grid-template-rows: min-content;
+  grid-auto-rows: minmax(96px, 1fr);
+  min-height: 0;
   overflow-y: auto;
-  filter: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.12));
+  border-top: var(--border-width-default) solid var(--border-default);
+  border-left: var(--border-width-default) solid var(--border-default);
+}
+
+.monthDayName {
+  padding: var(--spacing-2);
+  border-right: var(--border-width-default) solid var(--border-default);
+  border-bottom: var(--border-width-default) solid var(--border-default);
+  text-align: center;
 }
 
 .monthCell {
@@ -239,34 +283,145 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  height: 86px;
-  padding: 4px;
-  background: #f8f8f8;
-  border: 1px solid #e8e8e8;
-}
-
-.otherMonth .monthDate {
-  color: var(--grey-40);
+  padding: var(--spacing-1);
+  border-right: var(--border-width-default) solid var(--border-default);
+  border-bottom: var(--border-width-default) solid var(--border-default);
 }
 
 .monthDate {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
   font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-70);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-primary);
 }
 
+.monthDate.isToday {
+  background: var(--primary-default);
+  color: var(--text-on-primary);
+}
+
+.otherMonth .monthDate {
+  color: var(--text-disabled);
+}
+
+/* 월간 칸: 시작 시간과 회의명 한 줄 (QA 2026-11-23) */
 .monthEvent {
-  height: 23px;
-  padding: 0 9px;
-  justify-content: center;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-1);
+  height: auto;
+  padding-block: 2px;
+}
+
+/* 한 줄: 시간은 그대로, 회의명이 길면 말줄임 */
+.monthEvent > .eventMeta {
+  flex-shrink: 0;
+}
+
+.monthEvent > .eventTitle {
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .more {
-  padding: 0;
-  background: none;
-  border: none;
   font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-60);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
   text-align: left;
+}
+
+/* 겹친 회의 [+N]을 올리는 층: 회의 칸과 같은 자리, 같은 안쪽 여백. 칩만 누를 수 있다 */
+.moreLayer {
+  position: absolute;
+  left: 3px;
+  right: 4px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  overflow: hidden;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-left: var(--border-width-focus) solid transparent;
+  pointer-events: none;
+}
+
+/* 칸이 낮으면 제목 줄 오른쪽 */
+.moreLayerShort {
+  align-items: flex-end;
+}
+
+/* 시간 줄 높이에 맞춰 [+N]을 오른쪽 끝에 */
+.moreLine {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* 자리만 잡는 투명 글자 (회의 칸의 제목과 같은 높이) */
+.placeholder {
+  visibility: hidden;
+}
+
+/* 디자인 시스템 CalendarMoreChip: 겹친 회의 수. 회의 칸 시간 줄의 오른쪽 끝 */
+.moreChip {
+  flex-shrink: 0;
+  padding: 0 var(--spacing-2);
+  pointer-events: auto;
+  background: var(--neutral-pressed);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  /* 바탕(진회색, 다크에서는 밝은 회색)과 반대 색 */
+  color: var(--bg-surface);
+}
+
+/* 디자인 HomeMonthViewPage_v6 CalendarEvent month: 예정은 시간 파랑 굵게, 제목 회색. 끝난 회의는 시간도 회색 */
+.monthEvent > .eventMeta {
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-default);
+}
+
+.monthEvent > .eventTitle {
+  font-weight: var(--font-weight-regular);
+  color: var(--text-tertiary);
+}
+
+.past.monthEvent > .eventMeta {
+  color: var(--text-secondary);
+}
+
+/* 회의 1개: 두 줄 (시간 위, 제목 아래) */
+.monthStacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding-block: var(--spacing-1);
+}
+
+.monthStacked > .eventMeta {
+  font-weight: var(--font-weight-regular);
+}
+
+.monthStacked > .eventTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.past.monthStacked > .eventMeta {
+  color: var(--text-tertiary);
+}
+
+/* [+N] 칩 자리만큼 제목을 비운다 */
+/* 칩이 있는 줄의 글자 끝을 비운다: 보통은 시간 줄, 낮은 칸은 제목 줄 */
+.hasMore > .eventMeta,
+.hasMoreShort > .eventTitle {
+  padding-right: 32px;
 }

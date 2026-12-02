@@ -1,75 +1,82 @@
-/* 디자인 23:878: 높이 182px, 카드 214×98을 13px 간격으로 */
-.card {
-  min-height: 182px;
-}
-
-.list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 13px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/* 피그마 Page 8 FolderCard (즐겨찾기 한 줄): 40px 아이콘 상자 + 이름, 워크스페이스 + 별 */
 .item {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  width: 214px;
-  height: 98px;
-  padding: 16px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 12px;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2);
+}
+
+.item:hover {
+  background: var(--interactive-hover);
 }
 
 .link {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  width: 148px;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-width: 0;
   color: inherit;
   text-decoration: none;
+}
+
+.link:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.iconBox {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: var(--neutral-default);
+  background: var(--neutral-subtle);
+  border-radius: var(--radius-md);
 }
 
 .texts {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--gap-title-subtitle);
   min-width: 0;
 }
 
-.name {
-  overflow: hidden;
-  font-size: var(--font-size-b1);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--color-black);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.kind {
+/* 즐겨찾기한 것만 모이는 곳이라 별은 늘 노랑 */
+.star {
   display: flex;
-  align-items: center;
-  gap: 2px;
-  font-size: var(--font-size-caption);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0;
-  color: var(--grey-50);
-  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--project-yellow-default);
 }
 
-.ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+/* 디자인 Card 즐겨찾기 없음: 높이 120, 가운데 정렬 */
 .empty {
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-60);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  min-height: 120px;
+  padding: var(--spacing-4);
+  text-align: center;
+}
+
+.emptyIcon {
+  margin-bottom: var(--spacing-3);
+  color: var(--text-secondary);
+}
+
+.emptyTitle {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.emptyDescription {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-tertiary);
 }

@@ -1,67 +1,77 @@
-/* 디자인 23:185: 532×792, 좌우 37px. 위 도구 · A4(456×675) · 쪽 이동 */
+/* 디자인 CanvasArea: 회색 바탕 가운데 문서, 아래 바 */
 .panel {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  height: 792px;
-  padding: 20px 37px;
-  overflow: hidden;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 12px;
+  min-width: 0;
+  background: var(--bg-surface-muted);
 }
 
-.toolbar {
+.viewport {
   display: flex;
+  flex: 1;
+  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  width: 451px;
-  height: 17px;
+  gap: var(--spacing-6);
+  min-height: 0;
+  padding: var(--spacing-8) var(--spacing-6);
+  overflow: auto;
+}
+
+.bottomBar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 48px;
+  padding: 0 var(--spacing-6);
+  background: var(--bg-surface);
+  border-top: var(--border-width-default) solid var(--border-default);
 }
 
 .zoom {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--spacing-2);
 }
 
 .zoomLabel {
-  width: 32px;
+  min-width: 56px;
+  padding: var(--spacing-1) var(--spacing-2);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-50);
+  line-height: var(--line-height-caption);
+  color: var(--text-primary);
   text-align: center;
 }
 
 .iconButton {
   display: flex;
-  padding: 0;
-  background: none;
-  border: none;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--neutral-ghost-hover);
 }
 
 .iconButton:disabled {
   opacity: 0.4;
 }
 
-.viewport {
-  flex: 1;
-  width: 458px;
-  min-height: 0;
-  overflow: auto;
-  background: var(--grey-10);
-}
-
-/* 디자인 23:373: 흰 A4, 위아래 24 · 좌우 27 */
+/* 디자인 23:373: 흰 A4, 위아래 24, 좌우 27 */
 .paper {
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 456px;
-  min-height: 675px;
+  /* 실제 A4 크기 (210 × 297mm = 794 × 1123px, SCRUM-410) */
+  width: 794px;
+  min-height: 1123px;
   background: var(--color-white);
+  color: var(--text-primary);
 }
 
 .edge {
@@ -80,56 +90,93 @@
   text-align: center;
 }
 
-.head {
+/* 피그마 PageBlock: 쪽 이름표와 종이 한 장 (QA 73 쪽마다 하나) */
+.pageBlock {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.names {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--color-black);
-}
-
-.brand {
-  font-size: var(--font-size-h3);
-}
-
-.name {
-  font-size: var(--font-size-h2);
-}
-
-.metaBlock {
-  display: flex;
-  flex: 1;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.metaDivider {
   flex-shrink: 0;
-  height: auto;
-}
-
-.meta {
-  display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-50);
+  gap: var(--spacing-2);
 }
 
-.attendees {
+/* 첫 쪽에만 있는 양식 이름, 회의 기본 정보 */
+.intro {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 피그마 프론트 TemplateEditorPage: 종이 위 "1 페이지 양식 이름" */
+.paperLabel {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--gap-inline);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.paperLabelPage {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.paperLabelName {
+  color: var(--text-secondary);
+}
+
+/* 회의록 종이와 같은 제목 (밑줄) */
+.docTitle {
+  margin: 0;
+  padding-bottom: var(--spacing-3);
+  border-bottom: var(--border-width-default) solid var(--border-strong);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading-sm);
+  color: var(--text-primary);
+}
+
+/* 다른 섹션처럼 눌러 고른다 (SCRUM-430). 테두리 1.5px만큼 안쪽 여백을 줄여 고르기 전과 글자 위치가 같다 */
+.meetingInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: calc(var(--spacing-2) - 1.5px) calc(26px - 1.5px);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.meetingInfoTitle {
+  margin: 0;
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.meetingInfoList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.meetingInfoRow {
+  display: flex;
+  gap: var(--spacing-4);
+}
+
+.meetingInfoRow dt {
+  flex-shrink: 0;
+  width: 40px;
+  color: var(--text-secondary);
+}
+
+/* 값은 회색 안내 (예시 값 없이) */
+.meetingInfoRow dd {
+  margin: 0;
+  color: var(--text-tertiary);
 }
 
 .sections {
@@ -141,54 +188,75 @@
   list-style: none;
 }
 
-/* 디자인 23:407: 왼쪽 손잡이 + 흰 카드. 고른 섹션은 파란 테두리로 감싼다 (23:389) */
+/* 피그마 DocSection: 섹션은 테두리 없이, 고른 섹션만 연한 파랑 바탕과 1.5px 테두리 (QA 66).
+   손잡이는 테두리 바깥 왼쪽에 있고 마우스를 올리거나 고르면 보인다 (QA 69) */
 .row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 0 8px;
-  border: 1px solid transparent;
-  border-radius: 8px;
+  position: relative;
+  padding: 8px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+/* 손잡이는 섹션 바깥에 있어 그쪽으로 마우스를 옮겨도 섹션에 올린 것으로 치게 왼쪽 빈 곳까지 잡는다 */
+.row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -24px;
+  width: 24px;
 }
 
 .selectedRow {
-  gap: 4px;
-  padding: 8px 8px 5px;
-  border-color: var(--blue-100);
+  background: var(--interactive-selected);
+  border-color: var(--border-selected);
 }
 
 .dragging {
-  opacity: 0.4;
+  z-index: 2;
+  box-shadow: var(--shadow-md);
+  cursor: grabbing;
+}
+
+/* 끄는 섹션이 다른 섹션 위를 지나가도 내용이 겹쳐 보이지 않게 */
+.dragging:not(.selectedRow) {
+  background: var(--color-white);
+}
+
+/* 끄는 동안 다른 섹션은 부드럽게 비켜 준다 */
+.makingRoom {
+  transition: transform 150ms ease-out;
+}
+
+/* 고른 섹션의 파란 바탕은 표 뒤에만 깔고, 표 칸은 종이처럼 하얗게 둔다 */
+.selectedRow table {
+  background: var(--color-white);
 }
 
 .handle {
+  position: absolute;
+  top: 10px;
+  left: -20px;
   display: flex;
-  flex-shrink: 0;
-  padding: 10px 0;
+  color: var(--primary-default);
   cursor: grab;
+  touch-action: none;
+  visibility: hidden;
 }
 
-.selectedRow .handle {
-  padding: 3px 0;
+.row:hover .handle,
+.selectedRow .handle,
+.dragging .handle,
+.handle:focus-visible {
+  visibility: visible;
 }
 
 .card {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 15px;
-  overflow: hidden;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 8px;
   cursor: pointer;
-}
-
-.cardSelected {
-  gap: 0;
-  padding: 0;
 }
 
 .cardHead {
@@ -196,12 +264,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-
-.cardSelected .cardHead {
-  height: 27px;
-  padding: 0 4px;
-  background: var(--blue-10);
 }
 
 .cardTitle {
@@ -214,16 +276,12 @@
   overflow: hidden;
   background: none;
   border: none;
-  font-weight: 500;
+  font-weight: var(--font-weight-semibold);
   line-height: 1.5;
+  color: var(--text-primary);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.cardSelected .cardTitle {
-  gap: 4px;
-  font-weight: 400;
 }
 
 .cardTools {
@@ -232,52 +290,25 @@
   gap: 4px;
 }
 
-/* 디자인 23:400 */
-.ai {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 4px;
-  background: var(--blue-90);
-  border: none;
-  border-radius: 4px;
-  font-size: 10px;
-  line-height: 1.4;
-  color: var(--color-white);
-}
-
-.ai:disabled {
-  opacity: 0.7;
-}
-
-.cardSelected .cardBody {
-  padding: 6px 8px;
-}
-
-/* 고른 섹션의 제목·설명은 미리보기에서 바로 고친다 (디자인 없음) */
+/* 고른 섹션의 이름은 제목 모양 그대로 그 자리에서 고친다. 입력 중에만 밑줄 (디자인 없음, SCRUM-430) */
 .titleInput {
   flex: 1;
   min-width: 0;
   padding: 0;
   background: none;
   border: none;
+  border-bottom: var(--border-width-default) solid transparent;
   outline: none;
   font: inherit;
   color: inherit;
 }
 
-.cardSelected .cardBody textarea {
-  width: 100%;
+.titleInput:focus {
+  border-bottom-color: var(--border-focus);
 }
 
-.pager {
-  display: flex;
-  align-items: center;
-  gap: 17px;
+.titleInput::placeholder {
+  color: var(--text-disabled);
 }
 
-.pageLabel {
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-50);
-}
+

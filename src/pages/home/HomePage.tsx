@@ -1,66 +1,136 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
-import { getMeetingDetail, listCalendarMeetings, type MeetingDetailResponse } from '../../api/meeting';
+import {
+  completeMyTodo,
+  getMeetingDetail,
+  listCalendarMeetings,
+  listMyTodos,
+  type MeetingDetailResponse,
+  type MyTodo,
+} from '../../api/meeting';
 import { listWritingMinutes, type WritingMinutes } from '../../api/minutes';
 import { getMe } from '../../api/user';
-import { listFavorites, listMyWorkspaces, setFavorite } from '../../api/workspace';
-import AppLayout from '../../components/AppLayout';
+import { listFavorites, listFolders, listMyWorkspaces, setFavorite } from '../../api/workspace';
+import { useAppShell } from '../../components/useAppShell';
+// 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
+// import Button from '../../components/Button';
+import unknownCharacter from '../../assets/characters/unknown.svg';
+import EmptyState from '../../components/EmptyState';
+import Skeleton from '../../components/Skeleton';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import type { Favorite, WorkspaceSummary } from '../../types/workspace';
 import { addDays, startOfWeek, toIsoDate } from '../../utils/calendar';
 import FavoritesCard from './FavoritesCard';
 import HomeCalendar from './HomeCalendar';
+import card from './HomeCard.module.css';
 import styles from './HomePage.module.css';
 import UpcomingMeetingCard from './UpcomingMeetingCard';
+// 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
+// import CreateWorkspaceModal from '../workspace/CreateWorkspaceModal';
+import MyTodosCard from './MyTodosCard';
+import type { FolderOption } from './ProjectFilter';
 import WritingMinutesCard from './WritingMinutesCard';
 
 // 캘린더 API는 한 번에 42일까지 받는다. 이번 주 월요일부터 받아 이번 주 회의 수와 곧 다가오는 회의를 찾는다
+// 피그마 Character 기본 크기 (새 사용자 홈의 빈 상태)
+const NEW_USER_CHARACTER_SIZE = 160;
 const UPCOMING_RANGE_DAYS = 41;
 const DAYS_IN_WEEK = 7;
+/**
+ * 불러오는 동안 회색 자리 크기: 다 불러온 화면의 인사(32), 곧 다가오는 회의 띠(86).
+ * 달력·오른쪽 카드 제목 같은 고정 글자는 회색 대신 진짜로 그리고, 카드 목록은 3줄 기준 높이로 잡는다
+ */
+const SKELETON = {
+  greetingWidth: 360,
+  greetingHeight: 32,
+  upcomingHeight: 86,
+};
+// 오른쪽 열 카드: 제목과 목록(3줄) 높이. 제목 줄 오른쪽에 버튼이 있는 카드는 버튼 높이만큼 제목 줄이 크다
+const PANEL_CARDS = [
+  { title: '즐겨찾기', hasHeadButton: true, listHeight: 172 },
+  { title: '내 할 일', hasHeadButton: true, listHeight: 196 },
+  { title: '작성 중인 회의록', hasHeadButton: false, listHeight: 208 },
+];
 
-/** REQ-018~020, 141~144 홈 (Figma 23-2 홈(캘린더)) */
+/** REQ-018~020, 146~153 홈 (nep!nep! 디자인 HomePage) */
 export default function HomePage() {
+  const [searchParams] = useSearchParams();
+  // HomeCalendar가 주간/월간을 주소(?view=month)에 둔다
+  const isMonthView = searchParams.get('view') === 'month';
   const [myName, setMyName] = useState('');
-  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
+  // null이면 아직 불러오는 중
+  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[] | null>(null);
+  // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
+  // const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
   const [weekCount, setWeekCount] = useState<number>();
   const [upcoming, setUpcoming] = useState<MeetingDetailResponse | null>();
   const [writing, setWriting] = useState<WritingMinutes[]>([]);
+  // 달력 프로젝트 필터와 작성 중인 회의록의 폴더 색에 같이 쓴다
+  const [folders, setFolders] = useState<FolderOption[]>([]);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
+  const [todos, setTodos] = useState<MyTodo[]>([]);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
   const showError = useCallback((error: unknown) => setToast({ text: errorMessage(error), variant: 'error' }), []);
 
+  // 홈에 보이는 내용을 모두 받은 뒤 한 번에 그린다. 따로 받으면 내 할 일, 곧 다가오는 회의 띠가 뒤늦게 끼어들어
+  // 달력과 작성 중인 회의록이 밀린다 (SCRUM-434). 하나가 실패해도 나머지는 그린다
   useEffect(() => {
     let isCurrent = true;
     const monday = startOfWeek(new Date());
     const nextMonday = toIsoDate(addDays(monday, DAYS_IN_WEEK));
     const now = new Date();
+    const orEmpty = <T,>(fallback: T) => (error: unknown) => {
+      if (isCurrent) {
+        showError(error);
+      }
+      return fallback;
+    };
 
-    getMe()
-      .then((me) => isCurrent && setMyName(me.name))
-      .catch(() => undefined);
-    listMyWorkspaces()
-      .then((items) => isCurrent && setWorkspaces(items))
-      .catch(showError);
-    listCalendarMeetings(toIsoDate(monday), toIsoDate(addDays(monday, UPCOMING_RANGE_DAYS)))
-      .then(async (meetings) => {
-        if (!isCurrent) {
-          return;
-        }
+    const load = async () => {
+      const [me, mine, meetings, writingItems, favoriteItems, todoItems] = await Promise.all([
+        getMe().catch(() => null),
+        listMyWorkspaces().catch(orEmpty<WorkspaceSummary[]>([])),
+        listCalendarMeetings(toIsoDate(monday), toIsoDate(addDays(monday, UPCOMING_RANGE_DAYS))).catch(orEmpty(null)),
+        listWritingMinutes().catch(orEmpty<WritingMinutes[]>([])),
+        listFavorites().catch(orEmpty<Favorite[]>([])),
+        listMyTodos().catch(orEmpty<MyTodo[]>([])),
+      ]);
+      const next = meetings?.find((meeting) => meeting.status === 'SCHEDULED' && new Date(meeting.startAt) >= now);
+      // 워크스페이스가 여럿이면 같은 이름의 폴더를 구분하도록 워크스페이스 이름을 앞에 붙인다
+      const withWorkspaceName = mine.length > 1;
+      const [detail, folderLists] = await Promise.all([
+        next ? getMeetingDetail(next.meetingId).catch(orEmpty(null)) : null,
+        Promise.all(
+          mine.map(({ workspaceId, name }) =>
+            listFolders(workspaceId)
+              .then((items) =>
+                items.map((folder) => ({
+                  folderId: folder.folderId,
+                  label: withWorkspaceName ? `${name} · ${folder.name}` : folder.name,
+                  color: folder.color,
+                })),
+              )
+              .catch(() => []),
+          ),
+        ),
+      ]);
+      if (!isCurrent) {
+        return;
+      }
+      setMyName(me?.name ?? '');
+      if (meetings) {
         setWeekCount(meetings.filter((meeting) => meeting.startAt < nextMonday).length);
-        const next = meetings.find((meeting) => meeting.status === 'SCHEDULED' && new Date(meeting.startAt) >= now);
-        const detail = next ? await getMeetingDetail(next.meetingId) : null;
-        if (isCurrent) {
-          setUpcoming(detail);
-        }
-      })
-      .catch(showError);
-    listWritingMinutes()
-      .then((items) => isCurrent && setWriting(items))
-      .catch(showError);
-    listFavorites()
-      .then((items) => isCurrent && setFavorites(items))
-      .catch(showError);
+        setUpcoming(detail);
+      }
+      setWriting(writingItems);
+      setFavorites(favoriteItems);
+      setTodos(todoItems);
+      setFolders(folderLists.flat());
+      setWorkspaces(mine);
+    };
+    void load();
     return () => {
       isCurrent = false;
     };
@@ -75,20 +145,100 @@ export default function HomePage() {
     }
   };
 
-  return (
-    <AppLayout className={styles.page}>
-      {toast && <Toast message={toast} onClose={closeToast} />}
-      <h1 className={styles.greeting}>
-        {myName}님, 이번 주에 총 {weekCount ?? 0}개의 회의가 예정되어있습니다
-      </h1>
-      <div className={styles.top}>
-        <HomeCalendar workspaces={workspaces} />
-        <div className={styles.side}>
-          <UpcomingMeetingCard meeting={upcoming} />
-          <WritingMinutesCard items={writing} />
+  // REQ-196 고른 할 일을 완료하고 목록에서 뺀다. 실패한 것은 남긴다
+  const completeTodos = async (picked: MyTodo[]) => {
+    const results = await Promise.allSettled(picked.map((todo) => completeMyTodo(todo.meetingId, todo.itemId)));
+    const done = picked.filter((_, index) => results[index].status === 'fulfilled');
+    setTodos((prev) => prev.filter((todo) => !done.includes(todo)));
+    const failed = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+    if (failed) {
+      showError(failed.reason);
+    }
+  };
+
+  // 공통 틀에 본문 클래스를 알린다. 워크스페이스가 없을 때(새 사용자 안내)는 화면 높이에 맞추지 않는다
+  const isNewUser = workspaces?.length === 0;
+  useAppShell({ className: isNewUser ? styles.page : styles.homeLayout, fitScreen: !isNewUser });
+
+  // 디자인 HomeLoadingPage. 다 불러온 화면과 같은 배치(왼쪽 인사, 곧 다가오는 회의 띠, 달력 / 오른쪽 열 카드 3개)로 자리를 잡는다
+  if (workspaces === null) {
+    return (
+      <>
+        {toast && <Toast message={toast} onClose={closeToast} />}
+        <div className={styles.main} aria-busy="true">
+          <Skeleton width={SKELETON.greetingWidth} height={SKELETON.greetingHeight} />
+          <Skeleton height={SKELETON.upcomingHeight} />
+          <section className={styles.calendarSection}>
+            <h2 className={styles.sectionTitle}>{isMonthView ? '이번 달 일정' : '이번 주 일정'}</h2>
+            <Skeleton height="auto" className={styles.calendarSkeleton} />
+          </section>
         </div>
+        <div className={styles.panel} aria-busy="true">
+          {PANEL_CARDS.map(({ title, hasHeadButton, listHeight }) => (
+            <section key={title} className={`${card.section} ${styles.panelSkeleton}`}>
+              <div className={hasHeadButton ? `${card.sectionHead} ${styles.skeletonHeadWithButton}` : card.sectionHead}>
+                <h2 className={card.title}>{title}</h2>
+              </div>
+              <Skeleton height={listHeight} />
+            </section>
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  // 디자인 NewUserHomePage: 워크스페이스가 하나도 없을 때
+  if (workspaces.length === 0) {
+    return (
+      <>
+        {toast && <Toast message={toast} onClose={closeToast} />}
+        <EmptyState
+          className={styles.newUser}
+          // 피그마 NewUserHomePage (2317:45716): 아이콘 대신 넵넵 캐릭터 (물음표, 160px)
+          character={unknownCharacter}
+          characterSize={NEW_USER_CHARACTER_SIZE}
+          title="첫 워크스페이스를 만들어 보세요"
+          description="워크스페이스에서 팀과 프로젝트 폴더, 회의록을 함께 관리해요"
+          // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
+          // action={
+          //   <Button variant="primary" size="md" onClick={() => setIsCreatingWorkspace(true)}>
+          //     새 워크스페이스 만들기
+          //   </Button>
+          // }
+          note="초대를 받았다면 메일 속 링크를 눌러 주세요"
+        />
+        {/* 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
+        {isCreatingWorkspace && <CreateWorkspaceModal onClose={() => setIsCreatingWorkspace(false)} />}
+        */}
+      </>
+    );
+  }
+
+  // 피그마 Page 8 HomePage_v6: 왼쪽은 인사, 곧 다가오는 회의 띠, 이번 주 일정. 오른쪽 열은 즐겨찾기, 내 할 일, 작성 중인 회의록
+  return (
+    <>
+      {toast && <Toast message={toast} onClose={closeToast} />}
+      <div className={styles.main}>
+        {/* REQ-146 와이어프레임 문구, 0개면 MSG-047 */}
+        <h1 className={styles.greeting}>
+          {weekCount
+            ? `${myName}님, 이번 주에 회의가 ${weekCount}개 있어요`
+            : `${myName}님, 이번 주에 예정된 회의가 없어요`}
+        </h1>
+        <UpcomingMeetingCard meeting={upcoming} />
+        <section className={styles.calendarSection} aria-labelledby="week-schedule-title">
+          <h2 id="week-schedule-title" className={styles.sectionTitle}>
+            {/* 피그마 HomeMonthViewPage_v6: 월간이면 "이번 달 일정" */}
+            {isMonthView ? '이번 달 일정' : '이번 주 일정'}
+          </h2>
+          <HomeCalendar folders={folders} />
+        </section>
       </div>
-      <FavoritesCard items={favorites} onRemove={removeFavorite} />
-    </AppLayout>
+      <aside className={styles.panel}>
+        <FavoritesCard items={favorites} onRemove={removeFavorite} />
+        <MyTodosCard items={todos} onComplete={completeTodos} />
+        <WritingMinutesCard items={writing} folders={folders} />
+      </aside>
+    </>
   );
 }

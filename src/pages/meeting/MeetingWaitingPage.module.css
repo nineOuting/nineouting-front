@@ -1,349 +1,423 @@
+/* 디자인 Version02 MeetingWaiting: 접힌 메뉴 + 상단 바(뒤로·회의명·시작) + 본문(안건) | 오른쪽 패널 336px */
 .page {
-  padding: 100px 0 64px 84px;
-}
-
-.head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  width: 612px;
-}
-
-.titleBlock {
-  display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 8px;
+  padding: 0;
 }
 
-.titleRow {
+/* 상단 바 (AppLayout header 자리) */
+.topBar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+  width: 100%;
+  margin-left: calc(var(--spacing-4) - var(--layout-page-margin));
 }
 
-.title {
-  font-size: var(--font-size-h1);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--color-black);
+.topLeft,
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-width: 0;
 }
 
-.badge {
-  padding: 2px 4px;
-  background: var(--blue-10);
-  border-radius: 4px;
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--blue-90);
+.topTitle {
+  overflow: hidden;
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-lg);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.metaRow {
+.topAvatars {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
+  flex-shrink: 0;
 }
 
-.location {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
+.topAvatars > * + * {
+  margin-left: -8px;
 }
 
-.mutedIcon {
-  background: var(--grey-40);
-}
-
-.editInfo {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 12px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-30);
-  border-radius: 16px;
-  font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-60);
-  white-space: nowrap;
-}
-
-.columns {
-  display: flex;
-  align-items: flex-start;
-  gap: 51px;
-  margin-top: 46px;
-}
-
-.main {
-  display: flex;
-  flex-direction: column;
-  width: 612px;
-}
-
-.agendaSection {
-  display: flex;
-  flex-direction: column;
-  gap: 17px;
-}
-
-.agendaHead {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.agendaTitle {
-  font-size: var(--font-size-h3);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--color-black);
-}
-
-.agendaCount {
-  font-weight: 500;
-  color: var(--grey-60);
+.topAvatars .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
 }
 
 .readiness {
   display: flex;
   align-items: center;
-  gap: 11px;
-  margin-top: 70px;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 0;
-  height: 21px;
-}
-
-.divider img {
-  display: block;
-  max-width: none;
-  transform: rotate(90deg);
-}
-
-.readinessState {
-  color: var(--grey-70);
-}
-
-.startBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 58px;
-}
-
-/* 회의 준비 중일 때는 디자인대로 grey-40으로 표시한다 */
-.startBlock .startButtonBusy:disabled {
-  background: var(--grey-40);
-}
-
-.startNote {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  gap: var(--spacing-1);
   font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-50);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
-.side {
+.ready > :first-child {
+  color: var(--success-default);
+}
+
+.notReady > :first-child {
+  color: var(--warning-default, #e8590c);
+}
+
+/* 디자인 Body: 본문 칸은 남는 폭을 다 차지하고, 오른쪽 패널은 화면 오른쪽 끝에 붙는다. 사이 32px */
+.columns {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  gap: var(--spacing-8);
+  min-height: calc(100vh - var(--layout-header-height));
+}
+
+/* 디자인 MainArea: 위아래 56px, 좌우 24px. 폭 제한은 본문 칸이 아니라 안쪽 내용에 건다 (SCRUM-364) */
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  /* 디자인 MainContent: 제목과 안건 카드 사이 32px */
+  gap: var(--spacing-8);
+  min-width: 0;
+  padding: var(--spacing-14) var(--spacing-6);
+}
+
+/* 디자인 MainContent: 폭 886px, 본문 칸 가운데. 넓은 화면에서는 양옆이 여백이 된다 */
+.main > * {
+  width: 100%;
+  max-width: 886px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--gap-content);
+}
+
+.titleBlock {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: 333px;
+  gap: var(--spacing-2);
+  min-width: 0;
 }
 
-.attendees {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.attendeeHead {
+.titleRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-3);
+}
+
+.title {
+  font-size: var(--font-size-heading-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading-lg);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
+}
+
+.badge {
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--neutral-subtle);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-3);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.mutedIcon {
+  flex-shrink: 0;
+  color: var(--neutral-default);
+}
+
+.cancelled {
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--danger-subtle);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  color: var(--danger-default);
+}
+
+.iconButton {
+  display: flex;
+  flex-shrink: 0;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-full);
+  color: var(--neutral-default);
+}
+
+.iconButton:hover,
+.iconButtonActive {
+  background: var(--neutral-ghost-hover);
 }
 
 .menuAnchor {
   position: relative;
 }
 
+.moreMenu {
+  right: 0;
+  width: 240px;
+}
+
+/* 오른쪽 패널: 화면 끝까지, 묶음 사이 구분선 */
+.side {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  width: 360px;
+  padding: var(--spacing-6);
+  background: var(--bg-panel);
+  border-left: var(--border-width-default) solid var(--border-default);
+}
+
+/* 디자인 SettingsPanel: 사방 24px, 묶음 사이 24px + 선 + 24px (디자인 체크 2026-11-19) */
+.sideSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.sideSection + .sideSection {
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-6);
+  border-top: var(--border-width-default) solid var(--border-default);
+}
+
+.sideHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .sideTitle {
-  font-size: var(--font-size-b1);
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--color-black);
+  font-size: var(--font-size-heading-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading-sm);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
 }
 
-.iconButton {
-  display: flex;
-  padding: 0;
-  border: none;
-  background: none;
+.sideMenu {
+  top: 36px;
+  right: 0;
 }
 
-.avatars {
+.linkButton {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-link);
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+/* 디자인 ParticipantsSection Box: 테두리 상자 안에 한 줄 24px, 사이 16px */
+.attendeeList {
   display: flex;
-  min-height: 64px;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--bg-page);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.attendeeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: 24px;
+}
+
+.attendeeName {
+  width: 52px;
+  overflow: hidden;
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attendeeRole {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
 }
 
 .avatar {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 64px;
-  height: 64px;
+  width: 24px;
+  height: 24px;
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--primary-subtle);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-default);
   object-fit: cover;
-  background: var(--grey-20);
-  border: 2px solid var(--color-white);
-  border-radius: 50%;
-  font-size: var(--font-size-h2);
-  font-weight: 600;
-  color: var(--grey-70);
 }
 
-.avatar + .avatar {
-  margin-left: -26px;
-}
-
-.attendeeCount {
-  font-size: var(--font-size-b2);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--grey-50);
-}
-
-.sideDivider {
-  display: block;
-}
-
-.minutesSettings {
+/* 회의록 설정 카드: 양식 줄 + 작성자 줄. 디자인 Box: 위아래 4px, 좌우 16px */
+.settingsCard {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  padding: var(--spacing-1) var(--spacing-4);
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-lg);
 }
 
-.settingGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.settingsCard > * + * {
+  border-top: var(--border-width-default) solid var(--border-default);
 }
 
-.settingField {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.settingLabelRow {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
-}
-
-.textButton {
-  padding: 0;
-  border: none;
-  background: none;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
-}
-
-.selectBox {
+/* 디자인 SettingRow: 위아래 12px(높이 44px), 라벨 폭 96px, 사이 8px */
+.settingRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--spacing-2);
   width: 100%;
-  padding: 16px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 8px;
-  font-weight: 500;
-  color: var(--grey-100);
+  padding: var(--spacing-3) 0;
+  text-align: left;
+}
+
+.settingRow .settingLabel {
+  flex-shrink: 0;
+  width: 96px;
+}
+
+/* 디자인 SettingRow 글자: 라벨·값 모두 text/secondary. 끝난 회의 "회의록 정보"(디자인 08)는 그대로 둔다 (SCRUM-364) */
+.settingRow .settingLabel,
+.settingRow .settingValue {
+  color: var(--text-secondary);
+}
+
+.settingRow:disabled,
+.settingRowLocked {
+  cursor: default;
+}
+
+/* 디자인 06 상태 모음 "회의록 작성자가 아닌 참석자 화면": 양식 줄은 라벨·값 모두 text/tertiary (SCRUM-410) */
+.settingRowLocked .settingLabel,
+.settingRowLocked .settingValue {
+  color: var(--text-tertiary);
+}
+
+/* 툴팁이 양식 줄 위에 뜨는 기준 */
+.templateRow {
+  position: relative;
+}
+
+/* 디자인 Tooltip (MSG-130): 어두운 바탕, 캡션 글자, 위아래 8 좌우 12, 아래로 향한 꼬리. 줄 가운데 위 */
+.templateTip {
+  position: absolute;
+  bottom: calc(100% + var(--spacing-1));
+  left: 50%;
+  z-index: 10;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--bg-floating-dark);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--gray-0);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+/* 꼬리: 8px 정사각형을 45도 돌려 아래로 반만 내민다 */
+.templateTip::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  background: inherit;
+  content: '';
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.templateName {
+  flex: 1;
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.settingLabel {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.settingValue,
+.settingPlaceholder {
+  flex: 1;
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.settingPlaceholder {
+  font-weight: var(--font-weight-regular, 400);
+  color: var(--text-disabled);
+}
+
+.writerMenu {
+  right: calc(-1 * var(--spacing-4));
+  left: auto;
+  width: 280px;
 }
 
 .settingCaption {
-  margin-top: -4px;
-  padding: 0 8px;
   font-size: var(--font-size-caption);
-  line-height: 1.4;
-  color: var(--grey-50);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
 }
 
-.materials {
+/* 끝난 회의 상단 바 오른쪽 (디자인 Page 9 08 회의록 확인) */
+.finishedAt {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+/* 회의록 정보 (보기만): 양식, 작성자 */
+.infoRow {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.materialsHead {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.materialsTitle {
-  font-size: var(--font-size-b1);
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--color-black);
-}
-
-.materialsCaption {
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
-}
-
-.materialList {
-  margin: 0;
-  padding-left: 20px;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-100);
-}
-
-.addMaterial {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  padding: 16px;
-  background: var(--color-white);
-  border: 1px solid var(--grey-20);
-  border-radius: 8px;
-  font-size: var(--font-size-b2);
-  line-height: 1.5;
-  color: var(--grey-50);
-}
-
-.cancelMeeting {
-  width: 100%;
-  padding: 16px;
-  background: var(--grey-30);
-  border: 1px solid var(--grey-30);
-  border-radius: 8px;
-  font-weight: 500;
-  color: var(--grey-100);
+  gap: var(--spacing-4);
+  padding: var(--spacing-3) 0;
 }
