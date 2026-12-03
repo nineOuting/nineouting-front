@@ -1,0 +1,25 @@
+/* 왼쪽 작은 사이드바 + 편집 화면 (AppLayout 접힌 메뉴, 양식 편집 QA 79와 같은 모양) */
+.frame {
+  display: flex;
+  height: 100vh;
+  overflow: auto;
+}
+
+.rail {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  width: 64px;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg-sidebar);
+  border-right: var(--border-width-default) solid var(--border-default);
+}
+
+/* 안의 화면(높이 100vh)이 남은 너비를 채운다 */
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
