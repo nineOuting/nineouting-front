@@ -15,8 +15,10 @@ import { listFavorites, listFolders, listMyWorkspaces, setFavorite } from '../..
 import { useAppShell } from '../../components/useAppShell';
 // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
 // import Button from '../../components/Button';
-import unknownCharacter from '../../assets/characters/unknown.svg';
-import EmptyState from '../../components/EmptyState';
+// 레거시 (2026-12-03 QA 119, 새 사용자도 달력 있는 홈으로): 넵넵 캐릭터 빈 화면
+// import unknownCharacter from '../../assets/characters/unknown.svg';
+// import EmptyState from '../../components/EmptyState';
+import Button from '../../components/Button';
 import Skeleton from '../../components/Skeleton';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import type { Favorite, WorkspaceSummary } from '../../types/workspace';
@@ -27,8 +29,8 @@ import HomeCalendar from './HomeCalendar';
 import card from './HomeCard.module.css';
 import styles from './HomePage.module.css';
 import UpcomingMeetingCard from './UpcomingMeetingCard';
-// 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
-// import CreateWorkspaceModal from '../workspace/CreateWorkspaceModal';
+// 새 워크스페이스 만들기 창 (사이드 바 [새 워크스페이스]와 같은 창, 2026-12-03 QA 119 HomeNewUserPage)
+import CreateWorkspaceModal from '../workspace/CreateWorkspaceModal';
 import MyTodosCard from './MyTodosCard';
 import type { FolderOption } from './ProjectFilter';
 import WritingMinutesCard from './WritingMinutesCard';
@@ -36,8 +38,8 @@ import WritingMinutesCard from './WritingMinutesCard';
 import HomeInviteDialog from '../workspace/HomeInviteDialog';
 
 // 캘린더 API는 한 번에 42일까지 받는다. 이번 주 월요일부터 받아 이번 주 회의 수와 곧 다가오는 회의를 찾는다
-// 피그마 Character 기본 크기 (새 사용자 홈의 빈 상태)
-const NEW_USER_CHARACTER_SIZE = 160;
+// 레거시 (2026-12-03 QA 119): 피그마 Character 기본 크기 (새 사용자 홈의 빈 상태)
+// const NEW_USER_CHARACTER_SIZE = 160;
 const UPCOMING_RANGE_DAYS = 41;
 const DAYS_IN_WEEK = 7;
 /**
@@ -64,8 +66,8 @@ export default function HomePage() {
   const [myName, setMyName] = useState('');
   // null이면 아직 불러오는 중
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[] | null>(null);
-  // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
-  // const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
+  // 새 사용자 홈의 [새 워크스페이스 만들기] 창 (2026-12-03 QA 119)
+  const [isCreatingWorkspace, setIsCreatingWorkspace] = useState(false);
   const [weekCount, setWeekCount] = useState<number>();
   const [upcoming, setUpcoming] = useState<MeetingDetailResponse | null>();
   const [writing, setWriting] = useState<WritingMinutes[]>([]);
@@ -161,9 +163,10 @@ export default function HomePage() {
     }
   };
 
-  // 공통 틀에 본문 클래스를 알린다. 워크스페이스가 없을 때(새 사용자 안내)는 화면 높이에 맞추지 않는다
+  // 공통 틀에 본문 클래스를 알린다. 새 사용자도 같은 홈 배치다 (2026-12-03 QA 119 피그마 HomeNewUserPage 3848:116448)
   const isNewUser = workspaces?.length === 0;
-  useAppShell({ className: isNewUser ? styles.page : styles.homeLayout, fitScreen: !isNewUser });
+  // 레거시: useAppShell({ className: isNewUser ? styles.page : styles.homeLayout, fitScreen: !isNewUser });
+  useAppShell({ className: styles.homeLayout, fitScreen: true });
 
   // 디자인 HomeLoadingPage. 다 불러온 화면과 같은 배치(왼쪽 인사, 곧 다가오는 회의 띠, 달력 / 오른쪽 열 카드 3개)로 자리를 잡는다
   if (workspaces === null) {
@@ -193,33 +196,33 @@ export default function HomePage() {
     );
   }
 
-  // 디자인 NewUserHomePage: 워크스페이스가 하나도 없을 때
-  if (workspaces.length === 0) {
-    return (
-      <>
-        {toast && <Toast message={toast} onClose={closeToast} />}
-        <HomeInviteDialog />
-        <EmptyState
-          className={styles.newUser}
-          // 피그마 NewUserHomePage (2317:45716): 아이콘 대신 넵넵 캐릭터 (물음표, 160px)
-          character={unknownCharacter}
-          characterSize={NEW_USER_CHARACTER_SIZE}
-          title="첫 워크스페이스를 만들어 보세요"
-          description="워크스페이스에서 팀과 프로젝트 폴더, 회의록을 함께 관리해요"
-          // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
-          // action={
-          //   <Button variant="primary" size="md" onClick={() => setIsCreatingWorkspace(true)}>
-          //     새 워크스페이스 만들기
-          //   </Button>
-          // }
-          note="초대를 받았다면 메일 속 링크를 눌러 주세요"
-        />
-        {/* 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
-        {isCreatingWorkspace && <CreateWorkspaceModal onClose={() => setIsCreatingWorkspace(false)} />}
-        */}
-      </>
-    );
-  }
+  // 레거시 (2026-12-03 QA 119): 워크스페이스가 없을 때 넵넵 캐릭터 빈 화면. 지금은 아래 홈에 안내 상자를 넣는다
+  // if (workspaces.length === 0) {
+  //   return (
+  //     <>
+  //       {toast && <Toast message={toast} onClose={closeToast} />}
+  //       <HomeInviteDialog />
+  //       <EmptyState
+  //         className={styles.newUser}
+  //         // 피그마 NewUserHomePage (2317:45716): 아이콘 대신 넵넵 캐릭터 (물음표, 160px)
+  //         character={unknownCharacter}
+  //         characterSize={NEW_USER_CHARACTER_SIZE}
+  //         title="첫 워크스페이스를 만들어 보세요"
+  //         description="워크스페이스에서 팀과 프로젝트 폴더, 회의록을 함께 관리해요"
+  //         // 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
+  //         // action={
+  //         //   <Button variant="primary" size="md" onClick={() => setIsCreatingWorkspace(true)}>
+  //         //     새 워크스페이스 만들기
+  //         //   </Button>
+  //         // }
+  //         note="초대를 받았다면 메일 속 링크를 눌러 주세요"
+  //       />
+  //       {/* 레거시 (2026-11-22, 피그마 프론트에 창 디자인이 없어 막음): 새 워크스페이스 만들기 창
+  //       {isCreatingWorkspace && <CreateWorkspaceModal onClose={() => setIsCreatingWorkspace(false)} />}
+  //       */}
+  //     </>
+  //   );
+  // }
 
   // 피그마 Page 8 HomePage_v6: 왼쪽은 인사, 곧 다가오는 회의 띠, 이번 주 일정. 오른쪽 열은 즐겨찾기, 내 할 일, 작성 중인 회의록
   return (
@@ -227,13 +230,32 @@ export default function HomePage() {
       {toast && <Toast message={toast} onClose={closeToast} />}
       <HomeInviteDialog />
       <div className={styles.main}>
-        {/* REQ-146 와이어프레임 문구, 0개면 MSG-047 */}
+        {/* REQ-146 와이어프레임 문구, 0개면 MSG-047. 워크스페이스가 없으면 환영 인사 (피그마 HomeNewUserPage) */}
         <h1 className={styles.greeting}>
-          {weekCount
-            ? `${myName}님, 이번 주에 회의가 ${weekCount}개 있어요`
-            : `${myName}님, 이번 주에 예정된 회의가 없어요`}
+          {isNewUser
+            ? `${myName}님, 넵넵에 오신 걸 환영해요`
+            : weekCount
+              ? `${myName}님, 이번 주에 회의가 ${weekCount}개 있어요`
+              : `${myName}님, 이번 주에 예정된 회의가 없어요`}
         </h1>
-        <UpcomingMeetingCard meeting={upcoming} />
+        {isNewUser ? (
+          // 피그마 NewUserCallout: 곧 다가오는 회의 띠 자리에 첫 워크스페이스 안내
+          <section className={styles.newUserCallout} aria-labelledby="new-user-title">
+            <div className={styles.newUserTexts}>
+              <h2 id="new-user-title" className={styles.newUserTitle}>
+                첫 워크스페이스를 만들어 보세요
+              </h2>
+              <p className={styles.newUserDescription}>
+                워크스페이스에서 팀과 프로젝트 폴더, 회의록을 함께 관리해요. 초대를 받았다면 메일 속 링크를 눌러 주세요.
+              </p>
+            </div>
+            <Button size="md" onClick={() => setIsCreatingWorkspace(true)}>
+              새 워크스페이스 만들기
+            </Button>
+          </section>
+        ) : (
+          <UpcomingMeetingCard meeting={upcoming} />
+        )}
         <section className={styles.calendarSection} aria-labelledby="week-schedule-title">
           <h2 id="week-schedule-title" className={styles.sectionTitle}>
             {/* 피그마 HomeMonthViewPage_v6: 월간이면 "이번 달 일정" */}
@@ -247,6 +269,7 @@ export default function HomePage() {
         <MyTodosCard items={todos} onComplete={completeTodos} />
         <WritingMinutesCard items={writing} folders={folders} />
       </aside>
+      {isCreatingWorkspace && <CreateWorkspaceModal onClose={() => setIsCreatingWorkspace(false)} />}
     </>
   );
 }

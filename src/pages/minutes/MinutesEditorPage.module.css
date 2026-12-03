@@ -117,6 +117,13 @@
   min-width: 260px;
 }
 
+/* QA 136 긴 양식 이름은 한 줄로 줄이고 '...' */
+.templateMenu [role='option'] span span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .download {
   display: flex;
   flex-shrink: 0;

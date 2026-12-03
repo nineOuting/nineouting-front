@@ -652,6 +652,8 @@ export default function MinutesEditorPage() {
                   emptyText="양식이 없어요"
                   anchorRef={templateAnchorRef}
                   className={styles.templateMenu}
+                  // QA 136 (2026-12-03): 지금 양식 앞에 체크 표시, 긴 이름은 말줄임
+                  showCheck
                   items={templates.map((template) => ({
                     id: String(template.templateId),
                     label: template.name,
@@ -746,7 +748,8 @@ export default function MinutesEditorPage() {
         <Dialog
           title={`'${pendingTemplate.name}' 양식으로 바꿀까요?`}
           description="회의록 내용이 새 양식의 항목에 맞춰 다시 정리돼요. 새 양식에 없는 항목의 내용은 빠질 수 있어요."
-          onBack={() => setPendingTemplate(null)}
+          // QA 135 (2026-12-03): 타이틀 옆 뒤로 가기 아이콘을 뺐다
+          // onBack={() => setPendingTemplate(null)}
           onClose={() => setPendingTemplate(null)}
           hideClose
           footer={

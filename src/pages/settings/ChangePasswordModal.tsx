@@ -4,7 +4,7 @@ import { changePassword } from '../../api/user';
 import Button from '../../components/Button';
 import Dialog from '../../components/Dialog';
 import PasswordField from '../../components/PasswordField';
-import { MESSAGES, PASSWORD_REGEX } from '../../constants/auth';
+import { AUTH_ERROR_CODES, MESSAGES, PASSWORD_REGEX } from '../../constants/auth';
 import useCloseGuard from '../../components/useCloseGuard';
 
 interface ChangePasswordModalProps {
@@ -40,11 +40,22 @@ export default function ChangePasswordModal({ onDone, onClose }: ChangePasswordM
       setErrors({ confirm: MESSAGES.passwordMismatch });
       return;
     }
+    // MSG-014 지금 비밀번호와 같으면 보내지 않는다 (2026-12-03 QA 140)
+    if (next === current) {
+      setErrors({ next: MESSAGES.sameAsOldPassword });
+      return;
+    }
     setIsSubmitting(true);
     try {
       await changePassword(current, next);
       onDone();
     } catch (error) {
+      // MSG-014 서버도 같은 비밀번호를 거절한다
+      if (isApiError(error, AUTH_ERROR_CODES.sameAsOldPassword)) {
+        setErrors({ next: MESSAGES.sameAsOldPassword });
+        setIsSubmitting(false);
+        return;
+      }
       // MSG-107
       setErrors({ current: isApiError(error, 'PASSWORD_MISMATCH') ? '현재 비밀번호가 맞지 않아요. 다시 확인해 주세요.' : errorMessage(error) });
       setIsSubmitting(false);
