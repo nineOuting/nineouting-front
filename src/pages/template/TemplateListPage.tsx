@@ -75,13 +75,13 @@ function TemplateCard({
   // 아래 칩 "{워크스페이스 이름}" + "공유 양식". 썸네일 종이 제목도 같은 제목. 복제 이름은 "{양식 이름} (사본)"
   const isWorkspaceTemplate = Boolean(template.workspaceId);
   const title = template.name;
-  const menuItems = isReadOnly
-    ? [{ label: '복제해서 내 양식 만들기', icon: copyIcon, onSelect: onDuplicate }]
-    : template.isDefault
-    ? [{ label: '내 양식으로 복제', icon: copyIcon, onSelect: onDuplicate }]
+  // QA 139 복제 항목 이름은 양식 종류와 상관없이 "내 양식으로 복제"
+  const duplicateItem = { label: '내 양식으로 복제', icon: copyIcon, onSelect: onDuplicate };
+  const menuItems = isReadOnly || template.isDefault
+    ? [duplicateItem]
     : [
         ...(onEdit ? [{ label: '수정', icon: editIcon, onSelect: onEdit, gtm: 'nn_template_edit_start' }] : []),
-        { label: '복제', icon: copyIcon, onSelect: onDuplicate },
+        duplicateItem,
         ...(onDelete ? [{ label: '삭제', icon: deleteIcon, isDanger: true, onSelect: onDelete }] : []),
       ];
 
