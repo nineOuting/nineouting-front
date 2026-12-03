@@ -48,6 +48,7 @@ export default function InviteLinkPage() {
             workspaceId: invite.workspaceId,
             workspaceName: invite.workspaceName,
             inviterName: invite.inviterName,
+            summary: invite.summary,
           },
         };
         navigate('/home', { replace: true, state: homeState });

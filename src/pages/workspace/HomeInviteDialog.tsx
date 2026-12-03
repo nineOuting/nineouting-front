@@ -7,7 +7,7 @@ import type { HomeLocationState } from './pendingInvite';
 
 /**
  * 디자인 InviteAcceptPage_Fix: 초대 화면이 넘긴 초대가 있으면 홈 화면 위에 참여 확인 창을 띄운다.
- * 새로고침하면 location.state가 없어져 창이 닫힌다 (초대 링크를 다시 열면 된다)
+ * location.state는 브라우저 기록에 남아 새로고침해도 창이 다시 뜬다. [거절하기]가 기록의 초대를 지운다
  */
 export default function HomeInviteDialog() {
   const navigate = useNavigate();
@@ -36,6 +36,8 @@ export default function HomeInviteDialog() {
     <JoinConfirmDialog
       workspaceName={invite.workspaceName}
       inviterName={invite.inviterName}
+      // 요약이 생기기 전 기록(history.state)에 남은 초대는 요약 없이 띄운다
+      summary={invite.summary ?? { memberPreviews: [] }}
       error={joinError}
       isBusy={isJoining}
       onReject={close}
