@@ -1,10 +1,14 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { ItemSettings } from '../types/template';
 import { CELL_SEPARATOR, PAPER_FONT_SCALE, shiftColumnBorder, toHundred, validColumnWidths } from '../utils/templateSettings';
+import checkboxOffIcon from '../assets/icons/checkbox-off.svg';
+import Icon from './Icon';
 import RichTextField from './RichTextField';
 import styles from './SectionContent.module.css';
 
 const MAX_CONTENT_LENGTH = 20000;
+// 디자인 DocActionList의 CheckboxOffIcon 16px
+const CHECKBOX_ICON_SIZE = 16;
 /** 할 일 줄 끝의 "(담당자, 기한)"을 떼어 오른쪽에 따로 보인다 */
 const CHECKLIST_META = /^(.*?)\s*(\([^()]*\))\s*$/;
 const LIST_MARKER = /^\s*[-*•]\s+/;
@@ -72,7 +76,7 @@ function ChecklistView({ items, style }: { items: string[]; style?: CSSPropertie
         const [, task, meta] = line.match(CHECKLIST_META) ?? [line, line, ''];
         return (
           <li key={index}>
-            <span className={styles.box} aria-hidden="true" />
+            <Icon src={checkboxOffIcon} size={CHECKBOX_ICON_SIZE} className={styles.box} />
             <span className={styles.task}>{task}</span>
             {meta && <span className={styles.meta}>{formatChecklistMeta(meta)}</span>}
           </li>

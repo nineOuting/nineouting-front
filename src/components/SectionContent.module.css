@@ -12,7 +12,8 @@
 .checklist {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  /* 디자인 DocActionList: 줄 사이 8px */
+  gap: var(--spacing-2);
   margin: 0;
   line-height: 1.4;
 }
@@ -27,10 +28,11 @@
   list-style: none;
 }
 
+/* 디자인 ActionItem: 상자와 할 일 사이 8px */
 .checklist li {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--spacing-2);
 }
 
 .task {
@@ -62,14 +64,10 @@
   outline-offset: -2px;
 }
 
-/* 디자인 23:486: 12px 회색 네모 */
+/* 디자인 DocActionList CheckboxOffIcon: 16px 빈 상자 아이콘 (예전 12px 회색 네모, 디자인 23:486) */
 .box {
   flex-shrink: 0;
-  width: 12px;
-  height: 12px;
-  background: var(--grey-30);
-  border: 1px solid var(--grey-50);
-  border-radius: 4px;
+  color: var(--text-secondary);
 }
 
 .textarea {
