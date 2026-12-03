@@ -1,15 +1,17 @@
+/* 디자인 Banner (Live_14 인터넷 끊김, 다른 곳에서 접속 등): 높이 40, 좌우 24, 아이콘 18 + 8px, 14px 글자 */
 .banner {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
-  min-height: 44px;
+  min-height: 40px;
   padding: var(--spacing-2) var(--spacing-6);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
 }
 
 .title {
   font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
 }
 
 .description {

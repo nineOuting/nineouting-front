@@ -37,6 +37,7 @@ import { getMe } from '../../api/user';
 import chevronLeftIcon from '../../assets/icons/chevron-left.svg';
 import stopIcon from '../../assets/icons/stop.svg';
 import infoIcon from '../../assets/icons/info.svg';
+import micSilentIcon from '../../assets/icons/mic-silent.svg';
 import visibilityIcon from '../../assets/icons/visibility.svg';
 import Button from '../../components/Button';
 import Coachmark from '../../components/Coachmark';
@@ -990,12 +991,8 @@ export default function MeetingRoomPage() {
             />
           )}
           {isWriter && isLive && isMicTakenOver && (
-            // MSG-143 같은 계정이 다른 기기나 탭에서 들어와 녹음이 그쪽으로 옮겨 갔다 (버튼 없이 안내만)
-            <RoomBanner
-              tone="danger"
-              title="다른 곳에서 접속해 마이크가 꺼졌어요."
-              description="녹음은 새로 접속한 곳에서 이어져요. 이 기기에서 이어 하려면 새로고침해 주세요"
-            />
+            // MSG-143 같은 계정이 다른 기기나 탭에서 들어와 녹음이 그쪽으로 옮겨 갔다. 디자인 Banner(개선사항 QA 125): 주황, 마이크 끔, 한 줄
+            <RoomBanner tone="warning" icon={micSilentIcon} title="다른 곳에서 접속해 마이크가 꺼졌어요." />
           )}
           {isOnline && !isAiAvailable && (
             <RoomBanner
