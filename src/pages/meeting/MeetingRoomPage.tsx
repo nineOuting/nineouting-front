@@ -1103,10 +1103,6 @@ export default function MeetingRoomPage() {
               termCards={termCards}
               now={now}
               suggestions={['방금 5분 요약해 줘', '지난 회의에서 비슷한 얘기 찾아줘', ...terms.slice(0, 1).map(askAbout)]}
-              onOpenLine={(seq) => {
-                setTranscriptFocusSeq(seq);
-                setSideTab('transcript');
-              }}
             />
           ) : (
             <TranscriptPanel
