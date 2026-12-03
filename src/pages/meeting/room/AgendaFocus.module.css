@@ -225,6 +225,12 @@
   color: var(--warning-default, #e8590c);
 }
 
+/* QA 130 결정 카드의 "확인 필요" 표시: 미결·결정 확인 필요와 같은 주황 */
+.needsCheck {
+  font-weight: var(--font-weight-semibold);
+  color: var(--warning-default, #e8590c);
+}
+
 .selected,
 .selected:hover {
   border-color: var(--primary-default);

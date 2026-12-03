@@ -55,6 +55,47 @@ export function toRoomAgenda(agenda: AgendaResponse): RoomAgenda {
   };
 }
 
+/**
+ * 보드에는 있는데 화면이 모르는 안건·결정할 사항 (다른 참석자가 회의 중에 더한 것). 회의방이 안건 추가를 따로 알리지 않아
+ * 보드로 알아챈다. 모르는 것이 없으면 빈 문자열
+ */
+export function unknownBoardKey(agendas: RoomAgenda[], board: AgendaBoard): string {
+  const known = new Map(agendas.map((agenda) => [agenda.id, new Set(agenda.decisionPoints.map(({ id }) => id))]));
+  return board.agendas
+    .flatMap(({ agendaId, decisionPoints }) => {
+      const points = known.get(String(agendaId));
+      if (!points) {
+        return [`a${agendaId}`];
+      }
+      return (decisionPoints ?? [])
+        .filter(({ decisionPointId }) => !points.has(String(decisionPointId)))
+        .map(({ decisionPointId }) => `d${decisionPointId}`);
+    })
+    .sort()
+    .join(',');
+}
+
+/** 새로 받은 회의 정보의 안건·결정할 사항 목록과 순서·제목을 따르고, 이미 있던 것은 보드에서 입힌 값을 그대로 둔다 */
+export function mergeAgendaList(agendas: RoomAgenda[], fresh: AgendaResponse[]): RoomAgenda[] {
+  const byId = new Map(agendas.map((agenda) => [agenda.id, agenda]));
+  return fresh.map((response) => {
+    const next = toRoomAgenda(response);
+    const before = byId.get(next.id);
+    if (!before) {
+      return next;
+    }
+    const points = new Map(before.decisionPoints.map((point) => [point.id, point]));
+    return {
+      ...before,
+      title: next.title,
+      decisionPoints: next.decisionPoints.map((point) => {
+        const old = points.get(point.id);
+        return old ? { ...old, title: point.title } : point;
+      }),
+    };
+  });
+}
+
 /** REQ-097 보드의 할 일을 화면 모양으로 */
 export function toRoomTodos(todos: BoardTodo[] | undefined): RoomTodo[] {
   return (todos ?? []).map(({ id, task, assigneeName, dueText, assigneeStatus, assigneeUserId, evidenceSeqs, edited }) => ({

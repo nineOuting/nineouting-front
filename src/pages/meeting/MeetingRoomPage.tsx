@@ -37,6 +37,7 @@ import { getMe } from '../../api/user';
 import chevronLeftIcon from '../../assets/icons/chevron-left.svg';
 import stopIcon from '../../assets/icons/stop.svg';
 import infoIcon from '../../assets/icons/info.svg';
+import micSilentIcon from '../../assets/icons/mic-silent.svg';
 import visibilityIcon from '../../assets/icons/visibility.svg';
 import Button from '../../components/Button';
 import Coachmark from '../../components/Coachmark';
@@ -60,11 +61,13 @@ import { AgendaSuggestion, OffTopicNotice } from './room/RoomNotices';
 import {
   applyBoard,
   elapsedSecondsOf,
+  mergeAgendaList,
   mergeTranscript,
   removeTranscript,
   snapshotAgendas,
   toRoomAgenda,
   toTranscriptLine,
+  unknownBoardKey,
 } from './room/roomData';
 import RecordingBar from './room/RecordingBar';
 import RoomBanner, { SilenceNotice } from './room/RoomBanner';
@@ -184,6 +187,11 @@ export default function MeetingRoomPage() {
   const [silenceDismissedAt, setSilenceDismissedAt] = useState<number | null>(null);
   // 안건 보드는 회의방 메시지와 API 두 길로 온다. 늦게 온 옛 버전은 버린다
   const boardVersionRef = useRef(0);
+  // 마지막으로 입힌 보드. 다른 참석자가 더한 안건·결정할 사항이 보드에 보이면 회의 정보를 다시 받아 이 보드를 다시 입힌다
+  const [lastBoard, setLastBoard] = useState<AgendaBoard | null>(null);
+  const lastBoardRef = useRef<AgendaBoard | null>(null);
+  // 이미 다시 받아 본 모르는 id 묶음 (다시 받아도 없으면 또 받지 않는다)
+  const refetchedKeyRef = useRef('');
   // 지금 보드의 새 안건 제안·주제 이탈 알림과 사용자가 닫은 알림 (같은 알림이 다음 보드로 또 와도 다시 띄우지 않는다)
   const offTopicKeyRef = useRef<string | null>(null);
   const closedOffTopicRef = useRef<string | null>(null);
@@ -266,6 +274,8 @@ export default function MeetingRoomPage() {
       return;
     }
     boardVersionRef.current = board.version;
+    lastBoardRef.current = board;
+    setLastBoard(board);
     setAgendas((prev) => applyBoard(prev, board));
     setCurrentAgendaId(board.currentAgendaId === null ? undefined : String(board.currentAgendaId));
     const offTopic = board.offTopic;
@@ -280,6 +290,43 @@ export default function MeetingRoomPage() {
       setIsViewerSummaryClosed(false);
     }
   }, []);
+
+  /**
+   * 회의 정보를 다시 받아 안건·결정할 사항 목록을 맞추고(이미 입힌 상태·결정 내용은 유지) 마지막 보드를 다시 입힌다.
+   * 다른 참석자가 회의 중에 안건을 더하거나 고치거나 지웠을 때 쓴다
+   */
+  const reloadAgendas = useCallback(() => {
+    if (!meetingId) {
+      return;
+    }
+    getMeetingDetail(meetingId)
+      .then((loaded) => {
+        setAgendas((prev) => {
+          const merged = mergeAgendaList(prev, loaded.agendas);
+          const board = lastBoardRef.current;
+          if (!board) {
+            return merged;
+          }
+          // 다시 받아도 보드에만 남은 것(방금 지운 안건 등)으로는 또 받지 않는다
+          refetchedKeyRef.current = unknownBoardKey(merged, board);
+          return applyBoard(merged, board);
+        });
+      })
+      .catch(() => undefined);
+  }, [meetingId]);
+
+  // 회의방이 안건 변경을 알리지 못할 때(SCRUM-488 서버 배포 전)를 위해, 보드에 모르는 안건·결정할 사항이 보이면 다시 받는다
+  useEffect(() => {
+    if (!lastBoard) {
+      return;
+    }
+    const key = unknownBoardKey(agendas, lastBoard);
+    if (!key || key === refetchedKeyRef.current) {
+      return;
+    }
+    refetchedKeyRef.current = key;
+    reloadAgendas();
+  }, [agendas, lastBoard, reloadAgendas]);
 
   /** 처음 들어올 때와 회의방 연결이 끊겼다 다시 붙을 때 지금 상태를 다시 받는다 */
   const reloadLive = useCallback(
@@ -456,6 +503,10 @@ export default function MeetingRoomPage() {
       case 'agendaBoard':
         showBoard(message.data);
         break;
+      // 누군가 안건·결정할 사항을 더하거나 고치거나 지웠다 (SCRUM-488, 내용 없이 신호만 온다)
+      case 'agendas':
+        reloadAgendas();
+        break;
       case 'todoChecks':
         setDoneTodoIds(message.data);
         break;
@@ -599,7 +650,7 @@ export default function MeetingRoomPage() {
   };
 
   /** REQ-126 고친 결정 내용은 ai-service로 가고, 고친 표시가 붙은 보드가 회의방으로 다시 온다. 근거 발언은 그대로 둔다 */
-  const saveDecision = async (decisionId: string, decisionSummary: string) => {
+  const saveDecision = async (decisionId: string, decisionSummary: string, confirmed = false) => {
     const agenda = agendas.find(({ decisionPoints }) => decisionPoints.some(({ id }) => id === decisionId));
     const decision = agenda?.decisionPoints.find(({ id }) => id === decisionId);
     if (!agenda || !decision) {
@@ -628,7 +679,8 @@ export default function MeetingRoomPage() {
     }
     // MSG-132 (디자인 07 11/25). [되돌리기]는 AI에게 다시 맡긴다 (상태·내용 모두 AI가 다시 정한다)
     setToast({
-      text: '결정 내용을 바꿨어요. 이제 AI가 바꾸지 않아요',
+      // [결정으로 확정하기]에서 내용을 적어 확정했으면 확정 문구(MSG-120), 내용만 고쳤으면 MSG-132 (QA 131)
+      text: confirmed ? '결정으로 확정했어요. 이제 AI가 바꾸지 않아요' : '결정 내용을 바꿨어요. 이제 AI가 바꾸지 않아요',
       variant: 'success',
       action: { label: '되돌리기', onClick: () => void returnToAi(agenda.id, { ...decision, statusEdited: false }) },
     });
@@ -990,12 +1042,8 @@ export default function MeetingRoomPage() {
             />
           )}
           {isWriter && isLive && isMicTakenOver && (
-            // MSG-143 같은 계정이 다른 기기나 탭에서 들어와 녹음이 그쪽으로 옮겨 갔다 (버튼 없이 안내만)
-            <RoomBanner
-              tone="danger"
-              title="다른 곳에서 접속해 마이크가 꺼졌어요."
-              description="녹음은 새로 접속한 곳에서 이어져요. 이 기기에서 이어 하려면 새로고침해 주세요"
-            />
+            // MSG-143 같은 계정이 다른 기기나 탭에서 들어와 녹음이 그쪽으로 옮겨 갔다. 디자인 Banner(개선사항 QA 125): 주황, 마이크 끔, 한 줄
+            <RoomBanner tone="warning" icon={micSilentIcon} title="다른 곳에서 접속해 마이크가 꺼졌어요." />
           )}
           {isOnline && !isAiAvailable && (
             <RoomBanner
@@ -1040,7 +1088,7 @@ export default function MeetingRoomPage() {
             canEdit={isWriter && isLive}
             // 디자인 07 LiveSummary: 요약 위 AI 안내 줄(REQ-172 MSG-070) 없이 제목 옆 "· AI가 정리 중"만 (SCRUM-365)
             onSelectDecision={setSelectedDecisionId}
-            onSaveDecision={(decisionId, decisionSummary) => void saveDecision(decisionId, decisionSummary)}
+            onSaveDecision={(decisionId, decisionSummary, confirmed) => void saveDecision(decisionId, decisionSummary, confirmed)}
             onChangeDecisionStatus={(decisionId, status) => {
               if (focusedAgenda) {
                 void changeDecisionStatus(focusedAgenda.id, decisionId, status);
