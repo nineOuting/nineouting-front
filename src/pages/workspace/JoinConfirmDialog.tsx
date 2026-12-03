@@ -11,12 +11,19 @@ interface JoinConfirmDialogProps {
   onJoin: () => void;
 }
 
-/** REQ-015 초대 참여 확인 창 (MSG-059): [거절하기]는 아무것도 남기지 않고 홈으로 간다 */
+/**
+ * REQ-015 초대 참여 확인 창 (MSG-059): [거절하기]는 아무것도 남기지 않고 홈으로 간다.
+ * 문구는 디자인 InviteAcceptPage_Fix (개선사항 QA 121). 멤버 수·프로필 사진 줄은 API가 없어 아직 넣지 않았다
+ */
 export default function JoinConfirmDialog({ workspaceName, inviterName, error, isBusy, onReject, onJoin }: JoinConfirmDialogProps) {
   return (
     <Dialog
-      title={`${workspaceName}에 참여할까요?`}
-      description={inviterName ? `${inviterName} 님이 초대했어요.` : '워크스페이스에 초대받았어요.'}
+      title="워크스페이스에 참여할까요?"
+      description={
+        inviterName
+          ? `${inviterName} 님이 ${workspaceName} 워크스페이스에 초대했어요.`
+          : `${workspaceName} 워크스페이스에 초대받았어요.`
+      }
       hideClose
       closeOnDimClick={false}
       onClose={onReject}

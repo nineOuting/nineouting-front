@@ -38,40 +38,6 @@
   overflow-wrap: anywhere;
 }
 
-/* 디자인 InviteExpiredPage: 카드 없이 캐릭터, 제목, 설명, 버튼을 가운데에 */
-.expired {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gap-content);
-  width: 100%;
-  padding: var(--spacing-6) 0;
-  text-align: center;
-}
-
-.expiredCharacter {
-  color: var(--primary-default);
-}
-
-.expiredTexts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap-title-subtitle);
-}
-
-.expiredTitle {
-  font-size: var(--font-size-heading-lg);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-heading-lg);
-  color: var(--text-secondary);
-}
-
-.expiredMessage {
-  font-size: var(--font-size-body-lg);
-  line-height: var(--line-height-body-lg);
-  color: var(--text-secondary);
-}
-
 /* 디자인 InviteLandingPage 안내 배너 (Banner, info) */
 .inviteNotice {
   display: flex;

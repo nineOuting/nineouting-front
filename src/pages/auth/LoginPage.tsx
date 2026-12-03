@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { login } from '../../api/auth';
 import { isApiError } from '../../api/client';
 import { previewInvite, type InvitePreview } from '../../api/workspace';
-import unknownCharacter from '../../assets/characters/unknown.svg';
 import AuthLayout from '../../components/AuthLayout';
 import Button from '../../components/Button';
 import infoIcon from '../../assets/icons/info.svg';
@@ -14,13 +13,13 @@ import TextField from '../../components/TextField';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import { AUTH_ERROR_CODES, EMAIL_MAX_LENGTH, EMAIL_REGEX, LOGIN_LOCK_SECONDS, MESSAGES } from '../../constants/auth';
 import { useTimedLock } from '../../hooks/useTimedLock';
+import { INVITE_EXPIRED } from '../workspace/inviteMessages';
+import InviteExpiredScreen from '../workspace/InviteExpiredScreen';
 import auth from './auth.module.css';
 import styles from './LoginPage.module.css';
 
 // 디자인 InviteLandingPage_Fix (개선사항 QA 121) 배너의 정보 아이콘
 const INVITE_ICON_SIZE = 18;
-// 디자인 InviteExpiredPage 캐릭터 (Character 기본 크기)
-const EXPIRED_CHARACTER_SIZE = 160;
 
 /** REQ-005~009 로그인 */
 export default function LoginPage() {
@@ -103,20 +102,13 @@ export default function LoginPage() {
     <AuthLayout>
       {toast && <Toast message={toast} onClose={closeToast} />}
       {isInviteExpired ? (
-        // 디자인 InviteExpiredPage (MSG-060): 캐릭터 160, 큰 제목, lg 버튼. 공통 EmptyState는 제목이 작아 회원가입 완료처럼 따로 그린다
-        <section className={styles.expired} aria-labelledby="invite-expired-title">
-          <Icon src={unknownCharacter} size={EXPIRED_CHARACTER_SIZE} className={styles.expiredCharacter} />
-          <div className={styles.expiredTexts}>
-            <h1 id="invite-expired-title" className={styles.expiredTitle}>
-              초대 링크가 만료됐어요
-            </h1>
-            {/* 개선사항 QA 120 문구. 버튼은 로그인 전이라 디자인의 [홈으로] 대신 [로그인 화면으로]를 둔다 */}
-            <p className={styles.expiredMessage}>초대가 만료되었거나 이미 사용됐어요.</p>
-          </div>
-          <Button block={false} onClick={() => navigate('/login', { replace: true })}>
-            로그인 화면으로
-          </Button>
-        </section>
+        // 디자인 InviteExpiredPage (개선사항 QA 120). 로그인 전이라 디자인의 [홈으로] 대신 [로그인 화면으로]를 둔다
+        <InviteExpiredScreen
+          title={INVITE_EXPIRED.title}
+          message={INVITE_EXPIRED.message}
+          actionLabel="로그인 화면으로"
+          onAction={() => navigate('/login', { replace: true })}
+        />
       ) : (
         <form className={auth.card} onSubmit={handleSubmit} noValidate>
           {isInvite ? (
