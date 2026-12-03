@@ -4,10 +4,9 @@ import { login } from '../../api/auth';
 import { isApiError } from '../../api/client';
 import { previewInvite, type InvitePreview } from '../../api/workspace';
 import unknownCharacter from '../../assets/characters/unknown.svg';
-import EmptyState from '../../components/EmptyState';
 import AuthLayout from '../../components/AuthLayout';
 import Button from '../../components/Button';
-import infoIcon from '../../assets/icons/info.svg';
+import aiIcon from '../../assets/icons/ai-summary.svg';
 import Checkbox from '../../components/Checkbox';
 import Icon from '../../components/Icon';
 import PasswordField from '../../components/PasswordField';
@@ -18,7 +17,10 @@ import { useTimedLock } from '../../hooks/useTimedLock';
 import auth from './auth.module.css';
 import styles from './LoginPage.module.css';
 
-const INFO_ICON_SIZE = 16;
+// 디자인 InviteLandingPage 배너의 반짝이 아이콘
+const INVITE_ICON_SIZE = 18;
+// 디자인 InviteExpiredPage 캐릭터 (Character 기본 크기)
+const EXPIRED_CHARACTER_SIZE = 160;
 
 /** REQ-005~009 로그인 */
 export default function LoginPage() {
@@ -93,42 +95,47 @@ export default function LoginPage() {
     }
   };
 
+  // [로그인 화면으로]는 같은 페이지로 가서 invite 값이 남는다. 초대로 들어온 때만 만료 화면을 보인다
+  const isInviteExpired = isInvite && invite === 'expired';
+  const invitePreview = invite === 'expired' ? null : invite;
+
   return (
     <AuthLayout>
       {toast && <Toast message={toast} onClose={closeToast} />}
-      {invite === 'expired' ? (
-        // 피그마 프론트 InviteExpiredPage (MSG-060)
-        <EmptyState
-          character={unknownCharacter}
-          title="초대 링크가 만료됐어요"
-          description="초대한 분께 다시 보내 달라고 해 주세요."
-          action={
-            <Button variant="primary" size="md" onClick={() => navigate('/login', { replace: true })}>
-              로그인 화면으로
-            </Button>
-          }
-        />
+      {isInviteExpired ? (
+        // 디자인 InviteExpiredPage (MSG-060): 캐릭터 160, 큰 제목, lg 버튼. 공통 EmptyState는 제목이 작아 회원가입 완료처럼 따로 그린다
+        <section className={styles.expired} aria-labelledby="invite-expired-title">
+          <Icon src={unknownCharacter} size={EXPIRED_CHARACTER_SIZE} className={styles.expiredCharacter} />
+          <div className={styles.expiredTexts}>
+            <h1 id="invite-expired-title" className={styles.expiredTitle}>
+              초대 링크가 만료됐어요
+            </h1>
+            <p className={styles.expiredMessage}>초대한 분께 다시 보내 달라고 해 주세요.</p>
+          </div>
+          <Button block={false} onClick={() => navigate('/login', { replace: true })}>
+            로그인 화면으로
+          </Button>
+        </section>
       ) : (
         <form className={auth.card} onSubmit={handleSubmit} noValidate>
           {isInvite ? (
             <>
-              <div className={auth.titleGroup}>
-                <h1 className={auth.displayTitle}>
-                  {invite ? `${invite.workspaceName}에 초대받았어요` : '워크스페이스에 초대받았어요'}
+              <div className={`${auth.titleGroup} ${styles.inviteTitleGroup}`}>
+                <h1 className={`${auth.displayTitle} ${styles.inviteTitle}`}>
+                  {invitePreview ? `${invitePreview.workspaceName}에 초대받았어요` : '워크스페이스에 초대받았어요'}
                 </h1>
                 <p className={auth.subtitle}>
-                  {invite?.inviterName
-                    ? `${invite.inviterName} 님이 함께 회의를 기록하자고 초대했어요.`
+                  {invitePreview?.inviterName
+                    ? `${invitePreview.inviterName} 님이 함께 회의를 기록하자고 초대했어요.`
                     : '함께 회의를 기록하자는 초대예요.'}
                 </p>
               </div>
               <div className={styles.inviteNotice}>
-                <Icon src={infoIcon} size={INFO_ICON_SIZE} className={styles.inviteIcon} />
-                <p>
-                  <strong className={styles.inviteStrong}>로그인하면 참여 여부를 한 번 더 확인해요.</strong>
-                  <br />
-                  계정이 없다면 회원가입해 주세요.
-                </p>
+                <Icon src={aiIcon} size={INVITE_ICON_SIZE} className={styles.inviteIcon} />
+                <div className={styles.inviteText}>
+                  <p className={styles.inviteStrong}>로그인하면 참여 여부를 한 번 더 확인해요.</p>
+                  <p>계정이 없다면 회원가입해 주세요.</p>
+                </div>
               </div>
             </>
           ) : (
