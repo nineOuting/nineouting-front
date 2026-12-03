@@ -61,11 +61,13 @@ import { AgendaSuggestion, OffTopicNotice } from './room/RoomNotices';
 import {
   applyBoard,
   elapsedSecondsOf,
+  mergeAgendaList,
   mergeTranscript,
   removeTranscript,
   snapshotAgendas,
   toRoomAgenda,
   toTranscriptLine,
+  unknownBoardKey,
 } from './room/roomData';
 import RecordingBar from './room/RecordingBar';
 import RoomBanner, { SilenceNotice } from './room/RoomBanner';
@@ -185,6 +187,11 @@ export default function MeetingRoomPage() {
   const [silenceDismissedAt, setSilenceDismissedAt] = useState<number | null>(null);
   // 안건 보드는 회의방 메시지와 API 두 길로 온다. 늦게 온 옛 버전은 버린다
   const boardVersionRef = useRef(0);
+  // 마지막으로 입힌 보드. 다른 참석자가 더한 안건·결정할 사항이 보드에 보이면 회의 정보를 다시 받아 이 보드를 다시 입힌다
+  const [lastBoard, setLastBoard] = useState<AgendaBoard | null>(null);
+  const lastBoardRef = useRef<AgendaBoard | null>(null);
+  // 이미 다시 받아 본 모르는 id 묶음 (다시 받아도 없으면 또 받지 않는다)
+  const refetchedKeyRef = useRef('');
   // 지금 보드의 새 안건 제안·주제 이탈 알림과 사용자가 닫은 알림 (같은 알림이 다음 보드로 또 와도 다시 띄우지 않는다)
   const offTopicKeyRef = useRef<string | null>(null);
   const closedOffTopicRef = useRef<string | null>(null);
@@ -267,6 +274,8 @@ export default function MeetingRoomPage() {
       return;
     }
     boardVersionRef.current = board.version;
+    lastBoardRef.current = board;
+    setLastBoard(board);
     setAgendas((prev) => applyBoard(prev, board));
     setCurrentAgendaId(board.currentAgendaId === null ? undefined : String(board.currentAgendaId));
     const offTopic = board.offTopic;
@@ -281,6 +290,32 @@ export default function MeetingRoomPage() {
       setIsViewerSummaryClosed(false);
     }
   }, []);
+
+  // 다른 참석자가 회의 중에 안건·결정할 사항을 더하면 보드에만 먼저 보인다. 회의 정보를 다시 받아 목록에 넣는다
+  useEffect(() => {
+    if (!lastBoard || !meetingId) {
+      return;
+    }
+    const key = unknownBoardKey(agendas, lastBoard);
+    if (!key || key === refetchedKeyRef.current) {
+      return;
+    }
+    refetchedKeyRef.current = key;
+    getMeetingDetail(meetingId)
+      .then((loaded) => {
+        setAgendas((prev) => {
+          const merged = mergeAgendaList(prev, loaded.agendas);
+          const board = lastBoardRef.current;
+          if (!board) {
+            return merged;
+          }
+          // 다시 받아도 보드에만 남은 것(방금 지운 안건 등)으로는 또 받지 않는다
+          refetchedKeyRef.current = unknownBoardKey(merged, board);
+          return applyBoard(merged, board);
+        });
+      })
+      .catch(() => undefined);
+  }, [agendas, lastBoard, meetingId]);
 
   /** 처음 들어올 때와 회의방 연결이 끊겼다 다시 붙을 때 지금 상태를 다시 받는다 */
   const reloadLive = useCallback(
