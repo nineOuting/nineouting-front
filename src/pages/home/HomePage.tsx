@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import {
   completeMyTodo,
@@ -21,6 +21,7 @@ import Skeleton from '../../components/Skeleton';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import type { Favorite, WorkspaceSummary } from '../../types/workspace';
 import { addDays, startOfWeek, toIsoDate } from '../../utils/calendar';
+import { toastFromState } from '../../utils/toastState';
 import FavoritesCard from './FavoritesCard';
 import HomeCalendar from './HomeCalendar';
 import card from './HomeCard.module.css';
@@ -72,7 +73,9 @@ export default function HomePage() {
   const [folders, setFolders] = useState<FolderOption[]>([]);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [todos, setTodos] = useState<MyTodo[]>([]);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const location = useLocation();
+  // 회의록 편집에서 저장하고 돌아오면 안내를 띄운다 (QA 134)
+  const [toast, setToast] = useState<ToastMessage | null>(() => toastFromState(location.state));
   const closeToast = useCallback(() => setToast(null), []);
   const showError = useCallback((error: unknown) => setToast({ text: errorMessage(error), variant: 'error' }), []);
 
