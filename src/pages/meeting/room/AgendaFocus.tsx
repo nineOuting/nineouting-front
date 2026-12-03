@@ -137,10 +137,18 @@ function DecisionCard({
         : ['지금 이야기하고 있어요', discussingMinutes !== undefined ? `${discussingMinutes}분째` : ''].filter(Boolean).join(' · ')
       : state === 'undecided'
         ? ['미결', decision.summary].filter(Boolean).join(' · ')
-        : state === 'decisionCheck' || decision.needsCheck
-          ? '결정인지 확인해 주세요'
-          : state === 'decided'
-            ? decision.summary
+        : state === 'decided'
+          ? decision.needsCheck
+            ? (
+                // QA 130 결정인데 확인 필요(뒤집는 말이 새로 나옴 등, agenda-status-contract 7.6): 결정 내용은 그대로 두고 표시만 덧붙인다
+                <>
+                  {decision.summary && `${decision.summary} · `}
+                  <span className={styles.needsCheck}>확인 필요</span>
+                </>
+              )
+            : decision.summary
+          : state === 'decisionCheck' || decision.needsCheck
+            ? '결정인지 확인해 주세요'
             : undefined;
 
   const menuItems = [
