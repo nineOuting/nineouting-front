@@ -35,6 +35,7 @@ export const MESSAGES = {
   invalidEmail: '올바른 이메일 형식을 입력해 주세요.',
   invalidPassword: '비밀번호는 8자 이상, 영문과 숫자를 각각 1자 이상 포함해 주세요. 공백과 한글은 쓸 수 없어요.',
   passwordMismatch: '비밀번호가 일치하지 않아요.',
+  sameAsOldPassword: '이전과 다른 비밀번호를 입력해 주세요.',
   invalidCode: '6자리 숫자 인증 코드를 입력해 주세요',
   emptyEmail: '이메일을 입력해 주세요.',
   emptyPassword: '비밀번호를 입력해 주세요.',

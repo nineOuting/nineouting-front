@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { errorMessage, isApiError } from '../../api/client';
 import { getAgendaBoard, getMeetingDetail, listTranscripts, type MeetingDetailResponse } from '../../api/meeting';
 import {
@@ -36,6 +36,9 @@ import AccessNotice from '../../components/AccessNotice';
 import Button from '../../components/Button';
 import Dialog from '../../components/Dialog';
 import DropdownMenu from '../../components/DropdownMenu';
+import EditorRailFrame from '../../components/EditorRailFrame';
+import { backToOf } from '../../utils/meetingFormat';
+import type { ToastState } from '../../utils/toastState';
 import EditorTopBar from '../../components/EditorTopBar';
 import editorBar from '../../components/EditorTopBar.module.css';
 import Icon from '../../components/Icon';
@@ -120,6 +123,9 @@ function failMessage(error: unknown, fallback: string) {
 /** REQ-131~137, 140 회의록 작성 화면 (Figma 23-2 회의록 편집 및 공유) */
 export default function MinutesEditorPage() {
   const { meetingId } = useParams();
+  const navigate = useNavigate();
+  // QA 134 저장하면 들어온 화면으로 돌아간다 (홈 카드 등은 backTo를 넘긴다). 없으면 회의록 확인 화면
+  const backTo = backToOf(useLocation().state);
   // 레거시 (2026-11-22, 피그마 프론트는 [다운로드] 아래 형식 메뉴라 막음): 회의록 다운로드 창
   // const [searchParams] = useSearchParams();
   const id = Number(meetingId);
@@ -326,16 +332,19 @@ export default function MinutesEditorPage() {
 
   if (state.type === 'access') {
     return (
-      <div className={styles.page}>
-        <EditorTopBar />
-        <AccessNotice kind={state.notice} />
-      </div>
+      <EditorRailFrame>
+        <div className={styles.page}>
+          <EditorTopBar showMenuButton={false} />
+          <AccessNotice kind={state.notice} />
+        </div>
+      </EditorRailFrame>
     );
   }
   if (state.type !== 'ready' || !minutes) {
     return (
+      <EditorRailFrame>
       <div className={styles.page}>
-        <EditorTopBar />
+        <EditorTopBar showMenuButton={false} />
         <div className={styles.message}>
           {state.type === 'loading' && <p>회의록을 준비하고 있어요. 잠시만 기다려 주세요.</p>}
           {state.type === 'notReady' && (
@@ -356,6 +365,7 @@ export default function MinutesEditorPage() {
           {state.type === 'error' && <p>{state.message}</p>}
         </div>
       </div>
+      </EditorRailFrame>
     );
   }
 
@@ -421,11 +431,17 @@ export default function MinutesEditorPage() {
     return saved;
   };
 
+  /** QA 134 [임시저장]·[수정 완료]·[작성 완료]가 끝나면 이전 화면으로 돌아가 그 화면에서 안내를 띄운다 */
+  const leave = (text: string) => {
+    const toastState: ToastState = { toast: text };
+    navigate(backTo ?? `/meetings/${id}`, { state: toastState });
+  };
+
   const saveDraft = async () => {
     setIsSaving(true);
     try {
       await save();
-      setToast({ text: SAVED_MESSAGE, variant: 'info' });
+      leave(SAVED_MESSAGE);
     } catch (error) {
       setToast({ text: failMessage(error, SAVE_FAILED_MESSAGE), variant: 'error' });
     } finally {
@@ -438,7 +454,7 @@ export default function MinutesEditorPage() {
     setIsSaving(true);
     try {
       await save();
-      setToast({ text: EDITED_MESSAGE, variant: 'info' });
+      leave(EDITED_MESSAGE);
     } catch (error) {
       setToast({ text: failMessage(error, SAVE_FAILED_MESSAGE), variant: 'error' });
     } finally {
@@ -451,9 +467,8 @@ export default function MinutesEditorPage() {
     try {
       const saved = isDirty ? await save() : minutes;
       await shareMinutes(saved.minutesId);
-      apply(await getMinutesByMeeting(id));
       setDialog(null);
-      setToast({ text: SHARED_MESSAGE, variant: 'info' });
+      leave(SHARED_MESSAGE);
     } catch (error) {
       setToast({ text: failMessage(error, SHARE_FAILED_MESSAGE), variant: 'error' });
     } finally {
@@ -512,9 +527,12 @@ export default function MinutesEditorPage() {
   };
 
   return (
+    // QA 134 햄버거 대신 왼쪽 작은 사이드바
+    <EditorRailFrame>
     <div className={styles.page}>
       {toast && <Toast message={toast} onClose={closeToast} />}
       <EditorTopBar
+        showMenuButton={false}
         left={
           // QA 59 되돌리기, 다시 실행은 작성자에게 늘 보인다 (공유 뒤에도 고칠 수 있다)
           isWriter && (
@@ -634,6 +652,8 @@ export default function MinutesEditorPage() {
                   emptyText="양식이 없어요"
                   anchorRef={templateAnchorRef}
                   className={styles.templateMenu}
+                  // QA 136 (2026-12-03): 지금 양식 앞에 체크 표시, 긴 이름은 말줄임
+                  showCheck
                   items={templates.map((template) => ({
                     id: String(template.templateId),
                     label: template.name,
@@ -728,7 +748,8 @@ export default function MinutesEditorPage() {
         <Dialog
           title={`'${pendingTemplate.name}' 양식으로 바꿀까요?`}
           description="회의록 내용이 새 양식의 항목에 맞춰 다시 정리돼요. 새 양식에 없는 항목의 내용은 빠질 수 있어요."
-          onBack={() => setPendingTemplate(null)}
+          // QA 135 (2026-12-03): 타이틀 옆 뒤로 가기 아이콘을 뺐다
+          // onBack={() => setPendingTemplate(null)}
           onClose={() => setPendingTemplate(null)}
           hideClose
           footer={
@@ -755,5 +776,6 @@ export default function MinutesEditorPage() {
       */}
       {dialog === 'share' && <ShareConfirmModal isSharing={isSharing} onShare={share} onClose={closeDialog} />}
     </div>
+    </EditorRailFrame>
   );
 }

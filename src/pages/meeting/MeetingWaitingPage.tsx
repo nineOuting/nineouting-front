@@ -36,6 +36,7 @@ import Skeleton from '../../components/Skeleton';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import type { Meeting, MeetingStatus, Member, MinutesTemplate, PendingAgenda } from '../../types/meeting';
 import { backToOf, formatMeetingSchedule, formatShortDateTime } from '../../utils/meetingFormat';
+import { toastFromState } from '../../utils/toastState';
 import { pendingAgendasFor, withCarriedOverDates } from '../../utils/pendingAgenda';
 import { orderTemplates } from '../../utils/templateOrder';
 import ActionMenu from '../workspace/ActionMenu';
@@ -107,7 +108,8 @@ function MemberAvatar({ member }: { member: Member }) {
 export default function MeetingWaitingPage() {
   const navigate = useNavigate();
   // 들어온 화면(홈, 아카이브 등)이 넘긴 돌아갈 곳. 없으면 프로젝트 폴더로 (SCRUM-366)
-  const backTo = backToOf(useLocation().state);
+  const location = useLocation();
+  const backTo = backToOf(location.state);
   const { meetingId } = useParams();
   // 피그마 MeetingWaiting_EditAgenda: 안건을 고치는 동안에는 [회의 시작하기]를 막는다
   const [isEditingAgenda, setIsEditingAgenda] = useState(false);
@@ -145,7 +147,8 @@ export default function MeetingWaitingPage() {
   const [accessNotice, setAccessNotice] = useState<AccessNoticeKind | null>(null);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [materialCount, setMaterialCount] = useState(0);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  // 회의록 편집에서 저장하고 돌아오면 안내를 띄운다 (QA 134)
+  const [toast, setToast] = useState<ToastMessage | null>(() => toastFromState(location.state));
   const [isMinutesConfirmed, setIsMinutesConfirmed] = useState(false);
   const closeToast = useCallback(() => setToast(null), []);
   const closeMenu = useCallback(() => setOpenMenu(null), []);

@@ -1,58 +1,66 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { logout } from '../../api/auth';
-import { errorMessage } from '../../api/client';
+import { errorMessage, isApiError } from '../../api/client';
 import { getMe } from '../../api/user';
-import { acceptInvitation, getInvitation, type InvitationInfo } from '../../api/workspace';
+import { getInvitation, type InvitationInfo } from '../../api/workspace';
 import AuthLayout from '../../components/AuthLayout';
 import Button from '../../components/Button';
-import JoinConfirmDialog from './JoinConfirmDialog';
+import { INVITE_EXPIRED, INVITE_OPEN_FAILED_TITLE } from './inviteMessages';
+import InviteExpiredScreen from './InviteExpiredScreen';
+import type { HomeLocationState } from './pendingInvite';
 import styles from './InvitationPage.module.css';
 
 type State =
   | { type: 'loading' }
-  | { type: 'error'; message: string }
+  | { type: 'error'; message: string; isExpired: boolean }
   | { type: 'ready'; invitation: InvitationInfo; myEmail: string };
+
+// 만료와 잘못된 초대를 서버가 같은 코드로 돌려준다
+const INVITATION_INVALID = 'INVITATION_INVALID';
 
 /**
  * REQ-127 이메일 초대 수락 (초대 메일의 링크 /invitations/{token}).
- * 디자인이 없어 로그인 화면 틀에 간단히 만들었다 (docs/backlog.md)
+ * 수락할 수 있으면 홈으로 넘겨 홈 화면 위에 참여 확인 창을 띄운다 (디자인 InviteAcceptPage_Fix, HomeInviteDialog).
+ * 만료되면 디자인 InviteExpiredPage (개선사항 QA 120). 이미 멤버·다른 계정 화면은 디자인이 없어 로그인 화면 틀에 간단히 둔다
  */
 export default function InvitationPage() {
   const navigate = useNavigate();
   const { token = '' } = useParams();
   const [state, setState] = useState<State>({ type: 'loading' });
-  const [isAccepting, setIsAccepting] = useState(false);
-  const [acceptError, setAcceptError] = useState<string>();
 
   useEffect(() => {
     let isCurrent = true;
     Promise.all([getInvitation(token), getMe()])
       .then(([invitation, me]) => {
-        if (isCurrent) {
-          setState({ type: 'ready', invitation, myEmail: me.email });
+        if (!isCurrent) {
+          return;
         }
+        if (!invitation.member && invitation.emailMatches) {
+          const homeState: HomeLocationState = {
+            invite: {
+              kind: 'mail',
+              token,
+              workspaceId: invitation.workspaceId,
+              workspaceName: invitation.workspaceName,
+              inviterName: invitation.inviterName,
+              summary: invitation.summary,
+            },
+          };
+          navigate('/home', { replace: true, state: homeState });
+          return;
+        }
+        setState({ type: 'ready', invitation, myEmail: me.email });
       })
       .catch((error: unknown) => {
         if (isCurrent) {
-          setState({ type: 'error', message: errorMessage(error) });
+          setState({ type: 'error', message: errorMessage(error), isExpired: isApiError(error, INVITATION_INVALID) });
         }
       });
     return () => {
       isCurrent = false;
     };
-  }, [token]);
-
-  const accept = async (workspaceId: number) => {
-    setIsAccepting(true);
-    try {
-      await acceptInvitation(token);
-      navigate(`/workspaces/${workspaceId}`, { replace: true });
-    } catch (error) {
-      setAcceptError(errorMessage(error));
-      setIsAccepting(false);
-    }
-  };
+  }, [token, navigate]);
 
   /** 초대받은 이메일 계정으로 다시 로그인하면 이 화면으로 돌아온다 */
   const switchAccount = async () => {
@@ -60,21 +68,23 @@ export default function InvitationPage() {
     navigate('/login', { replace: true, state: { from: `/invitations/${token}` } });
   };
 
+  if (state.type === 'error') {
+    return (
+      <AuthLayout>
+        <InviteExpiredScreen
+          title={state.isExpired ? INVITE_EXPIRED.title : INVITE_OPEN_FAILED_TITLE}
+          message={state.isExpired ? INVITE_EXPIRED.message : state.message}
+          actionLabel="홈으로"
+          onAction={() => navigate('/home', { replace: true })}
+        />
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout className={styles.page}>
       <section className={styles.card} aria-labelledby="invitation-title">
         {state.type === 'loading' && <p className={styles.caption}>초대 정보를 불러오는 중이에요.</p>}
-        {state.type === 'error' && (
-          <>
-            <h1 id="invitation-title" className={styles.title}>
-              초대를 열 수 없어요
-            </h1>
-            <p className={styles.caption}>{state.message}</p>
-            <Button variant="neutral" onClick={() => navigate('/home', { replace: true })}>
-              홈으로
-            </Button>
-          </>
-        )}
         {state.type === 'ready' && (
           <>
             <h1 id="invitation-title" className={styles.title}>
@@ -88,15 +98,6 @@ export default function InvitationPage() {
                   워크스페이스로 이동
                 </Button>
               </>
-            ) : state.invitation.emailMatches ? (
-              <JoinConfirmDialog
-                workspaceName={state.invitation.workspaceName}
-                inviterName={state.invitation.inviterName}
-                error={acceptError}
-                isBusy={isAccepting}
-                onReject={() => navigate('/home', { replace: true })}
-                onJoin={() => accept(state.invitation.workspaceId)}
-              />
             ) : (
               <>
                 <p className={styles.error}>

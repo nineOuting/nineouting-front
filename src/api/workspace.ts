@@ -220,6 +220,35 @@ export function inviteByEmail(workspaceId: number, email: string) {
   return request('POST', `/api/workspaces/${workspaceId}/invitations`, { email });
 }
 
+/**
+ * 참여 확인 창의 "멤버 N명 · 프로젝트 폴더 N개"와 멤버 사진 (디자인 InviteAcceptPage_Fix).
+ * 백엔드 SCRUM-480이 배포되기 전에는 값이 없어 줄을 숨긴다
+ */
+export interface InviteWorkspaceSummary {
+  memberCount?: number;
+  folderCount?: number;
+  /** 먼저 들어온 멤버 몇 명 (서버가 최대 4명) */
+  memberPreviews: Member[];
+}
+
+interface InviteSummaryResponse {
+  memberCount?: number | null;
+  folderCount?: number | null;
+  memberPreviews?: { userId: number; name: string | null; profileImageUrl: string | null }[] | null;
+}
+
+function toInviteSummary(response: InviteSummaryResponse): InviteWorkspaceSummary {
+  return {
+    memberCount: response.memberCount ?? undefined,
+    folderCount: response.folderCount ?? undefined,
+    memberPreviews: (response.memberPreviews ?? []).map((member) => ({
+      userId: member.userId,
+      name: member.name ?? '',
+      profileImageUrl: member.profileImageUrl ?? undefined,
+    })),
+  };
+}
+
 export interface InvitationInfo {
   workspaceId: number;
   workspaceName: string;
@@ -231,6 +260,7 @@ export interface InvitationInfo {
   emailMatches: boolean;
   /** 이미 워크스페이스 멤버인지 */
   member: boolean;
+  summary: InviteWorkspaceSummary;
 }
 
 export interface InvitePreview {
@@ -248,8 +278,20 @@ export function previewInvite(kind: 'invitations' | 'invites', token: string) {
 }
 
 /** REQ-127 초대 메일의 링크를 연 사람에게 보여 줄 정보 */
-export function getInvitation(token: string) {
-  return request<InvitationInfo>('GET', `/api/workspaces/invitations/${encodeURIComponent(token)}`);
+export async function getInvitation(token: string): Promise<InvitationInfo> {
+  const info = await request<Omit<InvitationInfo, 'summary'> & InviteSummaryResponse>(
+    'GET',
+    `/api/workspaces/invitations/${encodeURIComponent(token)}`,
+  );
+  return {
+    workspaceId: info.workspaceId,
+    workspaceName: info.workspaceName,
+    email: info.email,
+    inviterName: info.inviterName ?? null,
+    emailMatches: info.emailMatches,
+    member: info.member,
+    summary: toInviteSummary(info),
+  };
 }
 
 /** REQ-127 초대 수락. 승인 없이 바로 멤버가 된다 */
@@ -294,19 +336,20 @@ export interface InviteLinkInfo {
   inviterName: string | null;
   /** 이미 멤버인지 (PENDING·REJECTED는 승인 단계가 있던 때의 값이다) */
   isMember: boolean;
+  summary: InviteWorkspaceSummary;
 }
 
 /** REQ-015 초대 링크(/invites/{token})를 연 사람에게 보여 줄 정보 */
 export async function getInviteLink(token: string): Promise<InviteLinkInfo> {
-  const info = await request<{ workspaceId: number; workspaceName: string; inviterName: string | null; myStatus: string }>(
-    'GET',
-    `/api/invites/${encodeURIComponent(token)}`,
-  );
+  const info = await request<
+    { workspaceId: number; workspaceName: string; inviterName: string | null; myStatus: string } & InviteSummaryResponse
+  >('GET', `/api/invites/${encodeURIComponent(token)}`);
   return {
     workspaceId: info.workspaceId,
     workspaceName: info.workspaceName,
     inviterName: info.inviterName ?? null,
     isMember: info.myStatus === 'MEMBER',
+    summary: toInviteSummary(info),
   };
 }
 
