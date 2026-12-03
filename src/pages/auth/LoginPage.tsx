@@ -6,7 +6,7 @@ import { previewInvite, type InvitePreview } from '../../api/workspace';
 import unknownCharacter from '../../assets/characters/unknown.svg';
 import AuthLayout from '../../components/AuthLayout';
 import Button from '../../components/Button';
-import aiIcon from '../../assets/icons/ai-summary.svg';
+import infoIcon from '../../assets/icons/info.svg';
 import Checkbox from '../../components/Checkbox';
 import Icon from '../../components/Icon';
 import PasswordField from '../../components/PasswordField';
@@ -17,7 +17,7 @@ import { useTimedLock } from '../../hooks/useTimedLock';
 import auth from './auth.module.css';
 import styles from './LoginPage.module.css';
 
-// 디자인 InviteLandingPage 배너의 반짝이 아이콘
+// 디자인 InviteLandingPage_Fix (개선사항 QA 121) 배너의 정보 아이콘
 const INVITE_ICON_SIZE = 18;
 // 디자인 InviteExpiredPage 캐릭터 (Character 기본 크기)
 const EXPIRED_CHARACTER_SIZE = 160;
@@ -131,7 +131,7 @@ export default function LoginPage() {
                 </p>
               </div>
               <div className={styles.inviteNotice}>
-                <Icon src={aiIcon} size={INVITE_ICON_SIZE} className={styles.inviteIcon} />
+                <Icon src={infoIcon} size={INVITE_ICON_SIZE} className={styles.inviteIcon} />
                 <div className={styles.inviteText}>
                   <p className={styles.inviteStrong}>로그인하면 참여 여부를 한 번 더 확인해요.</p>
                   <p>계정이 없다면 회원가입해 주세요.</p>
