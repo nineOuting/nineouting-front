@@ -2,8 +2,6 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import type { AgendaStatusCode } from '../../api/meeting';
 import checkIcon from '../../assets/icons/check.svg';
 import chevronDownIcon from '../../assets/icons/chevron-down.svg';
-import chevronLeftIcon from '../../assets/icons/chevron-left.svg';
-import chevronRightIcon from '../../assets/icons/chevron-right.svg';
 import chevronUpIcon from '../../assets/icons/chevron-up-sm.svg';
 import pauseIcon from '../../assets/icons/pause.svg';
 import summaryIcon from '../../assets/icons/ai-summary.svg';
@@ -287,12 +285,8 @@ export default function MinutesSidePanels({ agendas, lines }: MinutesSidePanelsP
             <Icon src={transcriptIcon} size={TITLE_ICON_SIZE} className={styles.titleIcon} />
             전사 기록
           </h2>
+          {/* 디자인 TranscriptNav (MinutesEditorPage_DecisionEvidence 3775:141148): 위·아래 화살표, 개수 표시 없음 */}
           <span className={styles.evidenceNav}>
-            {highlighted.length > 0 && (
-              <span className={styles.evidenceCount}>
-                근거 {evidenceIndex + 1}/{highlighted.length}
-              </span>
-            )}
             <button
               type="button"
               className={styles.navButton}
@@ -300,7 +294,7 @@ export default function MinutesSidePanels({ agendas, lines }: MinutesSidePanelsP
               disabled={evidenceIndex <= 0}
               onClick={() => moveEvidence(-1)}
             >
-              <Icon src={chevronLeftIcon} size={NAV_ICON_SIZE} />
+              <Icon src={chevronDownIcon} size={NAV_ICON_SIZE} className={styles.flipUp} />
             </button>
             <button
               type="button"
@@ -309,7 +303,7 @@ export default function MinutesSidePanels({ agendas, lines }: MinutesSidePanelsP
               disabled={evidenceIndex >= highlighted.length - 1}
               onClick={() => moveEvidence(1)}
             >
-              <Icon src={chevronRightIcon} size={NAV_ICON_SIZE} />
+              <Icon src={chevronDownIcon} size={NAV_ICON_SIZE} />
             </button>
           </span>
         </div>
