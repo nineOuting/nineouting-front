@@ -31,6 +31,8 @@ import UpcomingMeetingCard from './UpcomingMeetingCard';
 import MyTodosCard from './MyTodosCard';
 import type { FolderOption } from './ProjectFilter';
 import WritingMinutesCard from './WritingMinutesCard';
+// 초대 화면이 넘긴 초대가 있으면 홈 위에 참여 확인 창 (디자인 InviteAcceptPage_Fix)
+import HomeInviteDialog from '../workspace/HomeInviteDialog';
 
 // 캘린더 API는 한 번에 42일까지 받는다. 이번 주 월요일부터 받아 이번 주 회의 수와 곧 다가오는 회의를 찾는다
 // 피그마 Character 기본 크기 (새 사용자 홈의 빈 상태)
@@ -165,6 +167,7 @@ export default function HomePage() {
     return (
       <>
         {toast && <Toast message={toast} onClose={closeToast} />}
+        <HomeInviteDialog />
         <div className={styles.main} aria-busy="true">
           <Skeleton width={SKELETON.greetingWidth} height={SKELETON.greetingHeight} />
           <Skeleton height={SKELETON.upcomingHeight} />
@@ -192,6 +195,7 @@ export default function HomePage() {
     return (
       <>
         {toast && <Toast message={toast} onClose={closeToast} />}
+        <HomeInviteDialog />
         <EmptyState
           className={styles.newUser}
           // 피그마 NewUserHomePage (2317:45716): 아이콘 대신 넵넵 캐릭터 (물음표, 160px)
@@ -218,6 +222,7 @@ export default function HomePage() {
   return (
     <>
       {toast && <Toast message={toast} onClose={closeToast} />}
+      <HomeInviteDialog />
       <div className={styles.main}>
         {/* REQ-146 와이어프레임 문구, 0개면 MSG-047 */}
         <h1 className={styles.greeting}>

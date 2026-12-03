@@ -24,25 +24,45 @@
   color: var(--danger-default);
 }
 
-/* 디자인 InviteLandingPage 안내 상자 */
+/* 디자인 InviteLandingPage 제목: 다른 인증 화면보다 크고 굵다 (Heading/H1/Bold) */
+.inviteTitleGroup {
+  gap: var(--gap-title-subtitle);
+}
+
+.inviteTitle {
+  font-size: var(--font-size-heading-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-heading-lg);
+  /* 워크스페이스 이름이 길면 피그마처럼 낱말 단위로 줄을 바꾼다 ("초대받 / 았어요" 대신 "…에 / 초대받았어요") */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 디자인 InviteLandingPage 안내 배너 (Banner, info) */
 .inviteNotice {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
-  padding: var(--spacing-3) var(--spacing-3);
-  background: var(--primary-subtle);
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--info-subtle);
   border-radius: var(--radius-md);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-tertiary);
 }
 
 .inviteIcon {
   flex-shrink: 0;
-  color: var(--primary-default);
+  color: var(--info-default);
+}
+
+.inviteText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
 }
 
 .inviteStrong {
   font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }

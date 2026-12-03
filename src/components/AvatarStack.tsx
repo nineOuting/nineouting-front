@@ -14,6 +14,8 @@ interface AvatarStackProps {
   label: string;
   /** large: 홈의 곧 다가오는 회의 (42px, 20px 간격으로 겹친다) */
   size?: 'default' | 'large';
+  /** 전체 인원. members가 일부(미리보기)만 담고 있을 때 +N을 이 값으로 센다. 없으면 members 수 */
+  total?: number;
 }
 
 /** 멤버 얼굴 동그라미 묶음. 사진이 없으면 디자인의 회색 동그라미로 보인다 */
@@ -23,9 +25,10 @@ export default function AvatarStack({
   layout = 'overlap',
   label,
   size = 'default',
+  total,
 }: AvatarStackProps) {
   const shown = members.slice(0, max);
-  const rest = members.length - shown.length;
+  const rest = Math.max((total ?? members.length) - shown.length, 0);
 
   return (
     <div className={styles.stack} role="img" aria-label={label}>
