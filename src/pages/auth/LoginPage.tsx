@@ -110,7 +110,8 @@ export default function LoginPage() {
             <h1 id="invite-expired-title" className={styles.expiredTitle}>
               초대 링크가 만료됐어요
             </h1>
-            <p className={styles.expiredMessage}>초대한 분께 다시 보내 달라고 해 주세요.</p>
+            {/* 개선사항 QA 120 문구. 버튼은 로그인 전이라 디자인의 [홈으로] 대신 [로그인 화면으로]를 둔다 */}
+            <p className={styles.expiredMessage}>초대가 만료되었거나 이미 사용됐어요.</p>
           </div>
           <Button block={false} onClick={() => navigate('/login', { replace: true })}>
             로그인 화면으로
