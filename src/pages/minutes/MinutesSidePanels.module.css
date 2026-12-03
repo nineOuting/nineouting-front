@@ -25,6 +25,11 @@
   flex: 1 1 0;
 }
 
+/* QA 133 근거 발언으로 옮겨도 머리 줄(근거 n/m, 좌우 버튼)은 그대로 두고 발언 목록만 스크롤한다 */
+.transcriptSection {
+  overflow: hidden;
+}
+
 /* 디자인 SplitBar: 가운데 손잡이. 끌거나 위아래 화살표 키로 두 칸 높이를 바꾼다 */
 .handle {
   display: flex;
@@ -255,8 +260,11 @@
 
 .lines {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--spacing-3);
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .line {
