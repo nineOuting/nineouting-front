@@ -39,6 +39,9 @@ export interface AgendaTiming {
 
 type CardState = DecisionPoint['status'] | 'discussing';
 
+// 사용자가 결정으로 정했는데 내용이 없을 때 ai-service가 넣는 고정 문구 (agenda-status-contract 7.5)
+const PLACEHOLDER_DECISION_TEXT = '직접 결정으로 표시했어요. 결정 내용을 적어 주세요';
+
 interface DecisionCardProps {
   decision: DecisionPoint;
   state: CardState;
@@ -47,7 +50,8 @@ interface DecisionCardProps {
   isSelected: boolean;
   canEdit: boolean;
   onSelect: () => void;
-  onSave: (summary: string) => void;
+  /** confirmed: [결정으로 확정하기]로 연 칸에서 저장함 (QA 131) */
+  onSave: (summary: string, confirmed: boolean) => void;
   onChangeStatus: (status: DecisionStatusEdit) => void;
 }
 
@@ -67,6 +71,8 @@ function DecisionCard({
   onChangeStatus,
 }: DecisionCardProps) {
   const [draft, setDraft] = useState<string | null>(null);
+  // QA 131 미결·논의 전 사항을 결정으로 확정할 때는 결정 내용부터 적고, 저장하면 내용과 상태를 같이 보낸다
+  const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState<string>();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuAnchorRef = useRef<HTMLButtonElement>(null);
@@ -81,16 +87,31 @@ function DecisionCard({
       setError(EMPTY_SUMMARY_MESSAGE);
       return;
     }
-    onSave(draft.trim());
+    // 저장하면 결정 내용과 함께 상태도 결정으로 보낸다 (MeetingRoomPage saveDecision)
+    onSave(draft.trim(), isConfirming);
     setDraft(null);
+    setIsConfirming(false);
     setError(undefined);
+  };
+
+  const cancel = () => {
+    setDraft(null);
+    setIsConfirming(false);
+    setError(undefined);
+  };
+
+  /** 결정 내용 칸을 연다. 서버의 고정 문구("직접 결정으로 표시했어요…")는 내용이 아니라 빈칸으로 둔다 */
+  const openEditor = (confirm: boolean) => {
+    const current = decision.summary ?? '';
+    setDraft(current === PLACEHOLDER_DECISION_TEXT ? '' : current);
+    setIsConfirming(confirm);
   };
 
   if (isEditing) {
     // 디자인 Live_11 결정 내용 수정: 카드가 펼쳐져 결정할 사항과 결정 내용을 보여 준다
     return (
       <li className={`${styles.decision} ${styles.editingCard}`}>
-        <p className={styles.editHeading}>결정 내용 수정</p>
+        <p className={styles.editHeading}>{isConfirming ? '결정으로 확정하기' : '결정 내용 수정'}</p>
         <label className={styles.editField}>
           <span className={styles.editLabel}>결정할 사항</span>
           <input className={styles.input} value={decision.title} readOnly />
@@ -111,7 +132,7 @@ function DecisionCard({
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                 save();
               } else if (event.key === 'Escape') {
-                setDraft(null);
+                cancel();
               }
             }}
           />
@@ -119,11 +140,11 @@ function DecisionCard({
         {error && <p className={styles.error}>{error}</p>}
         <div className={styles.editFooter}>
           <span className={styles.editNote}>수정하면 참석자 화면과 회의록에 바로 반영돼요</span>
-          <button type="button" className={styles.textButton} onClick={() => setDraft(null)}>
+          <button type="button" className={styles.textButton} onClick={cancel}>
             취소
           </button>
           <button type="button" className={styles.smallSecondary} onClick={save}>
-            저장
+            {isConfirming ? '확정' : '저장'}
           </button>
         </div>
       </li>
@@ -154,8 +175,15 @@ function DecisionCard({
   const menuItems = [
     state === 'decided'
       ? { label: '미결로 되돌리기', icon: pauseIcon, onSelect: () => onChangeStatus('UNDECIDED'), gtm: 'nn_decision_undecide' }
-      : { label: '결정으로 확정하기', icon: checkIcon, onSelect: () => onChangeStatus('DECIDED'), gtm: 'nn_decision_confirm' },
-    { label: '결정 내용 수정하기', icon: editIcon, onSelect: () => setDraft(decision.summary ?? ''), gtm: 'nn_decision_edit' },
+      : {
+          label: '결정으로 확정하기',
+          icon: checkIcon,
+          // QA 131 AI가 결정 확인 필요로 본 사항은 결정 후보 문장이 있어 바로 확정한다. 그 밖(미결·논의 전)은 서버가 내용을
+          // 고정 문구로 바꾸므로(agenda-status-contract 7.5) 결정 내용부터 적게 한다
+          onSelect: () => (decision.status === 'decisionCheck' ? onChangeStatus('DECIDED') : openEditor(true)),
+          gtm: 'nn_decision_confirm',
+        },
+    { label: '결정 내용 수정하기', icon: editIcon, onSelect: () => openEditor(false), gtm: 'nn_decision_edit' },
     { label: '근거 발언 보기', icon: evidenceIcon, onSelect: onSelect, gtm: 'nn_decision_evidence' },
     // 디자인 07 상태 모음 11/25 (MSG-131): 직접 정한 결정에만 [AI에게 다시 맡기기]. 누르면 AI가 다시 판단한다
     ...(decision.statusEdited ? [{ label: 'AI에게 다시 맡기기', icon: aiIcon, onSelect: () => onChangeStatus('AUTO'), gtm: 'nn_decision_revert_ai' }] : []),
@@ -285,7 +313,7 @@ interface AgendaFocusProps {
   /** REQ-172 AI 결과 안내 줄 */
   notice?: ReactNode;
   onSelectDecision: (decisionId: string | undefined) => void;
-  onSaveDecision: (decisionId: string, summary: string) => void;
+  onSaveDecision: (decisionId: string, summary: string, confirmed: boolean) => void;
   onChangeDecisionStatus: (decisionId: string, status: DecisionStatusEdit) => void;
   /** 결정할 사항 더하기 (안건당 5개까지). 성공하면 true */
   onAddDecision?: (content: string) => Promise<boolean>;
@@ -380,7 +408,7 @@ export default function AgendaFocus({
               canEdit={canEdit}
               // 근거 창이 떠 있을 때 같은 카드를 다시 눌러도 닫지 않는다. 닫기는 창의 X로만 (SCRUM-365)
               onSelect={() => onSelectDecision(decision.id)}
-              onSave={(summary) => onSaveDecision(decision.id, summary)}
+              onSave={(summary, confirmed) => onSaveDecision(decision.id, summary, confirmed)}
               onChangeStatus={(status) => onChangeDecisionStatus(decision.id, status)}
             />
           ))}

@@ -600,7 +600,7 @@ export default function MeetingRoomPage() {
   };
 
   /** REQ-126 고친 결정 내용은 ai-service로 가고, 고친 표시가 붙은 보드가 회의방으로 다시 온다. 근거 발언은 그대로 둔다 */
-  const saveDecision = async (decisionId: string, decisionSummary: string) => {
+  const saveDecision = async (decisionId: string, decisionSummary: string, confirmed = false) => {
     const agenda = agendas.find(({ decisionPoints }) => decisionPoints.some(({ id }) => id === decisionId));
     const decision = agenda?.decisionPoints.find(({ id }) => id === decisionId);
     if (!agenda || !decision) {
@@ -629,7 +629,8 @@ export default function MeetingRoomPage() {
     }
     // MSG-132 (디자인 07 11/25). [되돌리기]는 AI에게 다시 맡긴다 (상태·내용 모두 AI가 다시 정한다)
     setToast({
-      text: '결정 내용을 바꿨어요. 이제 AI가 바꾸지 않아요',
+      // [결정으로 확정하기]에서 내용을 적어 확정했으면 확정 문구(MSG-120), 내용만 고쳤으면 MSG-132 (QA 131)
+      text: confirmed ? '결정으로 확정했어요. 이제 AI가 바꾸지 않아요' : '결정 내용을 바꿨어요. 이제 AI가 바꾸지 않아요',
       variant: 'success',
       action: { label: '되돌리기', onClick: () => void returnToAi(agenda.id, { ...decision, statusEdited: false }) },
     });
@@ -1037,7 +1038,7 @@ export default function MeetingRoomPage() {
             canEdit={isWriter && isLive}
             // 디자인 07 LiveSummary: 요약 위 AI 안내 줄(REQ-172 MSG-070) 없이 제목 옆 "· AI가 정리 중"만 (SCRUM-365)
             onSelectDecision={setSelectedDecisionId}
-            onSaveDecision={(decisionId, decisionSummary) => void saveDecision(decisionId, decisionSummary)}
+            onSaveDecision={(decisionId, decisionSummary, confirmed) => void saveDecision(decisionId, decisionSummary, confirmed)}
             onChangeDecisionStatus={(decisionId, status) => {
               if (focusedAgenda) {
                 void changeDecisionStatus(focusedAgenda.id, decisionId, status);
