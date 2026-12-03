@@ -17,6 +17,40 @@
   padding-top: 160px;
 }
 
+/* 피그마 HomeNewUserPage NewUserCallout (3848:116453): 옅은 파랑 상자, 글과 버튼 한 줄 */
+.newUserCallout {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--spacing-4);
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  background: var(--secondary-ghost-hover);
+  border: var(--border-width-default) solid var(--border-selected);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 16px 0 rgb(54 26 214 / 14%);
+}
+
+.newUserTexts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap-title-subtitle);
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.newUserTitle {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-lg);
+}
+
+.newUserDescription {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+}
+
 /* 피그마 HomePage_v6: 본문(좌우 32px) + 오른쪽 열 367px(옅은 바탕, 화면 높이만큼).
    화면 높이에 맞추고 달력이 남은 높이를 채운다 (2026-11-25 홈 전체 스크롤 제거) */
 .homeLayout {

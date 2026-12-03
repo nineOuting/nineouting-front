@@ -43,8 +43,9 @@
   border-radius: var(--radius-md);
 }
 
+/* 2026-12-03 QA 126: 전사 줄 호버는 secondary ghost hover (예전 interactive-hover) */
 .editable:hover {
-  background: var(--interactive-hover);
+  background: var(--secondary-ghost-hover);
 }
 
 .lineActive {
