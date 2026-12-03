@@ -48,6 +48,7 @@
 }
 
 /* 디자인 AssistantAnswerCard 머리 줄: 작은 아이콘 + 어디서 찾았는지 (실패 카드도 같은 모양) */
+/* 디자인 AssistantAnswerCard Head: 아이콘 14 + 어디서 찾았는지(12px 굵게) + 오른쪽 시각 */
 .answerHead {
   display: flex;
   align-items: center;
@@ -57,6 +58,25 @@
   color: var(--text-secondary);
 }
 
+.answerKind {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.answerTime {
+  flex-shrink: 0;
+  color: var(--text-disabled);
+}
+
+/* 디자인 AssistantAnswerCard Sources: 왼쪽 2px 파란 막대 + 8px + 답 글 */
+.answerBody {
+  padding-left: var(--spacing-2);
+  border-left: 2px solid var(--secondary-strong);
+  /* 디자인처럼 낱말 단위로 줄을 바꾼다 ("50 / 만 원" 대신 "분기당 / 50만 원") */
+  word-break: keep-all;
+}
+
 .generalMark {
   margin-left: var(--spacing-1);
   padding: 0 var(--spacing-1);
@@ -64,66 +84,6 @@
   border-radius: var(--radius-sm);
   font-size: var(--font-size-caption);
   color: var(--neutral-default);
-}
-
-.sources {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-2);
-  list-style: none;
-}
-
-/* 디자인 SourceQuote: 회색 바탕, 왼쪽 파란 막대, 출처 이름과 인용 */
-.source {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-2);
-  width: 100%;
-  padding: var(--spacing-2) var(--spacing-3);
-  background: var(--bg-surface-muted);
-  border: none;
-  border-radius: var(--radius-sm);
-  text-align: left;
-  font: inherit;
-}
-
-.sourceLink {
-  cursor: pointer;
-}
-
-.sourceLink:hover {
-  background: var(--secondary-ghost-hover);
-}
-
-.sourceBar {
-  flex-shrink: 0;
-  align-self: stretch;
-  width: 2px;
-  background: var(--secondary-strong);
-}
-
-.sourceText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-  overflow-wrap: anywhere;
-}
-
-.sourceName {
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-secondary);
-}
-
-.sourceQuote {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  color: var(--text-primary);
 }
 
 .retry {
@@ -319,8 +279,10 @@
   border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg);
 }
 
+/* 디자인 AssistantAnswerCard: 흰 바탕, 테두리, 모서리 8px, 안쪽 12px */
 .answer {
+  padding: var(--spacing-3);
   background: var(--bg-surface);
   border: var(--border-width-default) solid var(--border-default);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
 }
