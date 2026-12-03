@@ -1,10 +1,14 @@
-import { useRef, type PointerEvent } from 'react';
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { ItemSettings } from '../types/template';
 import { CELL_SEPARATOR, PAPER_FONT_SCALE, shiftColumnBorder, toHundred, validColumnWidths } from '../utils/templateSettings';
+import checkboxOffIcon from '../assets/icons/checkbox-off.svg';
+import Icon from './Icon';
 import RichTextField from './RichTextField';
 import styles from './SectionContent.module.css';
 
 const MAX_CONTENT_LENGTH = 20000;
+// 디자인 DocActionList의 CheckboxOffIcon 16px
+const CHECKBOX_ICON_SIZE = 16;
 /** 할 일 줄 끝의 "(담당자, 기한)"을 떼어 오른쪽에 따로 보인다 */
 const CHECKLIST_META = /^(.*?)\s*(\([^()]*\))\s*$/;
 const LIST_MARKER = /^\s*[-*•]\s+/;
@@ -53,6 +57,98 @@ function listToHtml(text: string) {
     .filter((line) => line.trim())
     .map((line) => textToHtml(line.replace(LIST_MARKER, '')));
   return `<ul>${(items.length ? items : ['<br>']).map((item) => `<li>${item}</li>`).join('')}</ul>`;
+}
+
+/** "(김민지, 11/02)" → "김민지 · 11/02" (디자인 MinutesEditorPage 할 일 오른쪽) */
+function formatChecklistMeta(meta: string) {
+  return meta
+    .replace(/^\(|\)$/g, '')
+    .split(/\s*,\s*/)
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/** 할 일 줄들: 네모 + 할 일 + 오른쪽 "담당자 · 기한". 읽기 화면과 편집 화면(평소 모양)이 같이 쓴다 */
+function ChecklistView({ items, style }: { items: string[]; style?: CSSProperties }) {
+  return (
+    <ul className={styles.checklist} style={style}>
+      {items.map((line, index) => {
+        const [, task, meta] = line.match(CHECKLIST_META) ?? [line, line, ''];
+        return (
+          <li key={index}>
+            <Icon src={checkboxOffIcon} size={CHECKBOX_ICON_SIZE} className={styles.box} />
+            <span className={styles.task}>{task}</span>
+            {meta && <span className={styles.meta}>{formatChecklistMeta(meta)}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** 글을 줄로 나눠 AI 초안의 "- "를 뗀다 */
+function toItems(content: string) {
+  return content
+    .split('\n')
+    .filter((line) => line.trim())
+    .map((line) => line.replace(LIST_MARKER, ''));
+}
+
+interface EditableChecklistProps {
+  content: string;
+  label: string;
+  style?: CSSProperties;
+  onChange?: (content: string, richContent: string | null) => void;
+}
+
+/**
+ * 회의록 편집의 할 일 칸 (2026-12-03 요청). 평소에는 디자인처럼 오른쪽에 "담당자 · 기한"을 두고,
+ * 누르면 "할 일 (담당자, 기한)" 글을 고치는 입력 칸으로 바뀐다. 저장 형식은 그대로다
+ */
+function EditableChecklist({ content, label, style, onChange }: EditableChecklistProps) {
+  const [isEditing, setIsEditing] = useState(false);
+  const items = toItems(content);
+  if (isEditing || items.length === 0) {
+    return (
+      <textarea
+        className={styles.textarea}
+        style={style}
+        aria-label={`${label} 내용`}
+        placeholder="한 줄에 하나씩 입력해 주세요"
+        maxLength={MAX_CONTENT_LENGTH}
+        value={content}
+        autoFocus={isEditing}
+        onChange={(event) => onChange?.(event.target.value, null)}
+        onBlur={() => setIsEditing(false)}
+      />
+    );
+  }
+  return (
+    <div
+      className={styles.checklistEdit}
+      role="button"
+      tabIndex={0}
+      aria-label={`${label} 내용 고치기`}
+      onClick={() => setIsEditing(true)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          setIsEditing(true);
+        }
+      }}
+    >
+      <ChecklistView items={items} style={style} />
+    </div>
+  );
+}
+
+/** 표 칸 입력의 높이를 내용에 맞춘다 (열 너비·확대가 바뀌어 다시 그릴 때도 맞춘다) */
+function fitCellHeight(field: HTMLTextAreaElement | null) {
+  if (!field) {
+    return;
+  }
+  field.style.height = 'auto';
+  field.style.height = `${field.scrollHeight}px`;
 }
 
 // 머리 행 + 빈 행 1개. 행 수는 양식에서 정하지 않고 내용 줄 수만큼 늘어난다 (디자인 09 11/27, SCRUM-430)
@@ -187,11 +283,23 @@ export default function SectionContent({
                       onChange={(event) => header.onChange(col, event.target.value)}
                     />
                   ) : editable ? (
-                    <input
-                      className={styles.cellInput}
+                    // 칸 내용이 다 보이게 줄을 바꾸고 높이를 내용에 맞춘다 (2026-12-03 요청). 저장은 그대로 한 칸 한 줄
+                    <textarea
+                      ref={(field) => fitCellHeight(field)}
+                      rows={1}
+                      className={`${styles.cellInput} ${styles.cellText}`}
                       aria-label={`${label} ${row + 1}행 ${col + 1}열`}
                       value={cell}
-                      onChange={(event) => change(row, col, event.target.value)}
+                      onChange={(event) => {
+                        fitCellHeight(event.currentTarget);
+                        change(row, col, event.target.value);
+                      }}
+                      onKeyDown={(event) => {
+                        // 칸 안 줄바꿈은 저장하지 않으므로 Enter로 줄을 넣지 않는다
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                        }
+                      }}
                     />
                   ) : (
                     cell
@@ -219,6 +327,10 @@ export default function SectionContent({
     );
   }
 
+  if (editable && settings.recordType === 'CHECKLIST') {
+    return <EditableChecklist content={content} label={label} style={style} onChange={onChange} />;
+  }
+
   if (editable) {
     return (
       <textarea
@@ -233,10 +345,9 @@ export default function SectionContent({
     );
   }
 
-  const lines = content.split('\n').filter((line) => line.trim());
   // AI 초안은 줄 앞에 "- "를 붙이므로 목록, 체크리스트에서는 떼고 보인다
-  const items = lines.map((line) => line.replace(LIST_MARKER, ''));
-  if (lines.length === 0) {
+  const items = toItems(content);
+  if (items.length === 0) {
     return (
       <p className={styles.empty} style={style}>
         {placeholder ?? '내용이 없어요.'}
@@ -258,20 +369,7 @@ export default function SectionContent({
     );
   }
   if (settings.recordType === 'CHECKLIST') {
-    return (
-      <ul className={styles.checklist} style={style}>
-        {items.map((line, index) => {
-          const [, task, meta] = line.match(CHECKLIST_META) ?? [line, line, ''];
-          return (
-            <li key={index}>
-              <span className={styles.box} aria-hidden="true" />
-              <span className={styles.task}>{task}</span>
-              {meta && <span className={styles.meta}>{meta}</span>}
-            </li>
-          );
-        })}
-      </ul>
-    );
+    return <ChecklistView items={items} style={style} />;
   }
   return (
     <p className={styles.text} style={style}>

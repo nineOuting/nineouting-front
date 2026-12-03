@@ -109,16 +109,20 @@
   color: var(--text-primary);
 }
 
-/* 종이 위 입력 칸은 글처럼 보이고, 마우스를 올리거나 쓸 때만 테두리가 보인다 */
-.paper textarea {
+/* 종이 위 입력 칸은 글처럼 보이고, 마우스를 올리거나 쓸 때만 테두리가 보인다.
+   서식 칸(결정 사항, 미결 안건 등 contentEditable)도 같게 (2026-12-03 요청) */
+.paper textarea,
+.paper [contenteditable] {
   border-color: transparent;
 }
 
-.paper textarea:hover {
+.paper textarea:hover,
+.paper [contenteditable]:hover {
   border-color: var(--border-default);
 }
 
-.paper textarea:focus {
+.paper textarea:focus,
+.paper [contenteditable]:focus {
   border-color: var(--primary-default);
 }
 
