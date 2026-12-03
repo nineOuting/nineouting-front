@@ -291,16 +291,14 @@ export default function MeetingRoomPage() {
     }
   }, []);
 
-  // 다른 참석자가 회의 중에 안건·결정할 사항을 더하면 보드에만 먼저 보인다. 회의 정보를 다시 받아 목록에 넣는다
-  useEffect(() => {
-    if (!lastBoard || !meetingId) {
+  /**
+   * 회의 정보를 다시 받아 안건·결정할 사항 목록을 맞추고(이미 입힌 상태·결정 내용은 유지) 마지막 보드를 다시 입힌다.
+   * 다른 참석자가 회의 중에 안건을 더하거나 고치거나 지웠을 때 쓴다
+   */
+  const reloadAgendas = useCallback(() => {
+    if (!meetingId) {
       return;
     }
-    const key = unknownBoardKey(agendas, lastBoard);
-    if (!key || key === refetchedKeyRef.current) {
-      return;
-    }
-    refetchedKeyRef.current = key;
     getMeetingDetail(meetingId)
       .then((loaded) => {
         setAgendas((prev) => {
@@ -315,7 +313,20 @@ export default function MeetingRoomPage() {
         });
       })
       .catch(() => undefined);
-  }, [agendas, lastBoard, meetingId]);
+  }, [meetingId]);
+
+  // 회의방이 안건 변경을 알리지 못할 때(SCRUM-488 서버 배포 전)를 위해, 보드에 모르는 안건·결정할 사항이 보이면 다시 받는다
+  useEffect(() => {
+    if (!lastBoard) {
+      return;
+    }
+    const key = unknownBoardKey(agendas, lastBoard);
+    if (!key || key === refetchedKeyRef.current) {
+      return;
+    }
+    refetchedKeyRef.current = key;
+    reloadAgendas();
+  }, [agendas, lastBoard, reloadAgendas]);
 
   /** 처음 들어올 때와 회의방 연결이 끊겼다 다시 붙을 때 지금 상태를 다시 받는다 */
   const reloadLive = useCallback(
@@ -491,6 +502,10 @@ export default function MeetingRoomPage() {
         break;
       case 'agendaBoard':
         showBoard(message.data);
+        break;
+      // 누군가 안건·결정할 사항을 더하거나 고치거나 지웠다 (SCRUM-488, 내용 없이 신호만 온다)
+      case 'agendas':
+        reloadAgendas();
         break;
       case 'todoChecks':
         setDoneTodoIds(message.data);
