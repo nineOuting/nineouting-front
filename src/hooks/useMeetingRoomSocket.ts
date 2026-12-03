@@ -15,6 +15,8 @@ export type RoomMessage =
   | { type: 'transcript' | 'transcriptEdited'; line: TranscriptLineResponse }
   | { type: 'transcriptDeleted'; seq: number; rev: number }
   | { type: 'paused' | 'resumed' | 'finished' }
+  // 회의 중 안건·결정할 사항이 바뀌었다. 회의 정보를 다시 받는다 (SCRUM-488)
+  | { type: 'agendas' }
   // 회의 중 전체 흐름 요약. 화면은 안건 보드의 안건 요약을 쓰므로 받아도 쓰지 않는다
   | { type: 'liveSummary'; liveSummary: LiveSummaryResponse }
   | { type: 'aiStatus'; available: boolean }
