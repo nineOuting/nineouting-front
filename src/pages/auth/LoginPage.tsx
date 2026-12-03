@@ -115,7 +115,8 @@ export default function LoginPage() {
             <>
               <div className={`${auth.titleGroup} ${styles.inviteTitleGroup}`}>
                 <h1 className={`${auth.displayTitle} ${styles.inviteTitle}`}>
-                  {invitePreview ? `${invitePreview.workspaceName}에 초대받았어요` : '워크스페이스에 초대받았어요'}
+                  {/* 디자인 InviteLandingPage_Fix 문구(메시지 정의서 반영): 이름 뒤에 "워크스페이스". 참여 확인 창 설명과 같다 */}
+                  {invitePreview ? `${invitePreview.workspaceName} 워크스페이스에 초대받았어요` : '워크스페이스에 초대받았어요'}
                 </h1>
                 <p className={auth.subtitle}>
                   {invitePreview?.inviterName
