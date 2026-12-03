@@ -142,6 +142,15 @@ function EditableChecklist({ content, label, style, onChange }: EditableChecklis
   );
 }
 
+/** 표 칸 입력의 높이를 내용에 맞춘다 (열 너비·확대가 바뀌어 다시 그릴 때도 맞춘다) */
+function fitCellHeight(field: HTMLTextAreaElement | null) {
+  if (!field) {
+    return;
+  }
+  field.style.height = 'auto';
+  field.style.height = `${field.scrollHeight}px`;
+}
+
 // 머리 행 + 빈 행 1개. 행 수는 양식에서 정하지 않고 내용 줄 수만큼 늘어난다 (디자인 09 11/27, SCRUM-430)
 const MIN_TABLE_ROWS = 2;
 
@@ -274,11 +283,23 @@ export default function SectionContent({
                       onChange={(event) => header.onChange(col, event.target.value)}
                     />
                   ) : editable ? (
-                    <input
-                      className={styles.cellInput}
+                    // 칸 내용이 다 보이게 줄을 바꾸고 높이를 내용에 맞춘다 (2026-12-03 요청). 저장은 그대로 한 칸 한 줄
+                    <textarea
+                      ref={(field) => fitCellHeight(field)}
+                      rows={1}
+                      className={`${styles.cellInput} ${styles.cellText}`}
                       aria-label={`${label} ${row + 1}행 ${col + 1}열`}
                       value={cell}
-                      onChange={(event) => change(row, col, event.target.value)}
+                      onChange={(event) => {
+                        fitCellHeight(event.currentTarget);
+                        change(row, col, event.target.value);
+                      }}
+                      onKeyDown={(event) => {
+                        // 칸 안 줄바꿈은 저장하지 않으므로 Enter로 줄을 넣지 않는다
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                        }
+                      }}
                     />
                   ) : (
                     cell

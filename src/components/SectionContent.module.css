@@ -167,6 +167,15 @@
   text-align: inherit;
 }
 
+/* 표 내용 칸: 긴 글은 칸 안에서 줄을 바꿔 다 보인다 */
+.cellText {
+  display: block;
+  overflow: hidden;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .cellInput:focus {
   background: var(--color-white);
   outline: 1px solid var(--border-focus);
