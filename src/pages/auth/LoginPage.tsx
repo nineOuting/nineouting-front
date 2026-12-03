@@ -94,7 +94,7 @@ export default function LoginPage() {
     }
   };
 
-  // [로그인 화면으로]는 같은 페이지로 가서 invite 값이 남는다. 초대로 들어온 때만 만료 화면을 보인다
+  // 같은 로그인 화면으로 다시 오면 invite 값이 남는다. 초대로 들어온 때만 만료 화면을 보인다
   const isInviteExpired = isInvite && invite === 'expired';
   const invitePreview = invite === 'expired' ? null : invite;
 
@@ -102,12 +102,12 @@ export default function LoginPage() {
     <AuthLayout>
       {toast && <Toast message={toast} onClose={closeToast} />}
       {isInviteExpired ? (
-        // 디자인 InviteExpiredPage (개선사항 QA 120). 로그인 전이라 디자인의 [홈으로] 대신 [로그인 화면으로]를 둔다
+        // 디자인 InviteExpiredPage (개선사항 QA 120). [홈으로]는 로그인 전이면 RequireAuth가 일반 로그인 화면으로 보낸다
         <InviteExpiredScreen
           title={INVITE_EXPIRED.title}
           message={INVITE_EXPIRED.message}
-          actionLabel="로그인 화면으로"
-          onAction={() => navigate('/login', { replace: true })}
+          actionLabel="홈으로"
+          onAction={() => navigate('/home', { replace: true })}
         />
       ) : (
         <form className={auth.card} onSubmit={handleSubmit} noValidate>
