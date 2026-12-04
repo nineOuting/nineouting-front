@@ -47,15 +47,24 @@
   background: var(--border-default);
 }
 
-.linkRow {
+/* QA 141 설명 문구 + [초대 링크 복사] (디자인 DescriptionRow, 높이 32) */
+.descriptionRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--gap-inline);
+  gap: var(--spacing-3);
+  min-height: 32px;
 }
 
-.linkText {
+.description {
+  flex: 1;
+  min-width: 0;
   font-size: var(--font-size-body-md);
   line-height: var(--line-height-body-md);
   color: var(--text-secondary);
+}
+
+/* 디자인 CopyLinkButton: 좌우 여백이 md 버튼과 같다 */
+.copyLinkButton {
+  flex-shrink: 0;
+  padding: 0 var(--button-md-padding-x);
 }

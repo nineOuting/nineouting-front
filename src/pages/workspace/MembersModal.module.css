@@ -314,8 +314,48 @@
 }
 
 .pendingBadge {
-  background: var(--info-subtle);
-  color: var(--info-default);
+  background: var(--neutral-subtle);
+  color: var(--text-tertiary);
+}
+
+/*
+ * 아직 들어오지 않은 사람: 사진을 흐리게 (피그마 개선사항 Frame 19 MemberRow · invited),
+ * 사진 대신 회의 중 할 일의 외부 담당자(디자인 AvatarExternal)처럼 회색 바탕에 ?
+ */
+.pendingAvatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface-muted);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--text-secondary);
+  opacity: 0.4;
+}
+
+/* QA 144 [다시 보내기]·[초대 취소] 아이콘 버튼 (IconButton · sm · neutral) */
+.pendingButtons {
+  display: flex;
+  gap: var(--spacing-1);
+}
+
+.pendingIconButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.pendingIconButton:hover:not(:disabled) {
+  background: var(--neutral-ghost-hover);
+}
+
+.pendingIconButton:disabled {
+  color: var(--text-disabled);
 }
 
 .expiredBadge {
