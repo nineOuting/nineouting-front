@@ -42,9 +42,11 @@
 .cardFooter {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--text-secondary);
+  justify-content: flex-end;
+}
+
+.cardFooter:empty {
+  display: none;
 }
 
 .ask {
