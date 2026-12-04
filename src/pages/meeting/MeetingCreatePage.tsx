@@ -422,8 +422,10 @@ export default function MeetingCreatePage() {
                   </div>
                 )}
 
+                {/* QA 142 필수 칸 표시: 회의명·회의 날짜·시작 시간(·직접 입력의 종료 시간)에 빨간 * */}
                 <TextField
                   label="회의명"
+                  required
                   placeholder="예: 서비스 개선 방향 논의"
                   maxLength={TITLE_MAX_LENGTH}
                   value={form.title}
@@ -433,7 +435,10 @@ export default function MeetingCreatePage() {
 
                 <div className={styles.row}>
                   <div className={styles.field}>
-                    <span className={styles.label}>회의 날짜</span>
+                    <span className={styles.label}>
+                      회의 날짜
+                      <span className={styles.required}>*</span>
+                    </span>
                     <DatePicker
                       // 지난 날은 고를 수 없다 (SCRUM-410)
                       minDate={todayIso}
@@ -445,7 +450,10 @@ export default function MeetingCreatePage() {
                     {errors.date && <p className={styles.error}>{errors.date}</p>}
                   </div>
                   <div className={`${styles.field} ${styles.menuAnchor}`}>
-                    <span className={styles.label}>시작 시간</span>
+                    <span className={styles.label}>
+                      시작 시간
+                      <span className={styles.required}>*</span>
+                    </span>
                     <button
                       ref={startAnchorRef}
                       type="button"
@@ -509,7 +517,10 @@ export default function MeetingCreatePage() {
 
                 {duration === 'custom' && (
                   <div className={`${styles.field} ${styles.menuAnchor}`}>
-                    <span className={styles.label}>종료 시간</span>
+                    <span className={styles.label}>
+                      종료 시간
+                      <span className={styles.required}>*</span>
+                    </span>
                     <button
                       ref={endAnchorRef}
                       type="button"

@@ -39,8 +39,8 @@ export default function TermText({ text, matcher, onAsk }: TermTextProps) {
                   {card.title}
                 </span>
                 <span className={styles.cardText}>{card.text}</span>
+                {/* QA 143 '넵넵 AI에 저장됐어요' 문구는 뺐다. [더 묻기]만 오른쪽에 */}
                 <span className={styles.cardFooter}>
-                  <span>넵넵 AI에 저장됐어요</span>
                   {onAsk && (
                     <button type="button" className={styles.ask} onClick={() => onAsk(card.term)} data-gtm="nn_term_ask">
                       더 묻기

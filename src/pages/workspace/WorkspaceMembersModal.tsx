@@ -10,6 +10,8 @@ import Button from '../../components/Button';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import DropdownMenu from '../../components/DropdownMenu';
 import chevronIcon from '../../assets/icons/chevron-up-sm.svg';
+import closeIcon from '../../assets/icons/close-sm.svg';
+import resendIcon from '../../assets/icons/forward-to-inbox.svg';
 import Icon from '../../components/Icon';
 import TextField from '../../components/TextField';
 import { EMAIL_REGEX, MESSAGES } from '../../constants/auth';
@@ -179,7 +181,10 @@ export default function WorkspaceMembersModal({
           {pending.map((invitation) => (
             <li key={invitation.invitationId} className={styles.row}>
               <span className={styles.identity}>
-                <span className={styles.avatar} aria-hidden="true" />
+                {/* 아직 가입·참여하지 않아 사진이 없다. 회의 중 할 일의 외부 담당자처럼 ? 얼굴 */}
+                <span className={`${styles.avatar} ${styles.pendingAvatar}`} aria-hidden="true">
+                  ?
+                </span>
                 <span className={styles.identityText}>
                   <span className={styles.memberName}>{invitation.email}</span>
                   <span className={styles.memberEmail}>
@@ -191,22 +196,29 @@ export default function WorkspaceMembersModal({
                 <span className={invitation.expired ? styles.expiredBadge : styles.pendingBadge}>
                   {invitation.expired ? '만료' : '초대 대기'}
                 </span>
-                <button
-                  type="button"
-                  className={styles.textButton}
-                  disabled={busyInvitationId === invitation.invitationId}
-                  onClick={() => void handlePending(invitation, 'resend')}
-                >
-                  다시 보내기
-                </button>
-                <button
-                  type="button"
-                  className={styles.textButton}
-                  disabled={busyInvitationId === invitation.invitationId}
-                  onClick={() => void handlePending(invitation, 'cancel')}
-                >
-                  취소
-                </button>
+                {/* QA 144 아이콘 버튼 + 툴팁 (피그마 개선사항 Frame 19, 툴팁은 위로) */}
+                <span className={styles.pendingButtons}>
+                  <button
+                    type="button"
+                    className={styles.pendingIconButton}
+                    aria-label="다시 보내기"
+                    data-tooltip-side="top"
+                    disabled={busyInvitationId === invitation.invitationId}
+                    onClick={() => void handlePending(invitation, 'resend')}
+                  >
+                    <Icon src={resendIcon} size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.pendingIconButton}
+                    aria-label="초대 취소"
+                    data-tooltip-side="top"
+                    disabled={busyInvitationId === invitation.invitationId}
+                    onClick={() => void handlePending(invitation, 'cancel')}
+                  >
+                    <Icon src={closeIcon} size={16} />
+                  </button>
+                </span>
               </span>
             </li>
           ))}

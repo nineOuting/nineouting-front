@@ -1,13 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import { createWorkspace, inviteByEmail, issueInviteLink } from '../../api/workspace';
 import chipRemoveIcon from '../../assets/icons/chip-remove.svg';
-import copyIcon from '../../assets/icons/copy.svg';
+import doneIcon from '../../assets/icons/done-sm.svg';
+import linkIcon from '../../assets/icons/link-sm.svg';
 import Button from '../../components/Button';
 import Dialog from '../../components/Dialog';
 import Icon from '../../components/Icon';
 import TextField from '../../components/TextField';
+import Toast from '../../components/Toast';
 import type { WorkspaceSummary } from '../../types/workspace';
 import styles from './CreateWorkspaceModal.module.css';
 
@@ -16,6 +18,8 @@ const NAME_MAX_LENGTH = 50;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CHIP_ICON_SIZE = 12;
 const COPY_ICON_SIZE = 16;
+// MSG-099
+const LINK_COPIED = '초대 링크를 복사했어요. 1일 동안 쓸 수 있어요.';
 
 interface CreateWorkspaceModalProps {
   onClose: () => void;
@@ -32,7 +36,9 @@ export default function CreateWorkspaceModal({ onClose }: CreateWorkspaceModalPr
   const [email, setEmail] = useState('');
   const [emails, setEmails] = useState<string[]>([]);
   const [error, setError] = useState<string>();
-  const [notice, setNotice] = useState<string>();
+  // QA 141 복사하면 링크 아이콘이 체크로 바뀌고 토스트가 뜬다. 토스트가 사라지면 링크 아이콘으로 돌아온다
+  const [isLinkCopied, setIsLinkCopied] = useState(false);
+  const closeCopiedToast = useCallback(() => setIsLinkCopied(false), []);
   const [isBusy, setIsBusy] = useState(false);
 
   // notice는 워크스페이스 화면에 도착해서 토스트로 보여 준다
@@ -74,7 +80,7 @@ export default function CreateWorkspaceModal({ onClose }: CreateWorkspaceModalPr
     try {
       const url = await issueInviteLink(workspace.workspaceId);
       await navigator.clipboard.writeText(url);
-      setNotice('초대 링크를 복사했어요. 1일 동안 쓸 수 있어요.');
+      setIsLinkCopied(true);
     } catch (copyError) {
       setError(errorMessage(copyError));
     }
@@ -141,7 +147,6 @@ export default function CreateWorkspaceModal({ onClose }: CreateWorkspaceModalPr
   return (
     <Dialog
       title="멤버 초대"
-      description="함께 쓸 멤버를 초대해요. 나중에 초대해도 돼요"
       width="md"
       onClose={() => goToWorkspace(created)}
       onSubmit={sendInvites}
@@ -156,6 +161,14 @@ export default function CreateWorkspaceModal({ onClose }: CreateWorkspaceModalPr
         </>
       }
     >
+      {/* QA 141 설명 줄 오른쪽에 [초대 링크 복사] (피그마 개선사항 Frame 18 DescriptionRow) */}
+      <div className={styles.descriptionRow}>
+        <p className={styles.description}>함께 쓸 멤버를 초대해요. 나중에 초대해도 돼요</p>
+        <Button variant="text" className={styles.copyLinkButton} onClick={() => void copyLink(created)}>
+          <Icon src={isLinkCopied ? doneIcon : linkIcon} size={COPY_ICON_SIZE} />
+          초대 링크 복사
+        </Button>
+      </div>
       <div className={styles.inviteRow}>
         <TextField
           type="email"
@@ -196,13 +209,7 @@ export default function CreateWorkspaceModal({ onClose }: CreateWorkspaceModalPr
         </div>
       )}
       <div className={styles.divider} />
-      <div className={styles.linkRow}>
-        <p className={styles.linkText}>{notice ?? '초대 링크로도 멤버를 부를 수 있어요'}</p>
-        <Button variant="text" onClick={() => void copyLink(created)}>
-          <Icon src={copyIcon} size={COPY_ICON_SIZE} />
-          초대 링크 복사
-        </Button>
-      </div>
+      {isLinkCopied && <Toast message={{ text: LINK_COPIED, variant: 'success' }} onClose={closeCopiedToast} />}
     </Dialog>
   );
 }

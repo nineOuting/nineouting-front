@@ -14,3 +14,32 @@
   pointer-events: none;
   transform: translateX(-50%);
 }
+
+/* 디자인 Tooltip · top: 버튼 위 가운데, 아래를 가리키는 화살표 (QA 144 초대 대기 버튼부터) */
+.tooltipAbove {
+  position: fixed;
+  z-index: 400;
+  max-width: 240px;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--bg-inverse);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-caption);
+  color: var(--text-on-inverse);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.tooltipAbove::after {
+  position: absolute;
+  /* 피그마처럼 화살표 끝이 몸통 아래로 4px쯤 나오게 (8px 마름모의 절반 대각선 5.7px - 1.3px) */
+  top: calc(100% - 1.3px);
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  content: '';
+  transform: translate(-50%, -50%) rotate(45deg);
+}
