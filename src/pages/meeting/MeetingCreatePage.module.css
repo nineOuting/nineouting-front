@@ -215,17 +215,17 @@
   width: 324px;
 }
 
-/* 디자인 DurationField: 작은 제목, 칩 사이 8px */
+/* 디자인 DurationField: 다른 칸과 같은 제목(14px 굵게)과 간격 20px, 제목과 칩 사이 8px (QA 142 프레임) */
 .durationField {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: -8px;
 }
 
 .durationLabel {
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
   letter-spacing: var(--letter-spacing-base);
   color: var(--text-primary);
 }
