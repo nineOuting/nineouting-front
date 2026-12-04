@@ -8,6 +8,8 @@ interface Tip {
   text: string;
   left: number;
   top: number;
+  /** 버튼 위에 화살표와 함께 띄운다 (data-tooltip-side="top", 디자인 Tooltip · top) */
+  isAbove: boolean;
 }
 
 /** 아이콘만 있는 버튼인지: 보이는 글자 없이 aria-label만 있다 */
@@ -51,7 +53,13 @@ export default function TooltipLayer() {
       current = element;
       timerId = window.setTimeout(() => {
         const rect = element.getBoundingClientRect();
-        setTip({ text: element.getAttribute('aria-label') ?? '', left: rect.left + rect.width / 2, top: rect.bottom + GAP_PX });
+        const isAbove = element.dataset.tooltipSide === 'top';
+        setTip({
+          text: element.getAttribute('aria-label') ?? '',
+          left: rect.left + rect.width / 2,
+          top: isAbove ? rect.top - GAP_PX : rect.bottom + GAP_PX,
+          isAbove,
+        });
       }, SHOW_DELAY_MS);
     };
 
@@ -71,7 +79,7 @@ export default function TooltipLayer() {
     return null;
   }
   return (
-    <span role="tooltip" className={styles.tooltip} style={{ left: tip.left, top: tip.top }}>
+    <span role="tooltip" className={tip.isAbove ? styles.tooltipAbove : styles.tooltip} style={{ left: tip.left, top: tip.top }}>
       {tip.text}
     </span>
   );
