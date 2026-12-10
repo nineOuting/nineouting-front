@@ -24,7 +24,7 @@ jobs:
       DEPLOY_BUCKET: nineouting-dev-frontend-443845329525
       DISTRIBUTION_ID: E3RZL25K92AORQ
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: 정식 릴리스
@@ -49,7 +49,7 @@ jobs:
           test "sha256:$(sha256sum release-asset/frontend-dist.tar.gz | cut -d' ' -f1)" = "$expected"
           mkdir dist && tar -xzf release-asset/frontend-dist.tar.gz -C dist
           test -s dist/index.html
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         if: steps.release.outputs.version != ''
         with:
           role-to-assume: arn:aws:iam::443845329525:role/nineouting-dev-frontend-deploy
@@ -80,7 +80,7 @@ jobs:
           PYTHON
       - name: PROD 배포 권한 연결
         if: steps.release.outputs.version != ''
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::377426330610:role/nineouting-prod-frontend-deploy
           aws-region: ap-northeast-2
