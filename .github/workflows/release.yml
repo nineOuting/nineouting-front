@@ -78,3 +78,30 @@ jobs:
                       assert hashlib.sha256(response.read()).digest() == hashlib.sha256(file.read_bytes()).digest()
           print('PASS: 정적 파일 응답 및 배포 내용 일치')
           PYTHON
+      - name: PROD 배포 권한 연결
+        if: steps.release.outputs.version != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::377426330610:role/nineouting-prod-frontend-deploy
+          aws-region: ap-northeast-2
+      - name: PROD 정적 파일 배포
+        if: steps.release.outputs.version != ''
+        run: |
+          test "$(aws sts get-caller-identity --query Account --output text)" = '377426330610'
+          aws s3 sync dist/ s3://nineouting-prod-frontend-377426330610/ --exclude index.html --cache-control 'public,max-age=300' --no-progress
+          aws s3 cp dist/index.html s3://nineouting-prod-frontend-377426330610/index.html --content-type text/html --cache-control no-cache --no-progress
+          invalidation=$(aws cloudfront create-invalidation --distribution-id E3FZA3DN9N6YAA --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id E3FZA3DN9N6YAA --id "$invalidation"
+      - name: PROD 정적 파일 확인
+        if: steps.release.outputs.version != ''
+        run: |
+          python3 - <<'PYTHON'
+          import hashlib, urllib.request
+          from pathlib import Path
+          for file in Path('dist').rglob('*'):
+              if file.is_file():
+                  with urllib.request.urlopen('https://nepnep.app/' + file.relative_to('dist').as_posix(), timeout=30) as response:
+                      assert response.status == 200
+                      assert hashlib.sha256(response.read()).digest() == hashlib.sha256(file.read_bytes()).digest()
+          print('PASS: PROD 정적 파일 응답 및 배포 내용 일치')
+          PYTHON
