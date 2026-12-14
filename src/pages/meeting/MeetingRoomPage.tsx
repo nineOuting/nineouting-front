@@ -7,8 +7,6 @@ import {
   finishMeeting,
   addDecisionPoint,
   addMeetingAgenda,
-  checkTodo,
-  listTodoChecks,
   deleteMeetingAgenda,
   renameMeetingAgenda,
   cancelMeetingEnd,
@@ -35,6 +33,8 @@ import {
 import { listMinutesTemplates } from '../../api/minutes';
 import { getMe } from '../../api/user';
 import chevronLeftIcon from '../../assets/icons/chevron-left.svg';
+import panelCloseIcon from '../../assets/icons/panel-close.svg';
+import autoAwesomeIcon from '../../assets/icons/auto-awesome.svg';
 import stopIcon from '../../assets/icons/stop.svg';
 import infoIcon from '../../assets/icons/info.svg';
 import micSilentIcon from '../../assets/icons/mic-silent.svg';
@@ -52,7 +52,7 @@ import { ROOM_SUGGESTION } from '../../mocks/meetingRoom';
 import type { DecisionPoint, RoomAgenda, RoomTodo, SuggestedAgenda, TranscriptLine } from '../../types/meetingRoom';
 import AddAgendaModal from './room/AddAgendaModal';
 import AgendaFocus from './room/AgendaFocus';
-import AgendaNav from './room/AgendaNav';
+import AgendaPanel from './room/AgendaPanel';
 import ChatPanel from './room/ChatPanel';
 import EndMeetingModal, { type EndStep } from './room/EndMeetingModal';
 import type { TodoChange } from './room/TodoList';
@@ -83,6 +83,7 @@ const ONBOARDING_KEY = 'nepnep-room-onboarding';
 const AGENDA_TITLE_MAX_LENGTH = 100;
 const SMALL_ICON_SIZE = 16;
 const BACK_ICON_SIZE = 24;
+const PANEL_ICON_SIZE = 20;
 const HEADER_AVATAR_COUNT = 4;
 const TICK_MS = 1000;
 const MS_PER_SECOND = 1000;
@@ -113,8 +114,6 @@ export default function MeetingRoomPage() {
   const [detail, setDetail] = useState<MeetingDetailResponse | null>(null);
   const [isWriter, setIsWriter] = useState(false);
   const [agendas, setAgendas] = useState<RoomAgenda[]>([]);
-  // 완료로 체크한 할 일 항목 번호 (회의록 작성자가 체크하면 회의방 모두에게 온다)
-  const [doneTodoIds, setDoneTodoIds] = useState<string[]>([]);
   // REQ-190 할 일 담당자 선택 창의 워크스페이스 멤버 (이메일, 참석자가 아닌 사람)
   const [workspaceMembers, setWorkspaceMembers] = useState<WorkspaceMember[]>([]);
   const [transcript, setTranscript] = useState<TranscriptLine[]>([]);
@@ -140,6 +139,8 @@ export default function MeetingRoomPage() {
   const [selectedDecisionId, setSelectedDecisionId] = useState<string>();
   // REQ-185 오른쪽 패널: 실시간 전사 / 챗봇 (임시 디자인)
   const [sideTab, setSideTab] = useState<'transcript' | 'chat'>('transcript');
+  // QA 163 오른쪽 전사, 넵넵 AI 패널은 머리의 버튼으로 닫고, 요약 머리 오른쪽 끝 버튼으로 다시 연다
+  const [isSidePanelOpen, setIsSidePanelOpen] = useState(true);
   // 넵넵 AI 근거에서 넘어갈 전사 줄
   const [transcriptFocusSeq, setTranscriptFocusSeq] = useState<number>();
   // 용어 카드 [더 묻기]로 내 도우미를 열 때 채울 질문. 바뀔 때마다 내 도우미를 새로 그린다
@@ -331,14 +332,12 @@ export default function MeetingRoomPage() {
   /** 처음 들어올 때와 회의방 연결이 끊겼다 다시 붙을 때 지금 상태를 다시 받는다 */
   const reloadLive = useCallback(
     async (id: number) => {
-      const [lines, board, classified, todoChecks, terms] = await Promise.all([
+      const [lines, board, classified, terms] = await Promise.all([
         listTranscripts(id),
         getAgendaBoard(id),
         listLineAgendas(id).catch(() => []),
-        listTodoChecks(id).catch(() => []),
         getTranscriptTerms(id).catch(() => null),
       ]);
-      setDoneTodoIds(todoChecks);
       if (terms) {
         terms.terms.forEach(({ id }) => knownTermIdsRef.current.add(id));
         showTerms(terms);
@@ -507,9 +506,6 @@ export default function MeetingRoomPage() {
       case 'agendas':
         reloadAgendas();
         break;
-      case 'todoChecks':
-        setDoneTodoIds(message.data);
-        break;
       // QA 152 상단 얼굴은 지금 회의방에 들어와 있는 사람만. 처음 보는 사람은 워크스페이스 멤버에서 이름, 사진을 찾는다
       case 'presence':
         setDetail(
@@ -618,6 +614,8 @@ export default function MeetingRoomPage() {
   // 고른 안건이 없으면 지금 논의 중인 안건을 보여 주고, 논의 중인 안건이 바뀌면 함께 바뀐다
   const focusedAgenda = agendas.find(({ id }) => id === selectedAgendaId) ?? currentAgenda ?? agendas[0];
   const selectedDecision = focusedAgenda?.decisionPoints.find(({ id }) => id === selectedDecisionId);
+  // 결정 근거는 오른쪽 패널에 보여서, 패널을 닫아 두었어도 근거 발언 보기를 누르면 연다
+  const isSidePanelShown = isSidePanelOpen || Boolean(selectedDecision);
 
   const addAgenda = async (title: string, decisionPoints: string[]) => {
     try {
@@ -627,18 +625,6 @@ export default function MeetingRoomPage() {
     } catch (error) {
       showError(error);
       return false;
-    }
-  };
-
-  /** 할 일 완료 체크. 화면을 먼저 바꾸고, 실패하면 되돌린다 */
-  const toggleTodo = async (todoId: string, done: boolean) => {
-    const before = doneTodoIds;
-    setDoneTodoIds((prev) => (done ? [...prev.filter((id) => id !== todoId), todoId] : prev.filter((id) => id !== todoId)));
-    try {
-      setDoneTodoIds(await checkTodo(meetingIdNumber, todoId, done));
-    } catch (error) {
-      setDoneTodoIds(before);
-      showError(error);
     }
   };
 
@@ -1031,15 +1017,24 @@ export default function MeetingRoomPage() {
 
       <div className={styles.body}>
         <aside className={styles.agendaNav}>
-          <AgendaNav
+          <AgendaPanel
             agendas={agendas}
-            selectedAgendaId={focusedAgenda?.id ?? ''}
+            focusedAgendaId={focusedAgenda?.id}
             currentAgendaId={currentAgenda?.id}
+            selectedDecisionId={selectedDecisionId}
+            canEdit={isWriter && isLive}
             onSelect={(agendaId) => {
               // 지금 논의 중인 안건을 고르면 다시 따라가기로 돌아간다. 다른 안건을 고르면 그 안건에 머문다
               setSelectedAgendaId(agendaId === currentAgenda?.id ? '' : agendaId);
-              setSelectedDecisionId(undefined);
+              if (agendaId !== focusedAgenda?.id) {
+                setSelectedDecisionId(undefined);
+              }
             }}
+            // 근거 창이 떠 있을 때 같은 사항을 다시 눌러도 닫지 않는다. 닫기는 창의 X로만 (SCRUM-365)
+            onSelectDecision={setSelectedDecisionId}
+            onSaveDecision={(decisionId, decisionSummary, confirmed) => void saveDecision(decisionId, decisionSummary, confirmed)}
+            onChangeDecisionStatus={(agendaId, decisionId, status) => void changeDecisionStatus(agendaId, decisionId, status)}
+            onAddDecision={addDecision}
             {...(isWriter &&
               isLive && {
                 onAdd: () => setAddAgendaTitle(''),
@@ -1094,36 +1089,26 @@ export default function MeetingRoomPage() {
             />
           )}
           <div className={styles.boardContent}>
-          <AgendaFocus
-            agenda={focusedAgenda}
-            hasNoAgenda={agendas.length === 0}
-            isCurrent={Boolean(focusedAgenda) && focusedAgenda?.id === currentAgenda?.id}
-            isPaused={isPaused}
-            isAiAvailable={isAiAvailable}
-            timing={timing}
-            onAddDecision={(content) => (focusedAgenda ? addDecision(focusedAgenda.id, content) : Promise.resolve(false))}
-            selectedDecisionId={selectedDecisionId}
-            canEdit={isWriter && isLive}
-            // 디자인 07 LiveSummary: 요약 위 AI 안내 줄(REQ-172 MSG-070) 없이 제목 옆 "· AI가 정리 중"만 (SCRUM-365)
-            onSelectDecision={setSelectedDecisionId}
-            onSaveDecision={(decisionId, decisionSummary, confirmed) => void saveDecision(decisionId, decisionSummary, confirmed)}
-            onChangeDecisionStatus={(decisionId, status) => {
-              if (focusedAgenda) {
-                void changeDecisionStatus(focusedAgenda.id, decisionId, status);
-              }
-            }}
-            onSaveTodo={(todo, change) => {
-              if (focusedAgenda) {
-                void saveTodo(focusedAgenda.id, todo, change);
-              }
-            }}
-            doneTodoIds={doneTodoIds}
-            onToggleTodo={(todo, done) => void toggleTodo(todo.id, done)}
-            todoPeople={todoPeople}
-          />
+            <AgendaFocus
+              agenda={focusedAgenda}
+              hasNoAgenda={agendas.length === 0}
+              isCurrent={Boolean(focusedAgenda) && focusedAgenda?.id === currentAgenda?.id}
+              isAiAvailable={isAiAvailable}
+              timing={timing}
+              canEdit={isWriter && isLive}
+              onSaveTodo={(todo, change) => {
+                if (focusedAgenda) {
+                  void saveTodo(focusedAgenda.id, todo, change);
+                }
+              }}
+              todoPeople={todoPeople}
+              isPanelOpen={isSidePanelShown}
+              onOpenPanel={() => setIsSidePanelOpen(true)}
+            />
           </div>
         </main>
 
+        {isSidePanelShown && (
         <aside
           id="room-side-panel"
           className={
@@ -1132,28 +1117,41 @@ export default function MeetingRoomPage() {
           aria-label={selectedDecision ? '결정 근거' : sideTab === 'chat' ? '넵넵 AI' : '실시간 전사'}
         >
           {!selectedDecision && (
-            <div className={styles.tabs} role="tablist">
-              {(['transcript', 'chat'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={sideTab === tab}
-                  data-gtm={tab === 'chat' ? 'nn_helper_tab' : 'nn_transcript_tab'}
-                  className={[styles.tab, sideTab === tab ? styles.tabActive : ''].filter(Boolean).join(' ')}
-                  onClick={() => (tab === 'chat' ? openHelper() : setSideTab(tab))}
-                >
-                  {tab === 'chat' ? '넵넵 AI' : '실시간 전사'}
-                  {tab === 'chat' && newTermCount > 0 && (
-                    <>
-                      <span className={styles.tabDot} aria-hidden="true" />
-                      <span className={styles.tabBadge}>용어 {newTermCount}</span>
-                    </>
-                  )}
-                </button>
-              ))}
+            // 디자인 QA 163 PanelHeader: 탭 두 개와 오른쪽 닫기 버튼
+            <div className={styles.panelHeader}>
+              <div className={styles.tabs} role="tablist">
+                {(['transcript', 'chat'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={sideTab === tab}
+                    data-gtm={tab === 'chat' ? 'nn_helper_tab' : 'nn_transcript_tab'}
+                    className={[styles.tab, sideTab === tab ? styles.tabActive : ''].filter(Boolean).join(' ')}
+                    onClick={() => (tab === 'chat' ? openHelper() : setSideTab(tab))}
+                  >
+                    {tab === 'chat' && <Icon src={autoAwesomeIcon} size={PANEL_ICON_SIZE} />}
+                    {tab === 'chat' ? '넵넵 AI' : '실시간 전사'}
+                    {tab === 'chat' && newTermCount > 0 && (
+                      <>
+                        <span className={styles.tabDot} aria-hidden="true" />
+                        <span className={styles.tabBadge}>용어 {newTermCount}</span>
+                      </>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={styles.panelClose}
+                aria-label="실시간 전사, 넵넵 AI 닫기"
+                onClick={() => setIsSidePanelOpen(false)}
+              >
+                <Icon src={panelCloseIcon} size={PANEL_ICON_SIZE} />
+              </button>
             </div>
           )}
+          <div className={!selectedDecision && sideTab === 'transcript' ? `${styles.panelBody} ${styles.panelBodyTranscript}` : styles.panelBody}>
           {selectedDecision ? (
             <EvidencePanel
               decision={selectedDecision}
@@ -1183,7 +1181,9 @@ export default function MeetingRoomPage() {
               focusSeq={transcriptFocusSeq}
             />
           )}
+          </div>
         </aside>
+        )}
       </div>
 
       <RecordingBar

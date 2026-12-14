@@ -1,6 +1,4 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import chevronDownIcon from '../../../assets/icons/chevron-down.svg';
-import chevronUpIcon from '../../../assets/icons/chevron-up-sm.svg';
 import editIcon from '../../../assets/icons/create-sm.svg';
 import personIcon from '../../../assets/icons/person-sm.svg';
 import dueDateIcon from '../../../assets/icons/due-date.svg';
@@ -14,6 +12,7 @@ import Avatar from '../../../components/Avatar';
 
 const NO_ASSIGNEE = '담당자 미정';
 const EDIT_ICON_SIZE = 16;
+const CHIP_ICON_SIZE = 14;
 
 /** 담당자를 참석자 명단과 맞춘 결과를 이름 옆에 붙인다 (명단과 맞으면 이름만) */
 const ASSIGNEE_NOTES: Partial<Record<string, string>> = {
@@ -39,13 +38,9 @@ interface TodoListProps {
   todos: RoomTodo[];
   /** 넘기면 회의록 작성자가 할 일, 담당자, 기한을 고친다 */
   onSave?: (todo: RoomTodo, change: TodoChange) => void;
-  /** table: 디자인 Version02 회의 중 할 일 표 (체크박스 · 할 일 · 담당자 칩 · 기한 칩) */
-  variant?: 'list' | 'table';
-  /** 완료로 체크한 할 일 항목 번호 (회의방이 서버와 맞춘다) */
-  doneIds?: string[];
-  /** 넘기면 회의록 작성자가 완료를 체크하고 푼다 */
-  onToggleDone?: (todo: RoomTodo, done: boolean) => void;
-  /** table에서 담당자 칩의 얼굴과 선택 창 목록 */
+  /** bullet: 디자인 QA 163 회의 중 할 일 점 목록 (할 일 · 담당자 칩 · 기한 칩, 완료 체크 없음) */
+  variant?: 'list' | 'bullet';
+  /** bullet에서 담당자 칩의 얼굴과 선택 창 목록 */
   people?: AssigneePeople;
 }
 
@@ -65,8 +60,6 @@ export default function TodoList({
   todos,
   onSave,
   variant = 'list',
-  doneIds = [],
-  onToggleDone,
   people = { attendees: [], members: [] },
 }: TodoListProps) {
   const [editing, setEditing] = useState<{ id: string; change: TodoChange } | null>(null);
@@ -107,17 +100,16 @@ export default function TodoList({
   };
 
   /**
-   * 디자인 07 AssigneeChip (REQ-190, 11/25): 비어 있음 · AI 추정(점선, 확정 전) · 확정 · 외부(? 얼굴) · 열림.
-   * AI 추정 칩은 누르면 바로 확정되고(마우스를 올리면 "확정" 툴팁), ⌄로 선택 창을 연다
+   * 디자인 QA 164 TodoChip 담당자 (회의 중 화면 개선 12/13): 지정 전(점선) → AI 추정(유리 광택 테두리) → 누르면 확정 →
+   * 확정 칩을 누르면 목록이 열려 고친다 → 고른 값으로 다시 확정. 외부 담당자는 ? 얼굴
    */
-  const renderAssigneeChip = (todo: RoomTodo, text: string, hasAssignee: boolean) => {
+  const renderAssigneeChip = (todo: RoomTodo, hasAssignee: boolean) => {
     const isExternal = hasAssignee && todo.assigneeStatus === 'NOT_IN_ROSTER';
-    const isSuggested = hasAssignee && !todo.edited;
+    const isEstimated = hasAssignee && !todo.edited;
     const isOpen = pickingId === todo.id;
     const person = everyone.find(({ userId }) => userId === todo.assigneeUserId);
-    const canEdit = Boolean(onSave);
     const avatar = !hasAssignee ? (
-      <Icon src={personIcon} size={EDIT_ICON_SIZE - 2} />
+      <Icon src={personIcon} size={CHIP_ICON_SIZE} />
     ) : isExternal ? (
       <span className={`${styles.chipAvatar} ${styles.chipAvatarExternal}`} aria-hidden="true">
         ?
@@ -132,55 +124,36 @@ export default function TodoList({
     );
     const chipClass = [
       styles.chip,
-      !hasAssignee ? styles.chipEmpty : '',
-      isSuggested ? styles.chipSuggested : '',
+      hasAssignee ? styles.chipPerson : styles.chipEmpty,
+      isEstimated && !isOpen ? styles.chipEstimated : '',
       isOpen ? styles.chipOpen : '',
     ]
       .filter(Boolean)
       .join(' ');
-    const name = hasAssignee ? (isExternal ? todo.assignee : text) : '담당자';
-    const togglePicker = () => {
-      setDatingId(null);
-      setPickingId((id) => (id === todo.id ? null : todo.id));
-    };
+    const name = hasAssignee ? todo.assignee : '담당자 지정';
 
     return (
       <span ref={isOpen ? pickerAnchorRef : undefined} className={styles.chipAnchor}>
-        {isSuggested && canEdit && !isOpen ? (
-          // AI 추정: 이름 쪽을 누르면 확정, ⌄는 다시 고르기
-          <span className={chipClass}>
-            <button
-              type="button"
-              className={styles.chipConfirm}
-              aria-label={`${todo.task} 담당자 ${name} 확정`}
-              onClick={() => saveAssignee(todo, todo.assignee ?? '', todo.assigneeUserId ?? null)}
-            >
-              {avatar}
-              {name}
-              <span className={styles.confirmTip} role="tooltip">
-                확정
-              </span>
-            </button>
-            <button type="button" className={styles.chipChevron} aria-label={`${todo.task} 담당자 다시 고르기`} onClick={togglePicker}>
-              <Icon src={chevronDownIcon} size={EDIT_ICON_SIZE - 2} />
-            </button>
-          </span>
-        ) : (
-          <button
-            type="button"
-            className={chipClass}
-            disabled={!canEdit}
-            aria-haspopup="listbox"
-            aria-expanded={isOpen}
-            aria-label={`${todo.task} 담당자 ${hasAssignee ? name : '선택'}`}
-            onClick={togglePicker}
-          >
-            {avatar}
-            {name}
-            {isOpen && <Icon src={chevronUpIcon} size={EDIT_ICON_SIZE - 2} />}
-            {isSuggested && !isOpen && <Icon src={chevronDownIcon} size={EDIT_ICON_SIZE - 2} />}
-          </button>
-        )}
+        <button
+          type="button"
+          className={chipClass}
+          disabled={!onSave}
+          aria-haspopup={isEstimated ? undefined : 'listbox'}
+          aria-expanded={isEstimated ? undefined : isOpen}
+          aria-label={isEstimated ? `${todo.task} 담당자 ${name} 확정` : `${todo.task} 담당자 ${hasAssignee ? name : '선택'}`}
+          onClick={() => {
+            setDatingId(null);
+            if (isEstimated) {
+              // AI 추정 칩은 누르면 그대로 확정한다
+              saveAssignee(todo, todo.assignee ?? '', todo.assigneeUserId ?? null);
+              return;
+            }
+            setPickingId((id) => (id === todo.id ? null : todo.id));
+          }}
+        >
+          {avatar}
+          {name}
+        </button>
         {isOpen && (
           <AssigneePicker
             attendees={people.attendees}
@@ -196,25 +169,37 @@ export default function TodoList({
     );
   };
 
-  /** 디자인 07 "할 일 기한 고르기" (11/25): [기한] 칩 → 달력, 날짜를 누르면 11/14(금)이 들어가고 닫힌다 */
+  /** 디자인 QA 164 TodoChip 기한: 지정 전(점선) → AI 추정 → 누르면 확정 → 확정 칩을 누르면 달력 */
   const renderDueChip = (todo: RoomTodo) => {
     const isOpen = datingId === todo.id;
+    const isEstimated = Boolean(todo.due) && !todo.edited;
     return (
       <span ref={isOpen ? dueAnchorRef : undefined} className={styles.chipAnchor}>
         <button
           type="button"
-          className={[styles.chip, todo.due ? '' : styles.chipEmpty, isOpen ? styles.chipOpen : ''].filter(Boolean).join(' ')}
+          className={[
+            styles.chip,
+            todo.due ? '' : styles.chipEmpty,
+            isEstimated && !isOpen ? styles.chipEstimated : '',
+            isOpen ? styles.chipOpen : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           disabled={!onSave}
-          aria-haspopup="dialog"
-          aria-expanded={isOpen}
-          aria-label={`${todo.task} 기한 ${todo.due ?? '선택'}`}
+          aria-haspopup={isEstimated ? undefined : 'dialog'}
+          aria-expanded={isEstimated ? undefined : isOpen}
+          aria-label={isEstimated ? `${todo.task} 기한 ${todo.due} 확정` : `${todo.task} 기한 ${todo.due ?? '선택'}`}
           onClick={() => {
             setPickingId(null);
+            if (isEstimated) {
+              onSave?.(todo, { task: todo.task, assignee: todo.assignee ?? '', due: todo.due ?? '' });
+              return;
+            }
             setDatingId((id) => (id === todo.id ? null : todo.id));
           }}
         >
-          <Icon src={dueDateIcon} size={EDIT_ICON_SIZE - 2} />
-          {todo.due ?? '기한'}
+          <Icon src={dueDateIcon} size={CHIP_ICON_SIZE} />
+          {todo.due ?? '기한 지정'}
         </button>
         {isOpen && (
           <DueDatePicker
@@ -233,7 +218,7 @@ export default function TodoList({
   };
 
   return (
-    <ul className={variant === 'table' ? styles.table : styles.list}>
+    <ul className={variant === 'bullet' ? styles.bulletList : styles.list}>
       {todos.map((todo) => {
         if (editing?.id === todo.id) {
           const change = editing.change;
@@ -274,22 +259,18 @@ export default function TodoList({
           );
         }
         const label = assigneeLabel(todo);
-        if (variant === 'table') {
-          const isDone = doneIds.includes(todo.id);
+        if (variant === 'bullet') {
           const hasAssignee = Boolean(todo.assignee) && todo.assigneeStatus !== 'UNASSIGNED';
           return (
-            <li key={todo.id} className={styles.tableRow}>
-              <input
-                type="checkbox"
-                className={styles.check}
-                aria-label={`${todo.task} 완료`}
-                checked={isDone}
-                disabled={!onToggleDone}
-                onChange={() => onToggleDone?.(todo, !isDone)}
-              />
-              <span className={[styles.tableTask, isDone ? styles.done : ''].filter(Boolean).join(' ')}>{todo.task}</span>
-              {renderAssigneeChip(todo, label.text, hasAssignee)}
-              {renderDueChip(todo)}
+            <li key={todo.id} className={styles.bulletRow}>
+              <span className={styles.bullet} aria-hidden="true">
+                •
+              </span>
+              <span className={styles.bulletTask}>{todo.task}</span>
+              <span className={styles.metas}>
+                {renderAssigneeChip(todo, hasAssignee)}
+                {renderDueChip(todo)}
+              </span>
             </li>
           );
         }

@@ -95,84 +95,150 @@
   background: var(--neutral-ghost-hover);
 }
 
-/* 디자인 Version02 회의 중 할 일 표 */
-.table {
+/* 디자인 QA 163 TodoList: 좌우 16, 줄마다 위아래 12, 점 20 · 사이 4 · 할 일 16 · 사이 12 · 칩 (사이 8) */
+.bulletList {
   display: flex;
   flex-direction: column;
+  padding: 0 var(--spacing-4);
 }
 
-.table > li + li {
-  border-top: var(--border-width-default) solid var(--border-default);
-}
-
-.table > .editRow {
-  padding: var(--spacing-3) var(--spacing-4);
-}
-
-.tableRow {
+.bulletRow {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
-  min-height: 48px;
-  padding: var(--spacing-2) var(--spacing-4);
+  gap: var(--spacing-1);
+  padding: var(--spacing-3) 0;
 }
 
-.check {
+.bullet {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  accent-color: var(--primary-default);
-  cursor: pointer;
-}
-
-.tableTask {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--font-size-body-md);
+  width: 20px;
+  padding-left: var(--spacing-2);
+  font-size: var(--font-size-body-lg);
+  line-height: 24px;
   color: var(--text-primary);
 }
 
-.done {
-  color: var(--text-disabled);
-  text-decoration: line-through;
+.bulletTask {
+  flex: 1;
+  min-width: 0;
+  margin-right: var(--spacing-3);
+  font-size: var(--font-size-body-lg);
+  line-height: var(--line-height-body-lg);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
 }
 
+.metas {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+/* 디자인 QA 164 TodoChip: 둥근 칩, 위아래 4 좌우 8, 아이콘 14, Caption SemiBold */
 .chip {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   gap: var(--spacing-1);
-  height: 26px;
-  padding: 0 var(--spacing-2);
-  background: var(--bg-surface-muted);
-  border: var(--border-width-default) solid transparent;
+  padding: var(--spacing-1) var(--spacing-2);
+  background: transparent;
+  border: var(--border-width-default) solid var(--border-default);
   border-radius: var(--radius-full);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* 확정된 담당자: 왼쪽 4 (얼굴 18) */
+.chipPerson {
+  padding-left: var(--spacing-1);
 }
 
 .chip:hover:not(:disabled) {
-  border-color: var(--primary-default);
+  background: var(--bg-surface-muted);
 }
 
 .chip:disabled {
   cursor: default;
 }
 
+/* 지정 전: 점선 */
 .chipEmpty {
-  background: transparent;
-  border: var(--border-width-default) dashed var(--border-strong);
-  font-weight: var(--font-weight-regular, 400);
-  color: var(--text-secondary);
+  border-style: dashed;
+  border-color: var(--border-strong);
 }
 
-.chipWarning {
-  background: var(--warning-subtle, var(--danger-subtle));
-  color: var(--warning-default, var(--danger-default));
+/*
+ * AI 추정: 연보라 바탕, 보라 테두리, 위아래 3. 테두리를 따라 유리 광택이 돈다 (2초 동안 300도, 0.4초 멈춤, 반복)
+ */
+@property --glint-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
 
-/* 디자인 AssigneeChip Avatar: 18px, 연한 테두리 */
+.chipEstimated,
+.chipEstimated:hover:not(:disabled) {
+  padding-top: 3px;
+  padding-bottom: 3px;
+  background: var(--primary-ghost-hover);
+  border-color: var(--ai-estimated-border, #bdb5f2);
+  border-style: solid;
+}
+
+.chipEstimated::after {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: conic-gradient(
+    from calc(90deg + var(--glint-angle)),
+    rgb(153 135 255 / 0%) 0%,
+    rgb(153 135 255 / 0%) 55%,
+    rgb(153 135 255) 80%,
+    rgb(196 185 255) 85.5%,
+    rgb(240 235 255) 91%,
+    rgb(240 235 255 / 0%) 100%
+  );
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: chip-glint 2.4s linear infinite;
+}
+
+@keyframes chip-glint {
+  0% {
+    --glint-angle: 0deg;
+  }
+
+  83.33%,
+  100% {
+    --glint-angle: 300deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chipEstimated::after {
+    animation: none;
+  }
+}
+
+/* 열림: 회색 바탕 */
+.chipOpen,
+.chipOpen:hover:not(:disabled) {
+  background: var(--bg-surface-muted);
+  border-style: solid;
+  border-color: var(--border-default);
+}
+
+/* 디자인 Avatar chip: 18px, 연한 테두리 */
 .chipAvatar {
   display: flex;
   flex-shrink: 0;
@@ -188,101 +254,17 @@
   object-fit: cover;
 }
 
-/* 외부 담당자: ? 얼굴 */
+/* 디자인 AvatarExternal: ? 얼굴 (워크스페이스 밖 담당자) */
 .chipAvatarExternal {
   background: var(--bg-surface-muted);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
   color: var(--text-secondary);
 }
 
-/* 담당자 선택 창 기준 */
+/* 담당자 선택 창, 달력 기준 */
 .chipAnchor {
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
-}
-
-/* 디자인 AssigneeChip state=suggested: AI 추정, 보라 점선, 옅은 보라 바탕, 회색 이름, ⌄ (11/25) */
-.chipSuggested {
-  gap: 0;
-  padding: 0;
-  background: var(--primary-ghost-hover);
-  border: var(--border-width-default) dashed var(--primary-default);
-  color: var(--text-secondary);
-}
-
-.chipSuggested:hover:not(:disabled) {
-  border-color: var(--primary-default);
-}
-
-button.chipSuggested {
-  gap: var(--spacing-1);
-  padding: 0 var(--spacing-1);
-}
-
-/* 이름 쪽 = [확정], ⌄ = 다시 고르기 */
-.chipConfirm,
-.chipChevron {
-  display: inline-flex;
-  align-items: center;
-  height: 100%;
-  border-radius: var(--radius-full);
-  color: inherit;
-}
-
-.chipConfirm {
-  position: relative;
-  gap: var(--spacing-1);
-  padding: 0 var(--spacing-1);
-  font: inherit;
-}
-
-.chipChevron {
-  padding: 0 var(--spacing-1) 0 0;
-}
-
-.chipChevron:hover {
-  color: var(--text-primary);
-}
-
-/* 디자인 Tooltip "확정": 칩 아래 가운데, 어두운 바탕, 위로 향한 꼬리 */
-.confirmTip {
-  position: absolute;
-  top: calc(100% + var(--spacing-2));
-  left: 50%;
-  z-index: 10;
-  display: none;
-  padding: var(--spacing-2) var(--spacing-3);
-  background: var(--bg-floating-dark);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-regular, 400);
-  line-height: var(--line-height-caption);
-  color: var(--gray-0);
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.confirmTip::before {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  width: var(--spacing-2);
-  height: var(--spacing-2);
-  background: inherit;
-  content: '';
-  transform: translate(-50%, 50%) rotate(45deg);
-}
-
-.chipConfirm:hover .confirmTip,
-.chipConfirm:focus-visible .confirmTip {
-  display: block;
-}
-
-/* 디자인 AssigneeChip 열림: 흰 바탕, 파란 2px 테두리, ⌃ */
-.chipOpen,
-.chipOpen:hover:not(:disabled) {
-  background: var(--bg-surface);
-  border: 2px solid var(--interactive-selected-border);
-  color: var(--text-primary);
 }
