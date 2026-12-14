@@ -78,14 +78,12 @@ const STATUS_LABELS: Record<MeetingStatus, string> = {
  * 상단 준비 상태 (REQ-076, 130). 필수 정보가 다 있어도 회의록 작성자가 아니면 시작할 수 없다고 알린다
  * (디자인 06 상태 모음 "회의록 작성자가 아닌 참석자 화면")
  */
-function readinessMessage(hasAgenda: boolean, hasWriter: boolean, writerName: string | null) {
-  if (hasAgenda && hasWriter) {
-    return writerName ? `회의록 작성자(${writerName})만 회의를 시작할 수 있어요` : '필수 정보를 모두 입력했어요';
+/** QA 146 안건이 없어도 시작할 수 있어 회의록 작성자만 본다 */
+function readinessMessage(hasWriter: boolean, writerName: string | null) {
+  if (!hasWriter) {
+    return '회의록 작성자를 선택해 주세요';
   }
-  if (!hasAgenda && !hasWriter) {
-    return '안건과 회의록 작성자를 정해 주세요';
-  }
-  return hasAgenda ? '회의록 작성자를 선택해 주세요' : '안건을 추가해 주세요';
+  return writerName ? `회의록 작성자(${writerName})만 회의를 시작할 수 있어요` : '회의를 시작할 수 있어요';
 }
 
 /** 목적격 조사: 마지막 글자에 받침이 있으면 "을", 없으면 "를" (한글이 아니면 "을") */
@@ -113,6 +111,7 @@ export default function MeetingWaitingPage() {
   const { meetingId } = useParams();
   // 피그마 MeetingWaiting_EditAgenda: 안건을 고치는 동안에는 [회의 시작하기]를 막는다
   const [isEditingAgenda, setIsEditingAgenda] = useState(false);
+  const [isStartTipOpen, setIsStartTipOpen] = useState(false);
   // MSG-130 작성자가 아닐 때 양식 줄 툴팁: 마우스를 올리거나 누르면 뜬다 (디자인 06 상태 모음, SCRUM-410)
   const [isTemplateTipOpen, setIsTemplateTipOpen] = useState(false);
   const [meeting, setMeeting] = useState<Meeting | null>(null);
@@ -308,7 +307,7 @@ export default function MeetingWaitingPage() {
   const isFinished = meeting.status === 'FINISHED';
   // QA 153 회의 시작 전에는 폴더 멤버 누구나 안건, 작성자, 회의 정보를 고친다 (이 화면은 폴더 멤버만 연다)
   const canEdit = isScheduled;
-  const isReady = isScheduled && meeting.agendas.length > 0 && Boolean(meeting.writer);
+  const isReady = isScheduled && Boolean(meeting.writer);
   // REQ-076 회의록 작성자만 시작한다. 다른 참석자는 버튼을 막고 이유를 보여 준다
   const isWriter = meeting.writer?.userId === myId;
   const canStart = isReady && isWriter && !isEditingAgenda;
@@ -495,15 +494,28 @@ export default function MeetingWaitingPage() {
       )}
       {isScheduled && (
         <div className={styles.topRight}>
-          <p className={[styles.readiness, isReady ? styles.ready : styles.notReady].join(' ')}>
-            <Icon src={isReady ? checkIcon : errorIcon} size={SMALL_ICON_SIZE} />
-            {readinessMessage(meeting.agendas.length > 0, Boolean(meeting.writer),
-              isWriter ? null : (meeting.writer?.name ?? '알 수 없음'))}
-          </p>
-          <Button size="md" disabled={!canStart || isStarting} onClick={() => setIsConsentOpen(true)} data-gtm="nn_meeting_start">
-            <Icon src={playIcon} size={ICON_SIZE} />
-            {isStarting ? '회의 준비 중' : '회의 시작하기'}
-          </Button>
+          {/* 디자인 QA 146 ②: 안건을 고치는 동안에는 준비 상태 대신 버튼에 올리면 툴팁 */}
+          {!isEditingAgenda && (
+            <p className={[styles.readiness, isReady ? styles.ready : styles.notReady].join(' ')}>
+              <Icon src={isReady ? checkIcon : errorIcon} size={SMALL_ICON_SIZE} />
+              {readinessMessage(Boolean(meeting.writer), isWriter ? null : (meeting.writer?.name ?? '알 수 없음'))}
+            </p>
+          )}
+          <span
+            className={styles.startAnchor}
+            onMouseEnter={() => setIsStartTipOpen(true)}
+            onMouseLeave={() => setIsStartTipOpen(false)}
+          >
+            <Button size="md" disabled={!canStart || isStarting} onClick={() => setIsConsentOpen(true)} data-gtm="nn_meeting_start">
+              <Icon src={playIcon} size={ICON_SIZE} />
+              {isStarting ? '회의 준비 중' : '회의 시작하기'}
+            </Button>
+            {isEditingAgenda && isStartTipOpen && (
+              <span role="tooltip" className={styles.startTip}>
+                안건 수정을 마치면 회의를 시작할 수 있어요.
+              </span>
+            )}
+          </span>
         </div>
       )}
     </div>

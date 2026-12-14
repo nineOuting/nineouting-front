@@ -125,3 +125,25 @@
   left: var(--spacing-5, 20px);
   right: auto;
 }
+
+/* QA 157 안건 없이 시작한 회의: 제목 14 SemiBold, 설명 12 Regular, 가운데 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  padding: var(--spacing-10, 40px) var(--spacing-4) 0;
+  text-align: center;
+}
+
+.emptyTitle {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-primary);
+}
+
+.emptyText {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}

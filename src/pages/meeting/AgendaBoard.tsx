@@ -200,10 +200,11 @@ export default function AgendaBoard({
     );
   });
 
+  // QA 146 안건이 없어도 시작할 수 있다
   const subtitle = isEditing
-    ? '제목·결정할 사항을 바로 고치고, 끌어서 순서를 바꿀 수 있어요'
+    ? '안건 없이도 회의를 시작할 수 있어요. 안건을 추가할 때는 안건명을 입력해 주세요.'
     : agendas.length === 0
-      ? '안건을 1개 이상 추가해야 회의를 시작할 수 있어요'
+      ? '안건과 결정할 사항을 미리 적으면 AI가 회의 내용을 더 정확하게 정리할 수 있어요.'
       : [`결정할 사항 ${totalDecisionPoints(agendas)}개`, durationMinutes ? `전체 회의 ${durationMinutes}분` : '']
           .filter(Boolean)
           .join(' · ');
@@ -229,9 +230,10 @@ export default function AgendaBoard({
           </div>
         ) : (
           canEdit && (
+            // QA 146 안건이 0개면 [안건 추가], 1개 이상이면 [안건 수정]
             <Button variant="secondary" size="md" className={styles.smallButton} onClick={startEditing}>
-              <Icon src={editIcon} size={SMALL_ICON_SIZE} />
-              안건 수정
+              <Icon src={agendas.length === 0 ? addIcon : editIcon} size={SMALL_ICON_SIZE} />
+              {agendas.length === 0 ? '안건 추가' : '안건 수정'}
             </Button>
           )
         )}
@@ -244,7 +246,7 @@ export default function AgendaBoard({
           <Icon src={emptyCharacter} size={EMPTY_CHARACTER_SIZE} className={styles.emptyIcon} />
           <p className={styles.emptyTitle}>아직 안건이 없어요</p>
           <p className={styles.emptyText}>
-            {canEdit ? '[안건 수정]에서 추가하거나 아래 남은 안건을 체크해 가져와요' : '폴더 멤버가 안건을 추가하면 여기에 보여요'}
+            {canEdit ? '안건 없이도 바로 회의를 시작할 수 있어요.' : '폴더 멤버가 안건을 추가하면 여기에 보여요'}
           </p>
         </div>
       )}

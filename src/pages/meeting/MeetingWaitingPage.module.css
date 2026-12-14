@@ -439,3 +439,35 @@
   line-height: var(--line-height-caption);
   color: var(--text-secondary);
 }
+
+/* QA 146 ② 안건을 고치는 동안 [회의 시작하기]에 올리면 아래에 뜨는 툴팁 */
+.startAnchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.startTip {
+  position: absolute;
+  top: calc(100% + var(--spacing-2));
+  right: 0;
+  z-index: 10;
+  padding: var(--spacing-2) var(--spacing-3);
+  background: var(--bg-floating-dark);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--gray-0);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.startTip::after {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  background: inherit;
+  content: '';
+  transform: translate(-50%, 50%) rotate(45deg);
+}

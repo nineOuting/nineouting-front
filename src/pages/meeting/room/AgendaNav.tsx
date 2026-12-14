@@ -52,15 +52,21 @@ export default function AgendaNav({
         <h2 id="agenda-status-title" className={styles.title}>
           오늘의 안건
         </h2>
-        <span className={styles.count}>
-          {agendas.length}개 중 {decidedCount}개 결정
-        </span>
+        {/* QA 157 안건이 없으면 개수 대신 빈 칸 (디자인: 제목과 [+]만) */}
+        <span className={styles.count}>{agendas.length > 0 ? `${agendas.length}개 중 ${decidedCount}개 결정` : ''}</span>
         {onAdd && (
           <button type="button" className={styles.iconButton} aria-label="안건 추가" onClick={onAdd}>
             <Icon src={addIcon} size={ICON_SIZE} />
           </button>
         )}
       </div>
+      {agendas.length === 0 && (
+        // QA 157 디자인 "회의 중 · 안건 없이 시작"
+        <div className={styles.empty}>
+          <p className={styles.emptyTitle}>아직 등록된 안건이 없어요</p>
+          <p className={styles.emptyText}>직접 추가하거나 AI의 제안을 받을 수 있어요.</p>
+        </div>
+      )}
       <ol className={styles.list}>
         {agendas.map((agenda) => {
           const isCurrent = agenda.id === currentAgendaId;
