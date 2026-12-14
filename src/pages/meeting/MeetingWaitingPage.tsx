@@ -747,7 +747,8 @@ export default function MeetingWaitingPage() {
 
           <section className={styles.sideSection}>
             <div className={styles.sideHead}>
-              <h2 className={styles.sideTitle}>사전 자료{materialCount > 0 ? ` ${materialCount}` : ''}</h2>
+              {/* 회의록 확인 화면은 개수 없이 "사전 자료" (디자인 개선사항 QA 149) */}
+              <h2 className={styles.sideTitle}>사전 자료{!isFinished && materialCount > 0 ? ` ${materialCount}` : ''}</h2>
               {isAttendee && isScheduled && (
                 <button type="button" className={styles.linkButton} onClick={() => setIsUploadOpen(true)}>
                   올리기
@@ -763,6 +764,8 @@ export default function MeetingWaitingPage() {
               onUploaded={(count, undo) =>
                 setToast({ text: `자료 ${count}개를 올렸어요`, variant: 'success', action: { label: '되돌리기', onClick: undo } })
               }
+              // MSG-040
+              onDownloadError={() => showError('파일을 다운로드하지 못했어요. 잠시 후 다시 시도해 주세요.')}
             />
           </section>
         </aside>

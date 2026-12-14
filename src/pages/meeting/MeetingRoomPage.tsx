@@ -70,6 +70,7 @@ import {
   unknownBoardKey,
 } from './room/roomData';
 import RecordingBar from './room/RecordingBar';
+import RoomMaterialsButton from './room/RoomMaterialsButton';
 import RoomBanner, { SilenceNotice } from './room/RoomBanner';
 import { askAbout, buildTermMatcher } from './room/termGlossary';
 import TranscriptPanel from './room/TranscriptPanel';
@@ -993,6 +994,11 @@ export default function MeetingRoomPage() {
           </span>
         </div>
         <div className={styles.topRight}>
+          <RoomMaterialsButton
+            meetingId={detail.meetingId}
+            // MSG-040
+            onDownloadError={() => setToast({ text: '파일을 다운로드하지 못했어요. 잠시 후 다시 시도해 주세요.', variant: 'error' })}
+          />
           {viewerEndStep && isViewerSummaryClosed && (
             <Button variant="secondary" size="md" onClick={() => setIsViewerSummaryClosed(false)}>
               회의 정리 상황 보기
