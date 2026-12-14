@@ -151,12 +151,17 @@ export default function MeetingTable({
                   </span>
                 </span>
               </td>
+              {/* QA 152 진행 중이면 지금 들어와 있는 사람, 끝났으면 들어왔던 사람. 예정, 진행 안 됨은 '—' */}
               <td className={styles.attendees}>
-                <AvatarStack
-                  members={meeting.attendees}
-                  max={ATTENDEE_FACES}
-                  label={`참여자 ${meeting.attendees.length}명`}
-                />
+                {meeting.status === 'scheduled' ? (
+                  <span className={styles.noAttendees}>—</span>
+                ) : (
+                  <AvatarStack
+                    members={meeting.attendees}
+                    max={ATTENDEE_FACES}
+                    label={`참여자 ${meeting.attendees.length}명`}
+                  />
+                )}
               </td>
               {/* 줄을 누르면 회의로 가므로 메뉴 칸의 클릭은 줄로 올리지 않는다 */}
               <td className={styles.more} onClick={(event) => event.stopPropagation()}>
