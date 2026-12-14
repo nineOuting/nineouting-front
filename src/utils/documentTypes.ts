@@ -21,3 +21,11 @@ export function documentType(file: File) {
   const extension = file.name.includes('.') ? (file.name.split('.').pop()?.toLowerCase() ?? '') : '';
   return DOCUMENT_TYPES[extension] ?? null;
 }
+
+/** 파일 크기: 1MB 미만은 KB, 그 위는 소수 한 자리 MB */
+export function formatSize(bytes: number) {
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))}KB`;
+  }
+  return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
+}
