@@ -12,7 +12,7 @@ export default function ShareConfirmModal({ isSharing, onShare, onClose }: Share
   return (
     <Dialog
       title="회의록을 저장하고 공유할까요?"
-      description="저장하면 이번 회의에 참여한 멤버들에게 회의록이 바로 공유돼요. 내용을 확인한 후 진행해 주세요."
+      description="저장하면 폴더 멤버 모두에게 회의록이 바로 공유돼요. 내용을 확인한 후 진행해 주세요."
       hideClose
       onClose={onClose}
       footer={
