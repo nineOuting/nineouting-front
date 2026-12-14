@@ -1,0 +1,91 @@
+/* 디자인 개선사항 QA 149, 159 MaterialItem: 줄마다 padding 8, gap 8, 마우스를 올리면 바탕색과 내려받기 아이콘 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  border-radius: var(--radius-md);
+}
+
+.item:hover {
+  background: var(--interactive-hover);
+}
+
+.file {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+  padding: var(--spacing-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.fileIcon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.texts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file:hover .name {
+  color: var(--text-link);
+}
+
+.meta {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-tertiary);
+}
+
+/* 검색할 수 없는 자료: 크기 대신 이유 (MSG-078~080) */
+.warning {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--warning-default, var(--danger-default));
+}
+
+.downloadIcon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  visibility: hidden;
+}
+
+.file:hover .downloadIcon,
+.file:focus-visible .downloadIcon {
+  visibility: visible;
+}
+
+.remove {
+  display: flex;
+  flex-shrink: 0;
+  margin-right: var(--spacing-2);
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--neutral-default);
+}
+
+.remove:hover {
+  background: var(--neutral-ghost-hover);
+}
