@@ -1,0 +1,40 @@
+.anchor {
+  position: relative;
+}
+
+/* 디자인 회의 중 머리말 [사전 자료 (N)]: 고스트 버튼, 높이 40, 열려 있거나 마우스를 올리면 바탕색 */
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  height: 40px;
+  padding: 0 var(--spacing-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body-md);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.button:hover,
+.open {
+  background: var(--neutral-ghost-hover);
+}
+
+/* 버튼 오른쪽 끝에 맞춰 8px 아래, 폭 336 */
+.popover {
+  top: calc(100% + var(--spacing-2));
+  right: 0;
+  left: auto;
+  width: 336px;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+}
+
+.title {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body-lg);
+  color: var(--text-primary);
+}
