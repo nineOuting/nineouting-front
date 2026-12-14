@@ -1,0 +1,536 @@
+/* 디자인 QA 158 AgendaPanel: 312 폭, 사이드바 바탕, 둥근 12 (회의 중 화면 개선 12/13) */
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-sidebar);
+  border-radius: 12px;
+}
+
+/* PanelHeader: 위아래 20, 왼쪽 24, 오른쪽 20, 아래 줄 */
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: 20px 20px 20px var(--spacing-6);
+  border-bottom: var(--border-width-default) solid var(--border-default);
+}
+
+.title {
+  flex: 1;
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+  color: var(--text-primary);
+}
+
+/* AddAgendaButton: 24, 아이콘 16 */
+.addButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+}
+
+.addButton:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+/* PanelBody: 위아래 20, 왼쪽 24, 오른쪽 20, 사이 20 */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  padding: 20px 20px 20px var(--spacing-6);
+  overflow-y: auto;
+}
+
+/* ProgressRow: "안건" 56 · 막대 4 · "1 / 4 완료", 사이 12 */
+.progress {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.progressLabel {
+  flex-shrink: 0;
+  width: 56px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--text-tertiary);
+}
+
+.progressBar {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  background: var(--bg-surface-muted);
+  border-radius: 2px;
+}
+
+.progressValue {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text-disabled);
+  border-radius: 2px;
+}
+
+.progressCount {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+/* AgendaTimeline: 표시 칸 20 · 사이 10 · 내용 (아래 20) */
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.agenda {
+  display: flex;
+  gap: 10px;
+}
+
+.track {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  width: 20px;
+}
+
+.marker {
+  display: block;
+  width: 20px;
+  height: 24px;
+}
+
+.line {
+  flex: 1;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: 20px;
+}
+
+.contentOpen {
+  gap: var(--spacing-3);
+}
+
+/* 접힌 안건: 제목 14 · 회색 상태 12 · 오른쪽 화살표 16 */
+.collapsedRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+}
+
+.collapsedTitle {
+  overflow: hidden;
+  font-size: var(--font-size-body-md);
+  line-height: 24px;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.collapsedDone {
+  color: var(--text-tertiary);
+}
+
+.collapsedMeta {
+  flex-shrink: 0;
+  font-size: var(--font-size-caption);
+  line-height: 18px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text-tertiary);
+}
+
+.collapsedRow:hover .collapsedTitle {
+  color: var(--text-primary);
+}
+
+/* 펼친 안건 제목: 16 SemiBold, 오른쪽 "+ 추가" 13 Medium */
+.openTitleRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.openTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: 24px;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.addDecision {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  line-height: 22px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.addDecision:hover {
+  color: var(--text-primary);
+}
+
+.agendaMenu {
+  top: calc(100% + var(--spacing-2));
+  left: 0;
+  z-index: 20;
+  width: 200px;
+}
+
+/* DecisionList: 위 줄, 줄마다 아래 줄 */
+.decisions {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--border-width-default) solid var(--border-default);
+}
+
+.decision {
+  position: relative;
+  border-bottom: var(--border-width-default) solid var(--border-default);
+}
+
+/* 메뉴가 열린 줄은 아래 줄보다 위에 그린다 */
+.decision:has([aria-expanded='true']),
+.decision:focus-within {
+  z-index: 10;
+}
+
+/* Row: 위아래 12, 오른쪽 2, 상태 44 · 사이 8 · 내용 */
+.decisionRow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  width: 100%;
+  padding: var(--spacing-3) 2px var(--spacing-3) 0;
+  text-align: left;
+}
+
+.decisionStatus {
+  flex-shrink: 0;
+  width: 44px;
+  font-size: var(--font-size-caption);
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.decisionTexts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.decisionTitle {
+  font-size: var(--font-size-body-md);
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+/* LatestSummary: 12, 두 줄까지 */
+.decisionDetail {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--font-size-caption);
+  line-height: 18px;
+  color: var(--text-tertiary);
+}
+
+.needsCheck {
+  font-weight: var(--font-weight-semibold);
+  color: var(--status-undecided);
+}
+
+/* 상태 색: 논의 중 파랑, 논의 전 진한 회색, 결정 회색, 미결 주황 */
+.discussing .decisionStatus {
+  color: var(--text-link);
+}
+
+.discussing .decisionTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.notDiscussed .decisionTitle {
+  color: var(--text-tertiary);
+}
+
+.decided .decisionStatus {
+  font-weight: var(--font-weight-medium);
+  color: var(--neutral-default);
+}
+
+.undecided .decisionStatus,
+.decisionCheck .decisionStatus {
+  color: var(--status-undecided);
+}
+
+.selected .decisionTitle {
+  color: var(--text-primary);
+}
+
+/* ⋮ 메뉴: 줄에 마우스를 올리거나 고르면 보인다 */
+.decisionActions {
+  position: absolute;
+  top: var(--spacing-2);
+  right: 0;
+}
+
+.moreButton {
+  display: flex;
+  padding: var(--spacing-1);
+  background: var(--bg-sidebar);
+  border-radius: var(--radius-full);
+  color: var(--neutral-default);
+  opacity: 0;
+}
+
+.decision:hover .moreButton,
+.moreButton:focus-visible,
+.moreButtonActive,
+.selected .moreButton {
+  opacity: 1;
+}
+
+.moreButton:hover,
+.moreButtonActive {
+  background: var(--neutral-ghost-hover);
+}
+
+/* 디자인 Live_07: 메뉴는 왼쪽 패널의 결정할 사항 옆에 열린다 (패널 스크롤에 잘리지 않게 화면 기준) */
+.menuLayer {
+  position: fixed;
+  z-index: 30;
+}
+
+.decisionMenu {
+  top: 0;
+  left: 0;
+  width: 200px;
+}
+
+/*
+ * 디자인 QA 165 새 결정 효과 (약 2.5초, 한 번): 항목 뒤 가로 그라데이션 층이 왼쪽 밖 → 항목 위 → 오른쪽 밖으로 지나간다.
+ * 등장 0.1초 뒤 0.4초 ease-out(내용은 8px 아래에서 올라오며 나타남), 1.2초 머문 뒤 0.8초 ease-in-out. 항목 밖은 잘린다
+ */
+.shimmer {
+  display: none;
+}
+
+.fresh {
+  overflow: hidden;
+  animation: decision-fresh 2.5s linear;
+}
+
+.fresh .shimmer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-image: linear-gradient(
+    -70.57deg,
+    color-mix(in srgb, var(--secondary-ghost-hover) 20%, transparent) 0%,
+    color-mix(in srgb, var(--secondary-default) 20%, transparent) 50%,
+    color-mix(in srgb, var(--secondary-strong) 20%, transparent) 79.808%,
+    color-mix(in srgb, var(--secondary-pressed) 20%, transparent) 98.077%
+  );
+  transform: translateX(-100%);
+  animation: decision-shimmer 2.5s both;
+}
+
+.fresh .decisionRow {
+  animation: decision-rise 2.5s both;
+}
+
+@keyframes decision-fresh {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes decision-shimmer {
+  0%,
+  4% {
+    transform: translateX(-100%);
+    animation-timing-function: ease-out;
+  }
+
+  20%,
+  68% {
+    transform: translateX(0);
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes decision-rise {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateY(8px);
+    animation-timing-function: ease-out;
+  }
+
+  20%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fresh,
+  .fresh .shimmer,
+  .fresh .decisionRow {
+    animation-duration: 1ms;
+  }
+}
+
+/* 결정 내용 수정, 결정할 사항 추가 칸 */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin: var(--spacing-2) 0;
+  padding: var(--spacing-3);
+  background: var(--bg-page);
+  border: 2px solid var(--status-discussing-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-selected);
+}
+
+.editHeading {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-default);
+}
+
+.editField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.editLabel {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.input {
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--spacing-3);
+  background: var(--bg-surface);
+  border: var(--border-width-default) solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.inputFocus,
+.input:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+
+.editNote {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+}
+
+.editFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+}
+
+.textButton {
+  height: 32px;
+  padding: 0 var(--spacing-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-default);
+}
+
+.textButton:hover {
+  background: var(--primary-ghost-hover);
+}
+
+.smallSecondary {
+  height: 32px;
+  padding: 0 var(--spacing-4);
+  background: var(--secondary-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-on-secondary);
+}
+
+.error {
+  font-size: var(--font-size-caption);
+  color: var(--danger-default);
+}
+
+/* QA 157 안건 없이 시작 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.emptyTitle {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.emptyText {
+  font-size: var(--font-size-caption);
+  color: var(--text-secondary);
+}
