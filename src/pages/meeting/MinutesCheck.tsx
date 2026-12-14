@@ -284,7 +284,7 @@ export default function MinutesCheck({ meeting, myId, onConfirmedChange, onError
           description: '[다시 만들기]를 눌러 다시 시도하거나, 편집 화면에서 직접 작성할 수 있어요.',
         }
       : isDraftReady
-        ? { title: '회의록 초안이 준비됐어요', description: '내가 다듬고 [작성 완료]를 누르면 참여자 모두에게 공개돼요.' }
+        ? { title: '회의록 초안이 준비됐어요', description: '내가 다듬고 [작성 완료]를 누르면 폴더 멤버 모두에게 공개돼요.' }
         : {
             title: 'AI가 회의록 초안을 만들고 있어요',
             description: '1~2분 정도 걸려요. 기다리는 동안에도 편집 화면에 들어갈 수 있어요.',
@@ -347,7 +347,7 @@ export default function MinutesCheck({ meeting, myId, onConfirmedChange, onError
             index={5}
             state="waiting"
             title="작성 완료 · 공유"
-            caption={isWriter ? '참여자 모두에게 공개돼요' : '완료되면 참여자 모두에게 공개돼요'}
+            caption={isWriter ? '폴더 멤버 모두에게 공개돼요' : '완료되면 폴더 멤버 모두에게 공개돼요'}
           />
         </ol>
         {isWriter && (

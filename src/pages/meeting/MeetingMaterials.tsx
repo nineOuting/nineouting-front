@@ -36,7 +36,7 @@ interface Upload {
 
 interface MeetingMaterialsProps {
   meetingId: number;
-  /** 참석자만 올린다. 지우기는 서버가 올린 사람, 회의를 만든 사람인지 확인한다 */
+  /** 폴더 멤버가 시작 전에 올린다. 지우기는 서버가 올린 사람, 회의를 만든 사람인지 확인한다 */
   canUpload: boolean;
   /** 디자인 MeetingWaiting_UploadMaterials: 머리말 [올리기]로 여는 창 */
   isUploadOpen: boolean;
@@ -204,7 +204,7 @@ export default function MeetingMaterials({
       {isUploadOpen && (
         <Dialog
           title="사전 자료 올리기"
-          description="회의 전에 함께 볼 자료를 올려 주세요. 참여자 모두 볼 수 있어요"
+          description="회의 전에 함께 볼 자료를 올려 주세요. 폴더 멤버 모두 볼 수 있어요"
           width="md"
           hideClose={isUploading}
           onClose={isUploading ? () => undefined : cancelUpload}

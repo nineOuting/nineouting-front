@@ -23,7 +23,6 @@ import chevronRightIcon from '../../assets/icons/chevron-right-sm.svg';
 import deleteIcon from '../../assets/icons/delete.svg';
 import editIcon from '../../assets/icons/edit.svg';
 import errorIcon from '../../assets/icons/error.svg';
-import groupAddIcon from '../../assets/icons/group-add.svg';
 import locationIcon from '../../assets/icons/location.svg';
 import moreIcon from '../../assets/icons/more-vert.svg';
 import playIcon from '../../assets/icons/play.svg';
@@ -60,12 +59,13 @@ const LOADING_SIDE_SECTIONS = [136, 96, 56];
 
 const ICON_SIZE = 20;
 const BACK_ICON_SIZE = 24;
-const HEADER_AVATAR_COUNT = 4;
+// QA 153 폴더 멤버 얼굴은 이만큼만 보이고 나머지는 "다른 멤버 N명"
+const MEMBER_AVATAR_COUNT = 6;
 const SMALL_ICON_SIZE = 16;
 const START_FAILED_MESSAGE = '회의를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.';
 
 type TemplateModalState = { view: 'gallery' } | { view: 'detail'; index: number };
-type OpenMenu = 'attendee' | 'writer' | 'more';
+type OpenMenu = 'writer' | 'more';
 
 const STATUS_LABELS: Record<MeetingStatus, string> = {
   SCHEDULED: '회의 예정',
@@ -153,7 +153,6 @@ export default function MeetingWaitingPage() {
   const closeToast = useCallback(() => setToast(null), []);
   const closeMenu = useCallback(() => setOpenMenu(null), []);
   const showError = useCallback((text: string) => setToast({ text, variant: 'error' }), []);
-  const attendeeAnchorRef = useRef<HTMLButtonElement>(null);
   const writerAnchorRef = useRef<HTMLButtonElement>(null);
   const moreAnchorRef = useRef<HTMLButtonElement>(null);
 
@@ -307,9 +306,8 @@ export default function MeetingWaitingPage() {
   const isScheduled = meeting.status === 'SCHEDULED';
   // REQ-175 회의가 끝나면 이 화면이 회의록 확인 화면으로 바뀐다 (디자인 Page 9 08 회의록 확인)
   const isFinished = meeting.status === 'FINISHED';
-  const isAttendee = meeting.attendees.some(({ userId }) => userId === myId);
-  // REQ-130 회의 시작 전에는 참석자만 안건, 참여자, 작성자를 고친다. 참석자가 아닌 폴더 멤버는 보기만 한다
-  const canEdit = isScheduled && isAttendee;
+  // QA 153 회의 시작 전에는 폴더 멤버 누구나 안건, 작성자, 회의 정보를 고친다 (이 화면은 폴더 멤버만 연다)
+  const canEdit = isScheduled;
   const isReady = isScheduled && meeting.agendas.length > 0 && Boolean(meeting.writer);
   // REQ-076 회의록 작성자만 시작한다. 다른 참석자는 버튼을 막고 이유를 보여 준다
   const isWriter = meeting.writer?.userId === myId;
@@ -329,7 +327,7 @@ export default function MeetingWaitingPage() {
     setTemplateModal({ view: 'gallery' });
   };
 
-  /** REQ-064, 122 안건·참석자·회의록 작성자는 바꾸는 즉시 저장한다. 실패하면 되돌린다 */
+  /** REQ-064, 122 안건, 회의록 작성자는 바꾸는 즉시 저장한다. 실패하면 되돌린다 */
   /** 남은 안건 휴지통. 폴더의 남은 안건에서 버리고, [되돌리기]로 다시 살린다 */
   const discardPending = async (pending: PendingAgenda) => {
     const { folderId } = meeting;
@@ -375,12 +373,6 @@ export default function MeetingWaitingPage() {
   };
 
   const toggleMenu = (menu: OpenMenu) => setOpenMenu((current) => (current === menu ? null : menu));
-
-  const addAttendee = (member: Member) => {
-    if (!meeting.attendees.some(({ userId }) => userId === member.userId)) {
-      void saveMeeting({ attendees: [...meeting.attendees, member] });
-    }
-  };
 
   /** REQ-123 고른 양식은 바로 저장한다. 회의를 마무리하면 이 양식으로 회의록을 만든다. 실패하면 되돌린다 */
   const chooseTemplate = async (templateId: number) => {
@@ -471,7 +463,7 @@ export default function MeetingWaitingPage() {
   };
 
   const duration = minutesBetween(meeting.startTime, meeting.endTime);
-  const headerAvatars = meeting.attendees.slice(0, HEADER_AVATAR_COUNT);
+  const shownMembers = folderMembers.slice(0, MEMBER_AVATAR_COUNT);
   const moreItems = canEdit
     ? [
         {
@@ -483,7 +475,7 @@ export default function MeetingWaitingPage() {
       ]
     : [];
 
-  // 디자인 Version02 MeetingWaiting 상단 바: 뒤로 가기, 회의명, 참여자 얼굴 / 준비 상태, 회의 시작하기
+  // 디자인 Version02 MeetingWaiting 상단 바: 뒤로 가기, 회의명 / 준비 상태, 회의 시작하기 (QA 153 참여자 얼굴은 뺐다)
   const header = (
     <div className={styles.topBar}>
       <div className={styles.topLeft}>
@@ -497,11 +489,6 @@ export default function MeetingWaitingPage() {
           <Icon src={chevronLeftIcon} size={BACK_ICON_SIZE} />
         </button>
         <span className={styles.topTitle}>{meeting.title}</span>
-        <span className={styles.topAvatars} aria-label={`참여자 ${meeting.attendees.length}명`}>
-          {headerAvatars.map((member) => (
-            <MemberAvatar key={member.userId} member={member} />
-          ))}
-        </span>
       </div>
       {isFinished && meeting.finishedAt && !isMinutesConfirmed && (
         <p className={styles.finishedAt}>회의 끝남 · {formatShortDateTime(meeting.finishedAt)}</p>
@@ -609,49 +596,39 @@ export default function MeetingWaitingPage() {
         </div>
 
         <aside className={styles.side}>
-          <section className={styles.sideSection}>
-            <div className={`${styles.sideHead} ${styles.menuAnchor}`}>
+          {isScheduled ? (
+            // QA 153 디자인 "회의 대기 (폴더 멤버 기준)": 참석자를 고르지 않아 폴더 멤버 얼굴만 보인다
+            <section className={styles.sideSection}>
+              <div className={styles.sideTitleGroup}>
+                <h2 className={styles.sideTitle}>폴더 멤버 {folderMembers.length}명</h2>
+                <p className={styles.sideSubtitle}>폴더 멤버는 누구나 회의에 들어올 수 있어요</p>
+              </div>
+              <div className={styles.memberAvatars}>
+                {shownMembers.map((member) => (
+                  <Avatar key={member.userId} url={member.profileImageUrl} alt={member.name} className={styles.memberAvatar} />
+                ))}
+                {folderMembers.length > shownMembers.length && (
+                  <span className={styles.moreMembers}>다른 멤버 {folderMembers.length - shownMembers.length}명</span>
+                )}
+              </div>
+            </section>
+          ) : (
+            // 끝난 회의는 참여자 목록 (QA 152에서 실제로 들어온 사람으로 바꾼다)
+            <section className={styles.sideSection}>
               <h2 className={styles.sideTitle}>참여자 {meeting.attendees.length}명</h2>
-              {canEdit && (
-                <button
-                  ref={attendeeAnchorRef}
-                  type="button"
-                  className={styles.iconButton}
-                  aria-label="참여자 추가"
-                  aria-haspopup="listbox"
-                  aria-expanded={openMenu === 'attendee'}
-                  onClick={() => toggleMenu('attendee')}
-                >
-                  <Icon src={groupAddIcon} size={ICON_SIZE} />
-                </button>
-              )}
-              {openMenu === 'attendee' && (
-                <MemberPickerMenu
-                  title="참여자 추가"
-                  emptyText="추가할 폴더 멤버가 없어요"
-                  anchorRef={attendeeAnchorRef}
-                  className={styles.sideMenu}
-                  members={folderMembers.filter(({ userId }) => !meeting.attendees.some((member) => member.userId === userId))}
-                  selectedIds={[]}
-                  emails={emails}
-                  footnote="같은 폴더 멤버만 추가할 수 있어요"
-                  onSelect={addAttendee}
-                  onClose={closeMenu}
-                />
-              )}
-            </div>
-            <ul className={styles.attendeeList}>
-              {meeting.attendees.map((member) => (
-                <li key={member.userId} className={styles.attendeeRow}>
-                  <MemberAvatar member={member} />
-                  <span className={styles.attendeeName}>{member.name}</span>
-                  <span className={styles.attendeeRole}>
-                    {member.userId === meeting.writer?.userId ? '회의록 작성자' : '참여자'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+              <ul className={styles.attendeeList}>
+                {meeting.attendees.map((member) => (
+                  <li key={member.userId} className={styles.attendeeRow}>
+                    <MemberAvatar member={member} />
+                    <span className={styles.attendeeName}>{member.name}</span>
+                    <span className={styles.attendeeRole}>
+                      {member.userId === meeting.writer?.userId ? '회의록 작성자' : '참여자'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {isFinished ? (
             // 끝난 회의는 보기만 한다: 회의록 양식, 작성자
@@ -725,14 +702,14 @@ export default function MeetingWaitingPage() {
                 </button>
                 {openMenu === 'writer' && (
                   <MemberPickerMenu
-                    title="회의 참석자"
-                    emptyText="회의 참여자를 먼저 추가해 주세요"
+                    title="폴더 멤버"
+                    emptyText="폴더 멤버가 없어요"
                     anchorRef={writerAnchorRef}
                     className={styles.writerMenu}
-                    members={meeting.attendees}
+                    members={folderMembers}
                     selectedIds={meeting.writer ? [meeting.writer.userId] : []}
                     emails={emails}
-                    footnote="회의록 작성자는 참석자 중 한 명이에요"
+                    footnote="회의록 작성자는 폴더 멤버 중 한 명이에요"
                     onSelect={(member) => {
                       void saveMeeting({ writer: member });
                       closeMenu();
@@ -749,7 +726,7 @@ export default function MeetingWaitingPage() {
             <div className={styles.sideHead}>
               {/* 회의록 확인 화면은 개수 없이 "사전 자료" (디자인 개선사항 QA 149) */}
               <h2 className={styles.sideTitle}>사전 자료{!isFinished && materialCount > 0 ? ` ${materialCount}` : ''}</h2>
-              {isAttendee && isScheduled && (
+              {isScheduled && (
                 <button type="button" className={styles.linkButton} onClick={() => setIsUploadOpen(true)}>
                   올리기
                 </button>
@@ -757,7 +734,7 @@ export default function MeetingWaitingPage() {
             </div>
             <MeetingMaterials
               meetingId={meeting.meetingId}
-              canUpload={isAttendee && isScheduled}
+              canUpload={isScheduled}
               isUploadOpen={isUploadOpen}
               onUploadClose={() => setIsUploadOpen(false)}
               onCountChange={setMaterialCount}
@@ -822,7 +799,7 @@ export default function MeetingWaitingPage() {
         // MSG-082 회의 삭제 확인 (2026-11-17): 삭제 목록으로 가서 3개월 동안 복구할 수 있다
         <ConfirmDialog
           title={`'${meeting.title}'${objectParticle(meeting.title)} 삭제할까요?`}
-          message={'참석자에게 회의 취소 알림이 가요.\n삭제한 회의는 3개월 동안 삭제 목록에서 복구할 수 있어요.'}
+          message={'폴더 멤버에게 회의 취소 알림이 가요.\n삭제한 회의는 3개월 동안 삭제 목록에서 복구할 수 있어요.'}
           cancelLabel="취소"
           confirmLabel="삭제하기"
           isDanger
