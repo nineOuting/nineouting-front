@@ -6,7 +6,7 @@
 }
 
 .agendaCard,
-.overrunCard {
+.decidedCard {
   display: flex;
   padding: var(--spacing-5);
   background: var(--bg-surface);
@@ -20,12 +20,11 @@
   min-width: 0;
 }
 
-/* 디자인 StatsRow: 결정률 284px, 남은 안건은 남는 폭, 예정 시간 초과 카드 326px (디자인 체크 2026-11-19) */
-.overrunCard {
+/* 디자인 StatsRow: 결정률 284px, 남은 안건은 남는 폭, 결정된 안건 카드 424px (개선사항 QA 150) */
+.decidedCard {
   flex-direction: column;
   flex-shrink: 0;
-  gap: var(--spacing-3);
-  width: 326px;
+  width: 424px;
 }
 
 .block {
@@ -80,8 +79,7 @@
   gap: var(--spacing-2);
 }
 
-.stack,
-.area {
+.stack {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -107,23 +105,11 @@
   background: var(--border-strong);
 }
 
-.over {
-  background: var(--secondary-strong, #3965fa);
-}
-
 .tick {
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
   color: var(--text-tertiary);
   white-space: nowrap;
-}
-
-/* 예정 시간(평균) 점선. 아래 날짜 줄(16px + 8px) 위에서부터 잰다 */
-.plannedLine {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--text-tertiary);
 }
 
 .legend {
@@ -144,11 +130,6 @@
   width: 8px;
   height: 8px;
   border-radius: var(--radius-sm);
-}
-
-.dashed {
-  width: 12px;
-  border-top: 1px dashed var(--text-tertiary);
 }
 
 .divider {
@@ -267,4 +248,46 @@
   font-size: var(--font-size-body-md);
   color: var(--text-tertiary);
   border-top: var(--border-width-default) solid var(--border-default);
+}
+
+/* 결정된 안건 카드 (개선사항 QA 150): 제목 옆 '최근 N회', 줄을 누르면 회의록 확인 화면 */
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.description {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
+}
+
+/* 결정된 안건이 없을 때 중립색 0개 배지 */
+.countBadgeNeutral {
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--neutral-subtle);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  color: var(--text-tertiary);
+}
+
+.decidedRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) 0;
+  border-top: var(--border-width-default) solid var(--border-default);
+}
+
+.decidedRow:hover {
+  background: var(--bg-surface-muted);
+}
+
+.openIcon {
+  flex-shrink: 0;
+  margin: var(--spacing-1);
+  color: var(--neutral-default);
 }
