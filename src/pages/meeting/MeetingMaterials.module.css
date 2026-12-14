@@ -1,20 +1,9 @@
-/* 디자인 Version02 MeetingWaiting 사전 자료: 테두리 카드 안 파일 줄, 비면 회색 칸 */
+/* 디자인 개선사항 QA 149 회의록 확인 사전 자료: 테두리 상자 안 파일 줄 (구분선 없음), 비면 회색 칸 */
 .list {
-  overflow: hidden;
-  background: var(--bg-surface);
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--bg-surface-raised);
   border: var(--border-width-default) solid var(--border-default);
   border-radius: var(--radius-lg);
-}
-
-.list > li + li {
-  border-top: var(--border-width-default) solid var(--border-default);
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  padding: var(--spacing-3) var(--spacing-4);
 }
 
 .fileIcon {
@@ -27,10 +16,6 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-}
-
-.texts:hover .name {
-  text-decoration: underline;
 }
 
 .name {
@@ -134,13 +119,6 @@
   color: var(--text-secondary);
 }
 
-
-/* 검색할 수 없는 자료: 크기 대신 이유 (MSG-078~080) */
-.warning {
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-  color: var(--warning-default, var(--danger-default));
-}
 
 /* 올리기 창: 파일마다 진행률, 완료, 실패 (디자인 06 상태 모음) */
 .uploadList {
