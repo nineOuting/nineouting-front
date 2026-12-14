@@ -701,6 +701,8 @@ export interface FolderMeetingStat {
   excluded: number;
   scheduledMinutes: number;
   actualMinutes: number;
+  /** 결정된 안건 제목 (안건 순서, QA 150 결정된 안건 카드) */
+  decidedAgendas: string[];
 }
 
 export async function getFolderMeetingStats(folderId: number) {
