@@ -67,6 +67,8 @@ export interface RoomAgenda {
   /** REQ-087 안건 보드의 의견 (주요 의견: 의견·근거, 아직 합의되지 않은 부분: 우려·질문) */
   opinions: string[];
   openIssues: string[];
+  /** 회의 중에 추가한 안건 (QA 157 등록 직후 안내) */
+  addedDuringMeeting?: boolean;
 }
 
 /** REQ-091 AI가 제안한 새 안건 */

@@ -1102,6 +1102,7 @@ export default function MeetingRoomPage() {
           <div className={styles.boardContent}>
           <AgendaFocus
             agenda={focusedAgenda}
+            hasNoAgenda={agendas.length === 0}
             isCurrent={Boolean(focusedAgenda) && focusedAgenda?.id === currentAgenda?.id}
             isPaused={isPaused}
             isAiAvailable={isAiAvailable}

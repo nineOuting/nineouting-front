@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
+import doneCharacter from '../../../assets/characters/done.svg';
 import emptyCharacter from '../../../assets/characters/empty.svg';
 import type { DecisionStatusEdit } from '../../../api/meeting';
 import addIcon from '../../../assets/icons/add-sm.svg';
@@ -17,6 +18,9 @@ import type { AgendaStatus, DecisionPoint, RoomAgenda, RoomTodo } from '../../..
 import ActionMenu from '../../workspace/ActionMenu';
 import TodoList, { type AssigneePeople, type TodoChange } from './TodoList';
 import styles from './AgendaFocus.module.css';
+
+/** QA 157 디자인 EmptyState size=md 캐릭터 120 */
+const EMPTY_CHARACTER_SIZE = 120;
 
 const ICON_SIZE = 16;
 // MSG-030
@@ -304,6 +308,8 @@ function NewDecisionCard({ onAdd, onClose }: { onAdd: (content: string) => Promi
 
 interface AgendaFocusProps {
   agenda?: RoomAgenda;
+  /** 회의에 안건이 하나도 없다 (QA 157 안건 없이 시작) */
+  hasNoAgenda?: boolean;
   isCurrent: boolean;
   isPaused: boolean;
   isAiAvailable: boolean;
@@ -329,6 +335,7 @@ interface AgendaFocusProps {
 /** 디자인 Version02 Live 가운데: 고른 안건의 결정할 사항, 이 안건 요약(주요 의견·합의되지 않은 부분), 할 일 */
 export default function AgendaFocus({
   agenda,
+  hasNoAgenda,
   isCurrent,
   isPaused,
   isAiAvailable,
@@ -347,6 +354,18 @@ export default function AgendaFocus({
 }: AgendaFocusProps) {
   // 안건을 바꾸면 열려 있던 추가 칸을 닫는다
   const [addingAgendaId, setAddingAgendaId] = useState<string>();
+  if (!agenda && hasNoAgenda) {
+    // QA 157 디자인 "회의 중 · 안건 없이 시작": 가운데 빈 상태
+    return (
+      <EmptyState
+        className={styles.summaryEmpty}
+        character={doneCharacter}
+        characterSize={EMPTY_CHARACTER_SIZE}
+        title="안건을 등록하면 요약이 시작돼요"
+        description="논의 내용을 실시간으로 정리해 드려요."
+      />
+    );
+  }
   if (!agenda) {
     return (
       <div className={styles.empty}>
@@ -459,13 +478,24 @@ export default function AgendaFocus({
             )}
           </>
         ) : (
-          // MSG-024. 디자인 07 Live_01 EmptyState: 자는 캐릭터, 제목, 설명 (SCRUM-365)
-          <EmptyState
-            className={styles.summaryEmpty}
-            character={emptyCharacter}
-            title="아직 논의 내용이 없어요"
-            description="회의 발언이 시작되면 이곳에서 논의 흐름과 주요 의견을 확인할 수 있어요"
-          />
+          // MSG-024. 디자인 07 Live_01 EmptyState: 자는 캐릭터, 제목, 설명 (SCRUM-365).
+          // QA 157 회의 중에 막 등록한 안건은 "안건을 등록했어요"
+          agenda.addedDuringMeeting ? (
+            <EmptyState
+              className={styles.summaryEmpty}
+              character={doneCharacter}
+              characterSize={EMPTY_CHARACTER_SIZE}
+              title="안건을 등록했어요"
+              description="회의가 이어지면 논의 내용을 이곳에 정리해 드려요."
+            />
+          ) : (
+            <EmptyState
+              className={styles.summaryEmpty}
+              character={emptyCharacter}
+              title="아직 논의 내용이 없어요"
+              description="회의 발언이 시작되면 이곳에서 논의 흐름과 주요 의견을 확인할 수 있어요"
+            />
+          )
         )}
         {/* 디자인 07 Live_01: 요약도 할 일도 없으면 할 일 칸을 숨긴다 */}
         {(hasSummary || agenda.todos.length > 0) && (
