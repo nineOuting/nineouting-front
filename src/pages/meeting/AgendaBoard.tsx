@@ -29,7 +29,7 @@ interface AgendaBoardProps {
   agendas: Agenda[];
   /** 폴더의 남은 안건 (다른 회의가 불러간 것은 빼고 넘긴다) */
   pendingAgendas: PendingAgenda[];
-  /** REQ-130 참석자만 고친다 */
+  /** REQ-130, QA 153 시작 전에는 폴더 멤버 누구나 고친다 */
   canEdit: boolean;
   /** 회의 예정 길이(분). 머리말에 보여 준다 */
   durationMinutes?: number;
@@ -244,7 +244,7 @@ export default function AgendaBoard({
           <Icon src={emptyCharacter} size={EMPTY_CHARACTER_SIZE} className={styles.emptyIcon} />
           <p className={styles.emptyTitle}>아직 안건이 없어요</p>
           <p className={styles.emptyText}>
-            {canEdit ? '[안건 수정]에서 추가하거나 아래 남은 안건을 체크해 가져와요' : '회의 참석자가 안건을 추가하면 여기에 보여요'}
+            {canEdit ? '[안건 수정]에서 추가하거나 아래 남은 안건을 체크해 가져와요' : '폴더 멤버가 안건을 추가하면 여기에 보여요'}
           </p>
         </div>
       )}

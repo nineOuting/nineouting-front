@@ -282,14 +282,14 @@ export function getMeetingDetail(meetingId: number | string) {
   return request<MeetingDetailResponse>('GET', `/api/meetings/${meetingId}`);
 }
 
-/** REQ-064 회의 정보 수정 (참석자 모두, 시작 전에만). 안건·참석자·회의록 작성자도 통째로 바꾼다 */
+/** REQ-064 회의 정보 수정 (폴더 멤버 누구나, 시작 전에만). 안건, 회의록 작성자도 통째로 바꾼다. 참석자는 서버가 받지 않는다 (QA 145) */
 export async function updateMeeting(meeting: Meeting) {
   return toMeeting(await request<MeetingDetailResponse>('PUT', `/api/meetings/${meeting.meetingId}`, toRequest(meeting)));
 }
 
 /**
- * REQ-123 회의록 양식 고르기 (참석자, 시작 전). 회의를 마무리하면 이 양식으로 회의록을 만든다. null이면 뺀다.
- * 이름도 같이 보내 다른 참석자가 작성자의 개인 양식 이름을 볼 수 있게 한다 (SCRUM-419)
+ * REQ-123 회의록 양식 고르기 (회의록 작성자, 시작 전). 회의를 마무리하면 이 양식으로 회의록을 만든다. null이면 뺀다.
+ * 이름도 같이 보내 다른 폴더 멤버가 작성자의 개인 양식 이름을 볼 수 있게 한다 (SCRUM-419)
  */
 export async function chooseMeetingTemplate(meetingId: number, templateId: number | null, templateName?: string) {
   return toMeeting(

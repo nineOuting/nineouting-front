@@ -34,21 +34,6 @@
   white-space: nowrap;
 }
 
-.topAvatars {
-  display: flex;
-  flex-shrink: 0;
-}
-
-.topAvatars > * + * {
-  margin-left: -8px;
-}
-
-.topAvatars .avatar {
-  width: 24px;
-  height: 24px;
-  font-size: 10px;
-}
-
 .readiness {
   display: flex;
   align-items: center;
@@ -420,4 +405,37 @@
   align-items: center;
   gap: var(--spacing-4);
   padding: var(--spacing-3) 0;
+}
+
+/* QA 153 디자인 "회의 대기 (폴더 멤버 기준)": 제목 아래 설명, 32px 얼굴 줄 (사이 8px), 넘치면 "다른 멤버 N명" */
+.sideTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.sideSubtitle {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  color: var(--text-secondary);
+}
+
+.memberAvatars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.memberAvatar {
+  composes: avatar;
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.moreMembers {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  color: var(--text-secondary);
 }

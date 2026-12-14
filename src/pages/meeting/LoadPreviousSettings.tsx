@@ -17,12 +17,12 @@ const META_ICON_SIZE = 16;
 // 최근 회의 몇 개까지 보여 줄지 (기획 미정, 임시)
 const RECENT_MEETING_COUNT = 10;
 
-export type PreviousSettings = Partial<Pick<MeetingBasicInfo, 'title' | 'attendees' | 'location'>>;
+// QA 145 참석자는 고르지 않아 회의명, 장소만 불러온다
+export type PreviousSettings = Partial<Pick<MeetingBasicInfo, 'title' | 'location'>>;
 type SettingKey = keyof PreviousSettings;
 
 const SETTING_OPTIONS: { key: SettingKey; label: string }[] = [
   { key: 'title', label: '회의명' },
-  { key: 'attendees', label: '참석자' },
   { key: 'location', label: '장소' },
 ];
 
@@ -32,11 +32,12 @@ interface LoadPreviousSettingsProps {
   onApply: (settings: PreviousSettings) => void;
 }
 
-/** REQ-063 같은 프로젝트 폴더의 이전 회의에서 회의명·참석자·장소를 골라 불러온다 */
+/** REQ-063 같은 프로젝트 폴더의 이전 회의에서 회의명, 장소를 골라 불러온다 */
 export default function LoadPreviousSettings({ folderId, onBack, onApply }: LoadPreviousSettingsProps) {
   const [keyword, setKeyword] = useState('');
   const [selectedId, setSelectedId] = useState<number>();
-  const [keys, setKeys] = useState<SettingKey[]>([]);
+  // 디자인 LoadSettingsModal: 장소만 처음부터 골라 둔다
+  const [keys, setKeys] = useState<SettingKey[]>(['location']);
   const [previousMeetings, setPreviousMeetings] = useState<PreviousMeeting[] | null>(null);
 
   useEffect(() => {
@@ -76,9 +77,6 @@ export default function LoadPreviousSettings({ folderId, onBack, onApply }: Load
     const settings: PreviousSettings = {};
     if (keys.includes('title')) {
       settings.title = selected.title;
-    }
-    if (keys.includes('attendees')) {
-      settings.attendees = selected.attendees;
     }
     if (keys.includes('location')) {
       settings.location = selected.location;

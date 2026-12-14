@@ -279,3 +279,9 @@
 .required {
   color: var(--danger-default);
 }
+
+/* QA 145 회의록 작성자 고르기 (디자인 MemberSelectMenu 320 x N) */
+.writerMenu {
+  top: calc(var(--line-height-body-md) + var(--gap-label-field) + var(--input-md-height) + 4px);
+  left: 0;
+}
