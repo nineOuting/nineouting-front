@@ -510,6 +510,23 @@ export default function MeetingRoomPage() {
       case 'todoChecks':
         setDoneTodoIds(message.data);
         break;
+      // QA 152 상단 얼굴은 지금 회의방에 들어와 있는 사람만. 처음 보는 사람은 워크스페이스 멤버에서 이름, 사진을 찾는다
+      case 'presence':
+        setDetail(
+          (prev) =>
+            prev && {
+              ...prev,
+              attendees: message.data.flatMap((userId) => {
+                const known = prev.attendees.find((person) => person.userId === userId);
+                const member = workspaceMembers.find((person) => person.userId === userId);
+                if (known) {
+                  return [known];
+                }
+                return member ? [{ userId, name: member.name, profileImageUrl: member.profileImageUrl ?? null }] : [];
+              }),
+            },
+        );
+        break;
       case 'transcriptTerms':
         receiveTerms(message.data);
         break;
@@ -974,7 +991,7 @@ export default function MeetingRoomPage() {
     <div className={styles.page}>
       {toast && <Toast message={toast} onClose={closeToast} position="top" />}
 
-      {/* 디자인 Version02 Live 상단 바: 뒤로 가기, 회의명, 참여자 얼굴 / 회의 끝내기(작성자), 보기 전용(참석자) */}
+      {/* 디자인 Version02 Live 상단 바: 뒤로 가기, 회의명, 지금 들어와 있는 사람 얼굴(QA 152) / 회의 끝내기(작성자), 보기 전용(참석자) */}
       <header className={styles.topBar}>
         <div className={styles.topLeft}>
           <button
