@@ -1420,7 +1420,7 @@ const updateCopy=copy=>{
 const $=id=>document.getElementById(id);
 const mcam=$('mcam'),sui=$('tp');   // sui: 넵넵 AI 탭으로 바뀌는 오른쪽 패널
 /* 전사 줄은 한 단어씩 나타나게 */
-document.querySelectorAll('#s12 .mapp .ti.ty p').forEach(p=>{p.innerHTML=p.textContent.split(' ').map(w=>'<span class="w">'+w+'</span>').join(' ')});
+document.querySelectorAll('#s12 .mapp .ti.ty p').forEach(p=>{p.replaceChildren(...p.textContent.split(' ').flatMap((w,k)=>{const s=document.createElement('span');s.className='w';s.textContent=w;return k?[' ',s]:[s];}))});
 const typeIn=(id,fast)=>{const l=$(id);l.querySelectorAll('.w').forEach((w,k)=>w.style.transitionDelay=((fast?120:250)+k*(fast?35:90))+'ms');l.classList.toggle('fast',!!fast);l.classList.add('in');
   document.querySelectorAll('#s12 .mapp .ti.now').forEach(x=>x.classList.remove('now'));l.classList.add('now')};
 /* 잘라 볼 곳 (회의 화면 1728×1024 좌표, 노트북 화면과 같은 비율) */
