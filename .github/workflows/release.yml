@@ -27,7 +27,7 @@ jobs:
     env:
       AWS_REGION: ap-northeast-2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: 정식 릴리스
@@ -60,7 +60,7 @@ jobs:
           test -s dist/index.html
       - name: PROD 배포 권한 연결
         if: steps.release.outputs.version != ''
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::377426330610:role/nineouting-prod-frontend-deploy
           aws-region: ap-northeast-2
