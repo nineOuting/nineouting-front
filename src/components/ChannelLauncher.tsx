@@ -17,7 +17,7 @@ const HIDDEN_PATHS = [
 /**
  * 채널톡 원래 버튼은 모든 화면에 뜨고(index.html boot), HIDDEN_PATHS 화면에서만 숨긴다
  * (2026-11-23 회의 중, 2026-11-27 회의록 편집, 양식 편집, 2026-11-28 관리자 화면 추가).
- * 랜딩의 TOP 버튼은 landing.html에서 이 버튼 위로 올려 두었다
+ * 랜딩(landing.html)은 앱 밖의 HTML이라 채널톡 boot를 그 파일에 따로 넣어 두었다
  */
 export default function ChannelLauncher() {
   const { pathname } = useLocation();
