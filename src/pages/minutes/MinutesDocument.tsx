@@ -103,6 +103,7 @@ export default function MinutesDocument({
           <div
             ref={paperRef}
             className={styles.paper}
+            data-tutorial="minutes-paper"
             // 다크 모드에서도 회의록 종이(A4)는 흰 바탕으로 둔다 (2026-11-24 요청). 종이 안에만 라이트 색 토큰을 다시 깐다
             data-paper
             data-theme="light"

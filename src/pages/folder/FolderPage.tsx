@@ -590,6 +590,7 @@ export default function FolderPage() {
             <button
               type="button"
               className={styles.primaryButton}
+              data-tutorial="folder-new-meeting"
               onClick={() => navigate(`/folders/${folder.folderId}/meetings/new`)}
             >
               <Icon src={addIcon} size={BUTTON_ICON_SIZE} />새 회의

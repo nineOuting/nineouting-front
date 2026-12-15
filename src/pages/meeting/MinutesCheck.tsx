@@ -321,7 +321,7 @@ export default function MinutesCheck({ meeting, myId, onConfirmedChange, onError
   return (
     <>
       {head}
-      <section className={styles.card} aria-labelledby="minutes-check-title">
+      <section className={styles.card} aria-labelledby="minutes-check-title" data-tutorial="minutes-check">
         <div className={styles.cardHead}>
           <h2 id="minutes-check-title" className={styles.cardTitle}>
             {card.title}

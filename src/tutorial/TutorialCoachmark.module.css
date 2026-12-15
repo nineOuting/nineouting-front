@@ -1,0 +1,130 @@
+/* 피그마 TutorialCoachmark 4854:1342 */
+.card {
+  position: fixed;
+  z-index: 352;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  width: 320px;
+  padding: var(--spacing-5);
+  background: var(--bg-surface-raised);
+  border-radius: var(--radius-lg);
+  filter: drop-shadow(0 8px 12px rgb(10 15 23 / 16%));
+  pointer-events: auto;
+  animation: coachmark-in 0.2s ease-out;
+}
+
+@keyframes coachmark-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}
+
+.step {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--primary-default);
+}
+
+.title {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-lg);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
+}
+
+.body {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-secondary);
+}
+
+/* 직접 눌러야 넘어가는 단계: 굵은 보라 안내 문구 */
+.hint {
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--primary-default);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--spacing-1);
+}
+
+.skip {
+  height: 32px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--primary-default);
+}
+
+.quit {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-tertiary);
+}
+
+.next {
+  height: 32px;
+  padding: 0 var(--button-md-padding-x);
+  border-radius: var(--radius-sm);
+  background: var(--primary-default);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-on-primary);
+}
+
+.next:hover {
+  background: var(--primary-hover);
+}
+
+/* 꼬리 16 x 8 */
+.arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+}
+
+.top .arrow {
+  top: -16px;
+  left: calc(var(--arrow-offset) - 8px);
+  border-bottom-color: var(--bg-surface-raised);
+}
+
+.bottom .arrow {
+  bottom: -16px;
+  left: calc(var(--arrow-offset) - 8px);
+  border-top-color: var(--bg-surface-raised);
+}
+
+.left .arrow {
+  left: -16px;
+  top: calc(var(--arrow-offset) - 8px);
+  border-right-color: var(--bg-surface-raised);
+}
+
+.right .arrow {
+  right: -16px;
+  top: calc(var(--arrow-offset) - 8px);
+  border-left-color: var(--bg-surface-raised);
+}

@@ -371,7 +371,13 @@ export default function MeetingCreatePage() {
               </div>
 
               {!isEdit && (
-                <button type="button" className={styles.loadPrevious} onClick={() => setIsLoadPreviousOpen(true)}>
+                // QA 147 튜토리얼 3단계: [이전 회의 설정 불러오기]부터 시작 시간 줄까지 한 테두리로 가리킨다
+                <button
+                  type="button"
+                  className={styles.loadPrevious}
+                  data-tutorial="meeting-create-basic"
+                  onClick={() => setIsLoadPreviousOpen(true)}
+                >
                   <Icon src={historyIcon} size={SMALL_ICON_SIZE} />
                   이전 회의 설정 불러오기
                 </button>
@@ -440,7 +446,7 @@ export default function MeetingCreatePage() {
                   onChange={(event) => update({ title: event.target.value })}
                 />
 
-                <div className={styles.row}>
+                <div className={styles.row} data-tutorial="meeting-create-basic">
                   <div className={styles.field}>
                     <span className={styles.label}>
                       회의 날짜

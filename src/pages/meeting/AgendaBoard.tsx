@@ -210,7 +210,8 @@ export default function AgendaBoard({
           .join(' · ');
 
   return (
-    <section className={[styles.card, isEditing ? styles.editing : ''].filter(Boolean).join(' ')}>
+    // data-tutorial: QA 147 튜토리얼 3단계 회의 대기 안내가 가리킨다
+    <section className={[styles.card, isEditing ? styles.editing : ''].filter(Boolean).join(' ')} data-tutorial="waiting-agenda">
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <div className={styles.titleRow}>

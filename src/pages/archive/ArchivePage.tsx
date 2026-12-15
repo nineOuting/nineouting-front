@@ -463,7 +463,7 @@ export default function ArchivePage() {
         <p className={styles.description}>지난 회의록을 찾아보고, 내려받거나 관리할 수 있어요.</p>
       </div>
 
-      <section className={styles.card} aria-label="회의록 목록">
+      <section className={styles.card} aria-label="회의록 목록" data-tutorial="archive-table">
         {/* 폴더 탭: 전체와 내가 들어갈 수 있는 폴더, 회의록 수 */}
         <div className={styles.tabs} role="tablist" aria-label="폴더">
           {!loadedTabs && (

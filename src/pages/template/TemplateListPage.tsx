@@ -305,7 +305,7 @@ export default function TemplateListPage() {
           <p className={styles.subtitle}>회의록 양식을 만들고, 수정하거나 관리할 수 있어요.</p>
         </div>
         <div className={styles.headActions}>
-          <button type="button" className={styles.secondaryButton} onClick={() => setIsImportOpen(true)} data-gtm="nn_template_import_open">
+          <button type="button" className={styles.secondaryButton} onClick={() => setIsImportOpen(true)} data-gtm="nn_template_import_open" data-tutorial="tpl-import">
             <Icon src={uploadIcon} size={ICON_SIZE} />
             양식 가져오기
           </button>
@@ -338,14 +338,14 @@ export default function TemplateListPage() {
       )}
 
       {defaults.length > 0 && (
-        <section className={styles.section}>
+        <section className={styles.section} data-tutorial="tpl-default" data-tutorial-fit>
           <h2 className={styles.sectionTitle}>기본 양식</h2>
           <ul className={styles.grid}>{defaults.map(renderCard)}</ul>
         </section>
       )}
 
       {templates && (
-        <section className={styles.section}>
+        <section className={styles.section} data-tutorial="tpl-mine">
           <h2 className={styles.sectionTitle}>내 양식</h2>
           {mine.length > 0 ? (
             <ul className={styles.grid}>{mine.map(renderCard)}</ul>
