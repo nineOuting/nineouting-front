@@ -40,7 +40,8 @@ export function toRoomAgenda(agenda: AgendaResponse): RoomAgenda {
   return {
     id: String(agenda.agendaId),
     title: agenda.title,
-    status: AGENDA_STATUSES[agenda.status],
+    // QA 161 결정할 사항이 없으면 상태가 없다 (보드도 status: null로 온다)
+    status: agenda.decisionPoints.length === 0 ? 'none' : AGENDA_STATUSES[agenda.status],
     decisionPoints: agenda.decisionPoints.map(({ decisionPointId, text }) => ({
       id: String(decisionPointId),
       title: text,
@@ -126,7 +127,8 @@ export function applyBoard(agendas: RoomAgenda[], board: AgendaBoard): RoomAgend
     const opinions = boardAgenda.opinions ?? [];
     return {
       ...agenda,
-      status: AGENDA_STATUSES[boardAgenda.status] ?? agenda.status,
+      // QA 161 결정할 사항이 0개인 안건은 status: null. 회의 중 사항을 더하면 그때부터 상태가 온다
+      status: boardAgenda.status === null ? 'none' : (AGENDA_STATUSES[boardAgenda.status] ?? agenda.status),
       decisionPoints: agenda.decisionPoints.map((decision) => {
         const point = points.get(decision.id);
         if (!point) {

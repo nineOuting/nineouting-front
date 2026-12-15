@@ -83,9 +83,6 @@ function cleanDraft(draft: Agenda[]) {
     if (!agenda.title) {
       errors[agenda.id] = { ...errors[agenda.id], title: '안건을 입력해 주세요' };
     }
-    if (agenda.decisionPoints.length === 0) {
-      errors[agenda.id] = { ...errors[agenda.id], decisions: '결정할 사항을 1개 이상 입력해 주세요' };
-    }
   }
   return { cleaned, errors };
 }
