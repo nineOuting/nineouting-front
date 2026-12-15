@@ -4,18 +4,17 @@ import { errorMessage, isApiError } from '../../api/client';
 import { chooseMeetingTemplate, createMeeting, updateMeeting } from '../../api/meeting';
 import { listMinutesTemplates } from '../../api/minutes';
 import { getMe } from '../../api/user';
-import { getFolder, getWorkspace, listFolderMembers, listFolders } from '../../api/workspace';
+import { getFolder, getWorkspace, listFolderMemberDetails, listFolderMembers, listFolders } from '../../api/workspace';
 import Button from '../../components/Button';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import DatePicker from '../../components/DatePicker';
 import DropdownMenu from '../../components/DropdownMenu';
 import Modal from '../../components/Modal';
 import chevronDownIcon from '../../assets/icons/chevron-down.svg';
-import chevronRightIcon from '../../assets/icons/chevron-right.svg';
 import clockIcon from '../../assets/icons/clock.svg';
 import folderIcon from '../../assets/icons/folder-sm.svg';
-import groupAddIcon from '../../assets/icons/group-add.svg';
 import historyIcon from '../../assets/icons/history.svg';
+import personIcon from '../../assets/icons/person.svg';
 import pinIcon from '../../assets/icons/pin.svg';
 import Icon from '../../components/Icon';
 import TextField from '../../components/TextField';
@@ -23,6 +22,7 @@ import Skeleton from '../../components/Skeleton';
 import Toast, { type ToastMessage } from '../../components/Toast';
 import type { Agenda, Meeting, MeetingBasicInfo, Member } from '../../types/meeting';
 import LoadPreviousSettings, { type PreviousSettings } from './LoadPreviousSettings';
+import MemberPickerMenu from './MemberPickerMenu';
 import { toIsoDate } from '../../utils/calendar';
 import { backToOf } from '../../utils/meetingFormat';
 import styles from './MeetingCreatePage.module.css';
@@ -65,8 +65,8 @@ const EMPTY_FORM: MeetingForm = {
   agendas: [],
 };
 
-type FieldErrors = Partial<Record<'title' | 'date' | 'startTime' | 'endTime', string>>;
-type OpenMenu = 'attendee' | 'startTime' | 'endTime' | 'folder';
+type FieldErrors = Partial<Record<'title' | 'date' | 'startTime' | 'endTime' | 'writer', string>>;
+type OpenMenu = 'writer' | 'startTime' | 'endTime' | 'folder';
 
 function pickBasicInfo({ title, date, startTime, endTime, location, attendees }: MeetingBasicInfo): MeetingBasicInfo {
   return { title, date, startTime, endTime, location, attendees };
@@ -134,7 +134,7 @@ function validate(form: MeetingForm, todayIso: string, initial: MeetingForm): Fi
 
 /**
  * REQ-059~072 회의 생성(프로젝트 폴더 화면 위 창)·정보 수정(회의 대기 화면 위 창). 디자인 Version02 CreateMeetingModal.
- * 회의록 작성자는 만든 사람으로 넣고 대기 화면에서 바꾼다. 안건은 meeting-service가 생성할 때 꼭 받아서 창 안에서 고른다
+ * QA 145 참석자를 따로 고르지 않는다 (폴더 멤버 모두). 회의록 작성자는 만든 사람이 기본이고 폴더 멤버 중에서 바꾼다
  */
 export default function MeetingCreatePage() {
   const navigate = useNavigate();
@@ -162,13 +162,15 @@ export default function MeetingCreatePage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [folderMembers, setFolderMembers] = useState<Member[]>([]);
   const [me, setMe] = useState<Member>();
+  // 작성자 고르기 목록에 이메일을 함께 보여 준다 (없어도 이름으로 고를 수 있다)
+  const [emails, setEmails] = useState<Record<number, string>>({});
   const [openMenu, setOpenMenu] = useState<OpenMenu | null>(null);
   const [isLoadPreviousOpen, setIsLoadPreviousOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
   const closeMenu = useCallback(() => setOpenMenu(null), []);
-  const memberAnchorRef = useRef<HTMLButtonElement>(null);
+  const writerAnchorRef = useRef<HTMLButtonElement>(null);
   const folderAnchorRef = useRef<HTMLButtonElement>(null);
   const startAnchorRef = useRef<HTMLButtonElement>(null);
   const endAnchorRef = useRef<HTMLButtonElement>(null);
@@ -226,6 +228,10 @@ export default function MeetingCreatePage() {
         if (isCurrent) {
           setFolderMembers(members);
           setMe(loginUser);
+          // QA 160 폴더를 바꿨을 때 고른 작성자가 새 폴더 멤버가 아니면 만든 사람으로 되돌린다
+          setForm((prev) =>
+            prev.writer && !members.some(({ userId }) => userId === prev.writer?.userId) ? { ...prev, writer: undefined } : prev,
+          );
         }
       })
       .catch((error: unknown) => {
@@ -233,6 +239,9 @@ export default function MeetingCreatePage() {
           setToast({ text: errorMessage(error), variant: 'error' });
         }
       });
+    listFolderMemberDetails(folderId)
+      .then((details) => isCurrent && setEmails(Object.fromEntries(details.map(({ userId, email }) => [userId, email]))))
+      .catch(() => undefined);
     return () => {
       isCurrent = false;
     };
@@ -281,13 +290,9 @@ export default function MeetingCreatePage() {
     update({ endTime: endFor(form.startTime, nextDuration, form.endTime || fallbackEnd) });
   };
 
-  const toggleAttendee = (member: Member) => {
-    const isSelected = form.attendees.some(({ userId }) => userId === member.userId);
-    const attendees = isSelected
-      ? form.attendees.filter(({ userId }) => userId !== member.userId)
-      : [...form.attendees, member];
-    update({ attendees });
-  };
+  // QA 145, 160 작성자 기본값은 만든 사람. 만든 사람도 이 폴더 멤버가 아니면 직접 골라야 한다
+  const isMeFolderMember = folderMembers.some(({ userId }) => userId === me?.userId);
+  const writer = form.writer ?? (isMeFolderMember ? me : undefined);
 
   const applyPreviousSettings = (settings: PreviousSettings) => {
     update(settings);
@@ -299,6 +304,9 @@ export default function MeetingCreatePage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validate(form, todayIso, initialForm);
+    if (!isEdit && !writer) {
+      nextErrors.writer = '회의록 작성자를 선택해 주세요';
+    }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || isSubmitting) {
       return;
@@ -312,7 +320,7 @@ export default function MeetingCreatePage() {
             ...basicInfo,
             // 디자인 Version02: 안건은 대기 화면에서 정한다 (시작할 때 1개 이상 있어야 한다)
             agendas: form.agendas,
-            writer: form.writer ?? me,
+            writer,
             materials: [],
           });
       // REQ-199 워크스페이스 회의록 기본 양식을 먼저 골라 둔다 (대기 화면에서 바꿀 수 있다). 실패해도 회의는 만들어졌다.
@@ -357,13 +365,19 @@ export default function MeetingCreatePage() {
                 </h1>
                 <p className={styles.subtitle}>
                   {isEdit
-                    ? '바꾸면 참석자에게 알림이 가요. 회의를 시작하기 전까지만 바꿀 수 있어요'
+                    ? '바꾸면 폴더 멤버에게 알림이 가요. 회의를 시작하기 전까지만 바꿀 수 있어요'
                     : '기본 정보만 입력하면 돼요. 안건과 자료는 다음 화면에서 준비해요'}
                 </p>
               </div>
 
               {!isEdit && (
-                <button type="button" className={styles.loadPrevious} onClick={() => setIsLoadPreviousOpen(true)}>
+                // QA 147 튜토리얼 3단계: [이전 회의 설정 불러오기]부터 시작 시간 줄까지 한 테두리로 가리킨다
+                <button
+                  type="button"
+                  className={styles.loadPrevious}
+                  data-tutorial="meeting-create-basic"
+                  onClick={() => setIsLoadPreviousOpen(true)}
+                >
                   <Icon src={historyIcon} size={SMALL_ICON_SIZE} />
                   이전 회의 설정 불러오기
                 </button>
@@ -407,9 +421,8 @@ export default function MeetingCreatePage() {
                           isSelected: folder.folderId === selectedFolderId,
                         }))}
                         onSelect={(id) => {
-                          // 참석자는 폴더마다 달라 폴더를 바꾸면 다시 고른다
+                          // 작성자는 새 폴더 멤버를 받은 뒤 다시 맞춘다 (QA 160)
                           setSelectedFolderId(Number(id));
-                          setForm((prev) => ({ ...prev, attendees: [] }));
                           closeMenu();
                         }}
                         onClose={closeMenu}
@@ -417,7 +430,7 @@ export default function MeetingCreatePage() {
                     )}
                     {/* 피그마 프론트 "회의 정보 수정 창": 폴더 칸은 흐리게, 아래에 "폴더는 바꿀 수 없어요" */}
                     <span className={styles.helper}>
-                      {isEdit ? '폴더는 바꿀 수 없어요' : '프로젝트 화면에서 만들면 자동으로 채워져요'}
+                      {isEdit ? '폴더는 바꿀 수 없어요' : '이 폴더 멤버의 캘린더에 회의가 바로 보여요'}
                     </span>
                   </div>
                 )}
@@ -433,7 +446,7 @@ export default function MeetingCreatePage() {
                   onChange={(event) => update({ title: event.target.value })}
                 />
 
-                <div className={styles.row}>
+                <div className={styles.row} data-tutorial="meeting-create-basic">
                   <div className={styles.field}>
                     <span className={styles.label}>
                       회의 날짜
@@ -561,48 +574,56 @@ export default function MeetingCreatePage() {
                 )}
                 {duration !== 'custom' && errors.endTime && <p className={styles.error}>{errors.endTime}</p>}
 
-                <div className={`${styles.field} ${styles.menuAnchor}`}>
-                  <span className={styles.label}>참석자 (선택)</span>
-                  <button
-                    ref={memberAnchorRef}
-                    type="button"
-                    className={[styles.box, openMenu === 'attendee' ? styles.boxOpen : ''].filter(Boolean).join(' ')}
-                    aria-haspopup="listbox"
-                    aria-expanded={openMenu === 'attendee'}
-                    onClick={() => setOpenMenu((menu) => (menu === 'attendee' ? null : 'attendee'))}
-                  >
-                    <Icon src={groupAddIcon} size={ICON_SIZE} className={styles.leadingIcon} />
-                    {/* 디자인 ParticipantsField: 고른 사람은 칸 안에 이름을 쉼표로 이어 보인다 (칩 대신) */}
-                    {form.attendees.length > 0 ? (
-                      <span className={styles.value}>{form.attendees.map(({ name }) => name).join(', ')}</span>
-                    ) : (
-                      <span className={styles.placeholderText}>참석자 선택</span>
+                {/* QA 145 회의록 작성자: 만든 사람이 기본, 폴더 멤버 중에서 바꾼다. 수정 창에는 없다 (대기 화면에서 바꾼다) */}
+                {!isEdit && (
+                  <div className={`${styles.field} ${styles.menuAnchor}`}>
+                    <span className={styles.label}>회의록 작성자</span>
+                    <button
+                      ref={writerAnchorRef}
+                      type="button"
+                      className={[styles.box, openMenu === 'writer' ? styles.boxOpen : '', errors.writer ? styles.boxError : '']
+                        .filter(Boolean)
+                        .join(' ')}
+                      aria-label="회의록 작성자 선택"
+                      aria-haspopup="listbox"
+                      aria-expanded={openMenu === 'writer'}
+                      onClick={() => setOpenMenu((menu) => (menu === 'writer' ? null : 'writer'))}
+                    >
+                      <Icon src={personIcon} size={ICON_SIZE} className={styles.leadingIcon} />
+                      {writer ? (
+                        <span className={styles.value}>
+                          {writer.name}
+                          {writer.userId === me?.userId ? ' (나)' : ''}
+                        </span>
+                      ) : (
+                        <span className={styles.placeholderText}>작성자 선택</span>
+                      )}
+                      <Icon src={chevronDownIcon} size={ICON_SIZE} className={styles.trailingIcon} />
+                    </button>
+                    {openMenu === 'writer' && (
+                      <MemberPickerMenu
+                        title="폴더 멤버"
+                        emptyText="폴더 멤버가 없어요"
+                        anchorRef={writerAnchorRef}
+                        className={styles.writerMenu}
+                        members={folderMembers}
+                        selectedIds={writer ? [writer.userId] : []}
+                        emails={emails}
+                        footnote="회의록 작성자는 폴더 멤버 중 한 명이에요"
+                        onSelect={(member) => {
+                          update({ writer: member });
+                          closeMenu();
+                        }}
+                        onClose={closeMenu}
+                      />
                     )}
-                    <Icon src={chevronRightIcon} size={ICON_SIZE} className={styles.trailingIcon} />
-                  </button>
-                  {openMenu === 'attendee' && (
-                    <DropdownMenu
-                      label="참석자 선택"
-                      emptyText="폴더 멤버가 없어요"
-                      anchorRef={memberAnchorRef}
-                      items={folderMembers
-                        .filter(({ userId }) => userId !== me?.userId)
-                        .map((member) => ({
-                          id: String(member.userId),
-                          label: member.name,
-                          isSelected: form.attendees.some(({ userId }) => userId === member.userId),
-                        }))}
-                      onSelect={(id) => {
-                        const member = folderMembers.find(({ userId }) => String(userId) === id);
-                        if (member) {
-                          toggleAttendee(member);
-                        }
-                      }}
-                      onClose={closeMenu}
-                    />
-                  )}
-                  <span className={styles.helper}>프로젝트 멤버 중에서 골라요</span>
-                </div>
+                    {errors.writer ? (
+                      <p className={styles.error}>{errors.writer}</p>
+                    ) : (
+                      <span className={styles.helper}>회의를 시작하고 회의록을 정리해요. 폴더 멤버 중에서 바꿀 수 있어요</span>
+                    )}
+                  </div>
+                )}
 
                 <TextField
                   label="장소 (선택)"

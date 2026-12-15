@@ -27,6 +27,7 @@ import { toastFromState } from '../../utils/toastState';
 import FavoritesCard from './FavoritesCard';
 import HomeCalendar from './HomeCalendar';
 import card from './HomeCard.module.css';
+import { initTutorial } from '../../tutorial/tutorialStore';
 import styles from './HomePage.module.css';
 import UpcomingMeetingCard from './UpcomingMeetingCard';
 // 새 워크스페이스 만들기 창 (사이드 바 [새 워크스페이스]와 같은 창, 2026-12-03 QA 119 HomeNewUserPage)
@@ -127,6 +128,10 @@ export default function HomePage() {
         return;
       }
       setMyName(me?.name ?? '');
+      // QA 147 이 브라우저에서 방금 가입한 사람이면 환영 모달을 띄운다
+      if (me) {
+        initTutorial(me.userId, me.email);
+      }
       if (meetings) {
         setWeekCount(meetings.filter((meeting) => meeting.startAt < nextMonday).length);
         setUpcoming(detail);

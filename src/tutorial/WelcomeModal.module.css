@@ -1,0 +1,42 @@
+/* 피그마 WelcomeModal 4764:13376 */
+.card {
+  width: 440px;
+  overflow: hidden;
+  background: var(--bg-page);
+  box-shadow: 0 24px 60px -12px rgb(10 15 23 / 24%);
+}
+
+/* Visual: 브랜드 그라데이션과 "Welcome" 글자 그림 */
+.visual {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: 22px var(--spacing-6) var(--spacing-2);
+}
+
+.title {
+  font-size: 19px;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.description {
+  font-size: var(--font-size-body-md);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-2);
+  padding: 18px var(--spacing-5) var(--spacing-5);
+}

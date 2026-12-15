@@ -2,12 +2,15 @@ import { useState } from 'react';
 import unknownCharacter from '../../assets/characters/unknown.svg';
 import chevronDownIcon from '../../assets/icons/chevron-down.svg';
 import searchIcon from '../../assets/icons/search.svg';
+import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import Icon from '../../components/Icon';
 import TextField from '../../components/TextField';
 import layout from './SettingsLayout.module.css';
 import SettingsLayout from './SettingsLayout';
+import { openTutorial } from '../../tutorial/tutorialStore';
 import styles from './HelpPage.module.css';
+import { useSettingsModal } from './useSettingsModal';
 
 const ICON_SIZE = 20;
 
@@ -40,6 +43,7 @@ const FAQ = [
 export default function HelpPage() {
   const [query, setQuery] = useState('');
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const { close } = useSettingsModal();
   const keyword = query.trim();
   const shown = FAQ.filter(({ question, answer }) => !keyword || question.includes(keyword) || answer.includes(keyword));
 
@@ -75,6 +79,19 @@ export default function HelpPage() {
           );
         })}
       </div>
+      {/* QA 147 튜토리얼은 도움말에서 언제든 다시 열 수 있다 (피그마에 버튼 모양은 없다) */}
+      <Button
+        variant="secondary"
+        size="md"
+        block={false}
+        className={styles.tutorialButton}
+        onClick={() => {
+          close();
+          openTutorial();
+        }}
+      >
+        튜토리얼 다시 보기
+      </Button>
     </SettingsLayout>
   );
 }

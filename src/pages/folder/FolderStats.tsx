@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PENDING_AGENDA_UNAVAILABLE_MESSAGE, type FolderMeetingStat } from '../../api/meeting';
+import chevronRightIcon from '../../assets/icons/chevron-right-sm.svg';
 import deleteIcon from '../../assets/icons/delete-sm.svg';
 import Icon from '../../components/Icon';
 import type { FolderPendingAgenda } from '../../types/workspace';
@@ -9,6 +11,7 @@ const CHART_HEIGHT = 84;
 const STACK_GAP = 4;
 const MAX_UNIT = 14;
 const DELETE_ICON_SIZE = 16;
+const OPEN_ICON_SIZE = 16;
 
 interface FolderStatsProps {
   stats: FolderMeetingStat[];
@@ -20,8 +23,8 @@ interface FolderStatsProps {
 const shortDate = (date: string) => `${date.slice(5, 7)}/${date.slice(8, 10)}`;
 
 /**
- * 피그마 Page 8 StatsRow: 안건 결정률(REQ-200) + 남은 안건(REQ-051, 188), 예정 시간 초과(REQ-200).
- * 그래프는 최근 끝난 회의 6개. 회의가 하나도 없으면 그래프 대신 안내 문구
+ * 피그마 Page 8 StatsRow: 안건 결정률(REQ-200) + 남은 안건(REQ-051, 188), 결정된 안건(QA 150, 예정 시간 초과 카드를 바꿈).
+ * 그래프와 결정된 안건은 최근 끝난 회의 6개. 회의가 하나도 없으면 그래프 대신 안내 문구
  */
 export default function FolderStats({ stats, pendingAgendas, onDiscardPending }: FolderStatsProps) {
   // 누르면 제목 전체와 결정할 사항을 펼쳐 본다
@@ -32,15 +35,10 @@ export default function FolderStats({ stats, pendingAgendas, onDiscardPending }:
   // 안건 1개 높이. 가장 많은 회의도 84px 안에 들어가게 줄인다
   const unit = Math.min(MAX_UNIT, (CHART_HEIGHT - STACK_GAP * 2) / maxAgendas);
 
-  const overruns = stats.filter((stat) => stat.actualMinutes > stat.scheduledMinutes);
-  const averageOver =
-    overruns.length === 0
-      ? 0
-      : Math.round(overruns.reduce((sum, stat) => sum + stat.actualMinutes - stat.scheduledMinutes, 0) / overruns.length);
-  const plannedAverage =
-    stats.length === 0 ? 0 : Math.round(stats.reduce((sum, stat) => sum + stat.scheduledMinutes, 0) / stats.length);
-  const maxMinutes = Math.max(1, ...stats.map((stat) => Math.max(stat.actualMinutes, stat.scheduledMinutes)));
-  const minuteHeight = (minutes: number) => (minutes / maxMinutes) * CHART_HEIGHT;
+  // 결정된 안건: 회의 일시 최신순, 한 회의 안은 안건 순서
+  const decidedAgendas = [...stats]
+    .reverse()
+    .flatMap((stat) => (stat.decidedAgendas ?? []).map((title, index) => ({ key: `${stat.meetingId}-${index}`, title, stat })));
 
   return (
     <div className={styles.row}>
@@ -145,41 +143,39 @@ export default function FolderStats({ stats, pendingAgendas, onDiscardPending }:
         </div>
       </section>
 
-      <section className={styles.overrunCard} aria-label="예정 시간 초과">
-        <div className={styles.head}>
-          <p className={styles.label}>예정 시간 초과</p>
-          <p className={styles.value}>
-            {stats.length === 0 ? '-' : `${stats.length}회 중 ${overruns.length}회 초과`}
-            {overruns.length > 0 && <span className={styles.caption}>초과할 때 평균 +{averageOver}분</span>}
+      <section className={styles.decidedCard} aria-label="결정된 안건">
+        <div className={styles.pendingHead}>
+          <p className={styles.titleGroup}>
+            <span className={styles.label}>결정된 안건</span>
+            {stats.length > 0 && <span className={styles.description}>최근 {stats.length}회</span>}
           </p>
+          <span className={decidedAgendas.length === 0 ? styles.countBadgeNeutral : styles.countBadge}>
+            {decidedAgendas.length}개
+          </span>
         </div>
-        {stats.length > 0 && (
-          <>
-            <div className={styles.chart}>
-              {stats.map((stat) => (
-                <div key={stat.meetingId} className={styles.bar} title={`${stat.title} ${stat.actualMinutes}분 / 예정 ${stat.scheduledMinutes}분`}>
-                  <div className={styles.area}>
-                    <span
-                      className={`${styles.segment} ${stat.actualMinutes > stat.scheduledMinutes ? styles.over : styles.excluded}`}
-                      style={{ height: Math.max(2, minuteHeight(stat.actualMinutes)) }}
-                    />
-                  </div>
-                  <span className={styles.tick}>{shortDate(stat.date)}</span>
-                </div>
-              ))}
-              <span className={styles.plannedLine} style={{ bottom: `calc(${minuteHeight(plannedAverage)}px + 24px)` }} />
-            </div>
-            <div className={styles.legend}>
-              <span className={styles.legendItem}>
-                <span className={`${styles.dot} ${styles.over}`} />
-                예정 초과
-              </span>
-              <span className={styles.legendItem}>
-                <span className={styles.dashed} />
-                예정 {plannedAverage}분
-              </span>
-            </div>
-          </>
+        {decidedAgendas.length === 0 ? (
+          <p className={styles.empty}>아직 결정된 안건이 없어요.</p>
+        ) : (
+          <ul className={styles.pendingList}>
+            {decidedAgendas.map(({ key, title, stat }) => (
+              <li key={key}>
+                {/* 누르면 그 회의의 회의록 확인 화면 (특정 안건 위치로 옮기지 않는다) */}
+                <Link to={`/meetings/${stat.meetingId}`} className={styles.decidedRow}>
+                  <span className={styles.pendingText}>
+                    <span className={styles.pendingTitle} title={title}>
+                      {title}
+                    </span>
+                    <span className={styles.pendingMeta}>
+                      {stat.title}
+                      <span className={styles.separator} aria-hidden="true" />
+                      {stat.date.replaceAll('-', '.')}
+                    </span>
+                  </span>
+                  <Icon src={chevronRightIcon} size={OPEN_ICON_SIZE} className={styles.openIcon} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>

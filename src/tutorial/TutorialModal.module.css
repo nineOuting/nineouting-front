@@ -1,0 +1,271 @@
+/* 피그마 TutorialModal 4793:14008 (800 x 540) */
+.card {
+  width: 800px;
+  height: 540px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -12px rgb(10 15 23 / 24%);
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px var(--spacing-6);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.symbol {
+  display: block;
+  width: 18px;
+  height: 14px;
+}
+
+.brandName {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-lg);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: var(--spacing-1);
+  color: var(--text-secondary);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 왼쪽 단계 목록 */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  width: 280px;
+  flex-shrink: 0;
+  padding: 18px var(--spacing-4);
+  background: var(--gray-50);
+  border-right: 1px solid var(--border-default);
+}
+
+/* 피그마 TutorialProgress */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--spacing-3) 14px;
+  background: var(--bg-surface-muted);
+  border-radius: 6px;
+}
+
+.progressText {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-secondary);
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.progressTrack {
+  position: relative;
+  width: 170px;
+  height: 4px;
+  overflow: hidden;
+  background: var(--gray-200);
+  border-radius: 2px;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--info-default);
+  transition: width 0.4s ease-out;
+}
+
+.progressCount {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* 묶음 사이 6px 틈 (피그마 Gap) + 목록 4px 간격 */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin-top: 6px;
+}
+
+.groupLabel {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-tertiary);
+}
+
+/* 피그마 TutorialChecklistItem */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.item:hover {
+  background: var(--neutral-ghost-hover);
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+
+.itemLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
+}
+
+.now,
+.now:hover {
+  background: var(--secondary-ghost-hover);
+}
+
+.now .dot {
+  background: var(--primary-default);
+}
+
+.now .itemLabel {
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-default);
+}
+
+.done .dot {
+  background: var(--text-disabled);
+}
+
+.done .itemLabel {
+  color: var(--text-tertiary);
+}
+
+/* 피그마 DoneCheck: 초록 원에 흰 체크, 60% */
+.doneCheck {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--success-default);
+  opacity: 0.6;
+}
+
+/* 오른쪽 단계 설명 */
+.detail {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px var(--spacing-6) 0;
+}
+
+.visual {
+  display: block;
+  width: 472px;
+  height: 228px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  animation: visual-in 0.5s ease-out;
+}
+
+@keyframes visual-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual {
+    animation: none;
+  }
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-6);
+}
+
+.title {
+  font-size: var(--font-size-heading-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-primary);
+}
+
+.description {
+  font-size: var(--font-size-body-md);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-secondary);
+}
+
+.line {
+  display: block;
+}
+
+/* 피그마 Actions: 위에서 414px */
+.actions {
+  position: absolute;
+  top: 414px;
+  left: var(--spacing-6);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+}
+
+/* 피그마 GhostButton: 40px, 보라 굵은 글자 */
+.later {
+  height: var(--button-md-height);
+  padding: 0 var(--button-md-padding-x);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--primary-default);
+}
+
+.later:hover {
+  background: var(--secondary-ghost-hover);
+}

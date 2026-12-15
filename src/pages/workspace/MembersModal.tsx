@@ -21,6 +21,8 @@ interface MembersModalProps {
   onAdd: () => void;
   /** 추가 줄 아래에 덧붙일 내용 (워크스페이스: 초대 링크 줄) */
   afterAdd?: ReactNode;
+  /** QA 147 튜토리얼 말풍선이 가리킬 이름 (추가 줄) */
+  addRowTutorial?: string;
   /** 소유자만 초대, 제외, 양도를 할 수 있다 (REQ-033) */
   canManage: boolean;
   /** 소유권 양도 줄을 보여 줄지 (기본: canManage). 폴더는 폴더 소유자가 양도한다 (REQ-043) */
@@ -42,6 +44,7 @@ export default function MembersModal({
   onInputChange,
   onAdd,
   afterAdd,
+  addRowTutorial,
   canManage,
   canTransfer = canManage,
   ownershipLabel,
@@ -59,7 +62,7 @@ export default function MembersModal({
     <Dialog title="멤버 관리" description={description} width="md" onClose={onClose}>
       {help && <div className={styles.help}>{help}</div>}
       {canManage && (
-        <form className={styles.addRow} onSubmit={handleSubmit} noValidate>
+        <form className={styles.addRow} onSubmit={handleSubmit} noValidate data-tutorial={addRowTutorial}>
           <TextField
             type={inputType}
             aria-label={inputPlaceholder}

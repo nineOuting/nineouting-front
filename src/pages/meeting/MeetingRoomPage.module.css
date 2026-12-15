@@ -94,81 +94,129 @@
   color: var(--text-secondary);
 }
 
+/* 디자인 QA 163 CardRow: 회색 바탕 위 카드 세 칸 (안건 312 · 요약 · 전사 334), 사이 8, 위아래 4 좌우 8 */
 .body {
   display: flex;
   flex: 1;
+  gap: var(--spacing-2);
   min-height: 0;
+  padding: var(--spacing-1) var(--spacing-2);
+  background: var(--bg-surface-muted);
 }
 
 .agendaNav {
   flex-shrink: 0;
-  width: 240px;
-  overflow-y: auto;
-  background: var(--bg-sidebar, var(--bg-surface-muted));
+  width: 312px;
+  min-height: 0;
 }
 
-/* 가운데: 위 알림 줄 + 내용. 아래 녹음 바에 가리지 않게 아래 여백을 넉넉히 */
+/* 가운데: 위 알림 줄 + 요약 카드 */
 .board {
   position: relative;
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-2);
   min-width: 0;
-  overflow-y: auto;
-  border-right: var(--border-width-default) solid var(--border-default);
+  min-height: 0;
 }
 
 .boardContent {
-  padding: var(--spacing-6) var(--spacing-6) 120px;
+  flex: 1;
+  min-height: 0;
 }
 
-/* 디자인 07 Live 가운데 내용: 1440 기준 폭 724px. 넓은 화면에서는 이 폭으로 묶고 가운데에 둔다 (회의 대기와 같은 방식, SCRUM-365) */
-.boardContent > * {
-  width: 100%;
-  max-width: 724px;
-  margin-inline: auto;
-}
-
+/* TranscriptCard: 334 폭, 둥근 12 */
 .sidePanel {
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
-  width: 420px;
+  width: 334px;
   min-height: 0;
-  padding: var(--spacing-6) var(--spacing-6) 0;
   overflow: hidden;
+  background: var(--bg-surface-raised);
+  border-radius: 12px;
 }
 
 /* 2026-11-29 사용자 요청: 실시간 전사 탭일 때 오른쪽 패널은 연보라 바탕 (넵넵 AI 탭은 말풍선이 연보라라 흰 바탕 그대로) */
 .sidePanelTranscript {
-  background: var(--bg-page);
+  background: var(--bg-panel);
 }
 
-/* 디자인 07 PanelTabs: 밑줄 탭, 탭 사이 4px (SCRUM-365) */
-.tabs {
+/* PanelHeader: 높이 72, 좌우 24, 아래 줄, 탭과 닫기 버튼 양 끝 */
+.panelHeader {
   display: flex;
   flex-shrink: 0;
-  gap: var(--spacing-1);
-  margin-bottom: var(--spacing-5, 20px);
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  padding: 0 var(--padding-card, 24px);
   border-bottom: var(--border-width-default) solid var(--border-default);
 }
 
-/* 디자인 PanelTab: 위 8, 아래 12, 좌우 12 (밑줄 포함 높이 46) */
+.panelBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--spacing-6) var(--spacing-6) 0;
+}
+
+/* TranscriptList: 위 24, 좌우 12 */
+.panelBodyTranscript {
+  padding: var(--spacing-6) var(--spacing-3) 0;
+}
+
+/* PanelTabList: 사이 12 */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+/* PanelTab: 고르지 않은 탭은 B2 SemiBold 회색, 둥근 칩 */
 .tab {
-  padding: var(--spacing-2) var(--spacing-3) var(--spacing-3);
-  border-bottom: 2px solid transparent;
-  font-size: var(--font-size-body-lg);
-  line-height: var(--line-height-body-lg);
-  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-body-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-body-md);
+  letter-spacing: var(--letter-spacing-base);
+  color: var(--text-tertiary);
+  white-space: nowrap;
 }
 
 .tab:hover {
   color: var(--text-primary);
 }
 
-/* 디자인 PanelTab 선택: B1 Bold, 링크 파랑 글자와 밑줄 */
+/* 고른 탭: B1 Bold, 진한 회색 */
 .tabActive {
-  border-bottom-color: var(--interactive-selected-border);
+  padding: 3px var(--spacing-3);
+  font-size: var(--font-size-body-lg);
   font-weight: var(--font-weight-bold);
-  color: var(--text-link);
+  line-height: var(--line-height-body-lg);
+  color: var(--text-secondary);
+}
+
+/* CloseTranscriptButton: 28, 아이콘 20 */
+.panelClose {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+}
+
+.panelClose:hover {
+  background: var(--neutral-ghost-hover);
 }
 
 .leaveNote {
@@ -180,12 +228,6 @@
   border-radius: var(--radius-md);
   font-size: var(--font-size-caption);
   color: var(--text-secondary);
-}
-
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-2);
 }
 
 /* 디자인 Live_22 NewDot: 확인하지 않은 용어가 있을 때 탭 이름 옆 점 */

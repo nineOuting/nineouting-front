@@ -52,6 +52,7 @@ export function toRoomAgenda(agenda: AgendaResponse): RoomAgenda {
     todos: [],
     opinions: [],
     openIssues: [],
+    addedDuringMeeting: agenda.addedDuringMeeting,
   };
 }
 

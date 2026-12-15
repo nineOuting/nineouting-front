@@ -15,7 +15,7 @@ interface AgendaEditorProps {
   /** 폴더의 남은 안건 (다른 회의가 불러간 것은 빼고 넘긴다) */
   pendingAgendas: PendingAgenda[];
   onChange: (agendas: Agenda[]) => void;
-  /** REQ-130 참석자가 아니면 보기만 한다 (펼쳐 보기만 된다) */
+  /** REQ-130 고칠 수 없으면(시작 뒤) 보기만 한다 (펼쳐 보기만 된다) */
   readOnly?: boolean;
 }
 

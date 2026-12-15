@@ -26,6 +26,8 @@ export type RoomMessage =
   | { type: 'lineAgenda'; data: LineAgendaResponse }
   // 할 일 완료 체크가 바뀜. data = 체크한 할 일 항목 번호 전체
   | { type: 'todoChecks'; data: string[] }
+  // QA 152 회의방에 누가 들어오거나 나감. data = 지금 들어와 있는 사용자 번호 전체
+  | { type: 'presence'; data: number[] }
   // REQ-191 전사 속 용어 목록이 바뀜. data = ai-service가 보낸 것 그대로 (늘 전체)
   | { type: 'transcriptTerms'; data: TranscriptTerms };
 

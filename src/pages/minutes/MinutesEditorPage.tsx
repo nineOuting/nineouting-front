@@ -67,7 +67,7 @@ const HISTORY_ICON_SIZE = 20;
 const HISTORY_MERGE_MS = 1000;
 const HISTORY_LIMIT = 100;
 // MSG-037~040
-const SHARED_MESSAGE = '넵! 참석자 모두에게 회의록을 공유했어요.';
+const SHARED_MESSAGE = '넵! 폴더 멤버 모두에게 회의록을 공유했어요.';
 const SHARE_FAILED_MESSAGE = '회의록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 const SAVE_FAILED_MESSAGE = '임시저장하지 못했어요. 잠시 후 다시 시도해 주세요.';
 const DOWNLOAD_FAILED_MESSAGE = '파일을 다운로드하지 못했어요. 잠시 후 다시 시도해 주세요.';
@@ -370,7 +370,8 @@ export default function MinutesEditorPage() {
   }
 
   const isWriter = minutes.writer.userId === myId;
-  const templateName = templates.find((template) => template.templateId === minutes.templateId)?.name;
+  // 내 양식 목록에 없는 양식(다른 사람의 양식, 튜토리얼 데모)은 회의록에 실린 양식 이름을 쓴다
+  const templateName = templates.find((template) => template.templateId === minutes.templateId)?.name ?? minutes.template?.name;
   const meta = [
     { icon: scheduleIcon, label: scheduleLabel(minutes.meetingStartAt, meeting?.endAt) },
     ...(minutes.location ? [{ icon: locationIcon, label: minutes.location }] : []),
@@ -602,6 +603,7 @@ export default function MinutesEditorPage() {
                 disabled={isDrafting}
                 onClick={() => setDialog('share')}
                 data-gtm="nn_minutes_complete_click"
+                data-tutorial="minutes-complete"
               >
                 작성 완료
               </button>
@@ -729,7 +731,7 @@ export default function MinutesEditorPage() {
               {minutes.status === 'WRITING' && minutes.draftStatus === 'SUCCEEDED' && isWriter && (
                 <p className={styles.aiDraftNotice} role="status">
                   <Icon src={autoAwesomeIcon} size={AI_NOTICE_ICON_SIZE} className={styles.aiDraftIcon} />
-                  AI가 만든 초안이라 틀린 부분이 있을 수 있어요. 다듬고 [작성 완료]를 누르면 참여자 모두에게 공개돼요.
+                  AI가 만든 초안이라 틀린 부분이 있을 수 있어요. 다듬고 [작성 완료]를 누르면 폴더 멤버 모두에게 공개돼요.
                 </p>
               )}
               {/* 다른 참석자에게는 작성자가 정리 중이라고 (MSG-072) */}

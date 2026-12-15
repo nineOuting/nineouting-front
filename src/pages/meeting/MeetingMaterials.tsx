@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { errorMessage } from '../../api/client';
-import {
-  deleteMaterial,
-  listMaterials,
-  uploadMaterial,
-  type MaterialSearchStatus,
-  type MeetingMaterial,
-} from '../../api/meeting';
+import { deleteMaterial, listMaterials, uploadMaterial, type MeetingMaterial } from '../../api/meeting';
 import closeIcon from '../../assets/icons/close-sm.svg';
 // 디자인 MaterialItem PdfIcon: 파일 형식과 상관없이 모든 자료에 같은 아이콘
 import fileIcon from '../../assets/icons/pdf.svg';
@@ -16,7 +10,8 @@ import uploadIcon from '../../assets/icons/upload.svg';
 import Button from '../../components/Button';
 import Dialog from '../../components/Dialog';
 import Icon from '../../components/Icon';
-import { DOCUMENT_ACCEPT, documentType } from '../../utils/documentTypes';
+import { DOCUMENT_ACCEPT, documentType, formatSize } from '../../utils/documentTypes';
+import MaterialList from './MaterialList';
 import styles from './MeetingMaterials.module.css';
 
 const ICON_SIZE = 20;
@@ -26,28 +21,6 @@ const UPLOAD_ICON_SIZE = 32;
 // REQ-067 50MB 이하 파일만 (MSG-067). 서버도 다시 확인한다
 const MAX_MATERIAL_BYTES = 50 * 1024 * 1024;
 const SEARCH_STATUS_POLL_MS = 5000;
-
-/**
- * REQ-187 검색 상태 (MSG-078~080, 디자인 06 상태 모음 "사전 자료 AI 검색 상태").
- * 검색 가능, 준비 중은 크기 옆에 짧게, 안 되는 것은 크기 대신 이유를 문장으로 보여 준다
- */
-const SEARCH_STATUS: Record<MaterialSearchStatus, { text: string; isWarning?: boolean }> = {
-  PREPARING: { text: '검색 준비 중…' },
-  READY: { text: '검색 가능' },
-  // MSG-078
-  UNREADABLE: { text: '읽을 수 없는 파일이에요. 파일 형식을 확인해 주세요.', isWarning: true },
-  // MSG-079
-  TOO_LARGE: { text: '내용이 약 100쪽을 넘어 AI 검색에서 빠졌어요.', isWarning: true },
-  // MSG-080
-  FAILED: { text: 'AI 검색 준비에 실패했어요. 파일을 지우고 다시 올려 주세요.', isWarning: true },
-};
-
-function formatSize(bytes: number) {
-  if (bytes < 1024 * 1024) {
-    return `${Math.max(1, Math.round(bytes / 1024))}KB`;
-  }
-  return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
-}
 
 /** 올리기 창의 파일 하나 (디자인 "올리는 중", "올리기 실패") */
 interface Upload {
@@ -63,7 +36,7 @@ interface Upload {
 
 interface MeetingMaterialsProps {
   meetingId: number;
-  /** 참석자만 올린다. 지우기는 서버가 올린 사람, 회의를 만든 사람인지 확인한다 */
+  /** 폴더 멤버가 시작 전에 올린다. 지우기는 서버가 올린 사람, 회의를 만든 사람인지 확인한다 */
   canUpload: boolean;
   /** 디자인 MeetingWaiting_UploadMaterials: 머리말 [올리기]로 여는 창 */
   isUploadOpen: boolean;
@@ -72,6 +45,8 @@ interface MeetingMaterialsProps {
   onCountChange?: (count: number) => void;
   /** [완료]로 창을 닫은 뒤 알림 (되돌리기를 누르면 방금 올린 자료를 지운다) */
   onUploaded?: (count: number, undo: () => void) => void;
+  /** 내려받기 실패 (MSG-040 토스트) */
+  onDownloadError: () => void;
 }
 
 let nextUploadKey = 1;
@@ -87,6 +62,7 @@ export default function MeetingMaterials({
   onUploadClose,
   onCountChange,
   onUploaded,
+  onDownloadError,
 }: MeetingMaterialsProps) {
   const [materials, setMaterials] = useState<MeetingMaterial[] | null>(null);
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -207,41 +183,15 @@ export default function MeetingMaterials({
   return (
     <>
       {materials && materials.length > 0 ? (
-        <ul className={styles.list}>
-          {materials.map((material) => {
-            const status = material.searchStatus ? SEARCH_STATUS[material.searchStatus] : undefined;
-            return (
-              <li key={material.materialId} className={styles.item}>
-                <Icon
-                  src={fileIcon}
-                  size={ICON_SIZE}
-                  className={styles.fileIcon}
-                />
-                <a className={styles.texts} href={material.downloadUrl} aria-label={`${material.fileName} 내려받기`}>
-                  <span className={styles.name}>{material.fileName}</span>
-                  {status?.isWarning ? (
-                    <span className={styles.warning}>{status.text}</span>
-                  ) : (
-                    <span className={styles.meta}>
-                      {formatSize(material.size)}
-                      {status && ` · ${status.text}`}
-                    </span>
-                  )}
-                </a>
-                {canUpload && (
-                  <button
-                    type="button"
-                    className={styles.remove}
-                    aria-label={`${material.fileName} 삭제`}
-                    onClick={() => void remove(material)}
-                  >
-                    <Icon src={closeIcon} size={ICON_SIZE} />
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <MaterialList
+          meetingId={meetingId}
+          materials={materials}
+          // 회의 전에는 AI 검색 상태, 회의가 끝난 뒤(회의록 확인)에는 올린 사람 (QA 149)
+          meta={canUpload ? 'search' : 'uploader'}
+          onRemove={canUpload ? (material) => void remove(material) : undefined}
+          onDownloadError={onDownloadError}
+          className={styles.list}
+        />
       ) : (
         <p className={styles.empty}>{materials ? '아직 올린 자료가 없어요' : '자료를 불러오는 중이에요'}</p>
       )}
@@ -254,7 +204,7 @@ export default function MeetingMaterials({
       {isUploadOpen && (
         <Dialog
           title="사전 자료 올리기"
-          description="회의 전에 함께 볼 자료를 올려 주세요. 참여자 모두 볼 수 있어요"
+          description="회의 전에 함께 볼 자료를 올려 주세요. 폴더 멤버 모두 볼 수 있어요"
           width="md"
           hideClose={isUploading}
           onClose={isUploading ? () => undefined : cancelUpload}

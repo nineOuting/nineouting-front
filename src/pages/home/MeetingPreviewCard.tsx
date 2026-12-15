@@ -59,7 +59,7 @@ function dateOf(dateTime: string) {
 
 /**
  * REQ-019 캘린더의 회의를 누르면 보이는 미리보기 카드 (디자인 HomeMeetingPreviewPage):
- * 회의명, 일시, 장소, 폴더, 참석자와 [회의 열기]
+ * 회의명, 일시, 장소, 폴더, 참석자(진행 중, 끝난 회의만)와 [회의 열기]
  */
 export default function MeetingPreviewCard({ meeting, anchor, folderColor, onOpen, onClose }: MeetingPreviewCardProps) {
   const state = previewState(meeting);
@@ -133,7 +133,8 @@ export default function MeetingPreviewCard({ meeting, anchor, folderColor, onOpe
           {meeting.workspaceName} / {meeting.folderName}
         </li>
       </ul>
-      {detail && (
+      {/* QA 151: 예정, 진행 안 된 회의는 참석자 프로필, 인원수를 보이지 않는다 (회의 초대가 없어지고 폴더 멤버 모두의 회의) */}
+      {detail && (state === 'live' || state === 'ended') && (
         <AvatarStack members={detail.attendees.map(toMember)} max={AVATAR_MAX} label={`참석자 ${detail.attendees.length}명`} />
       )}
       <Button variant="secondary" size="md" block onClick={onOpen}>

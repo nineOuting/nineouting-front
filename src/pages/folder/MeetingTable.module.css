@@ -243,3 +243,9 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+/* QA 152 예정, 진행 안 된 회의는 참여자가 없어 줄표 */
+.noAttendees {
+  font-size: var(--font-size-body-md);
+  color: var(--text-disabled);
+}
