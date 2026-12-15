@@ -147,9 +147,11 @@ export default function WorkspaceMembersModal({
         setEmailError(undefined);
       }}
       onAdd={invite}
+      // QA 147 튜토리얼 1단계: 이메일 초대 줄과 링크 줄을 함께 가리킨다
+      addRowTutorial="ws-invite"
       afterAdd={
         // 피그마 InviteLinkRow: 링크 칸 + [링크 복사], 아래 안내
-        <div className={styles.linkRow}>
+        <div className={styles.linkRow} data-tutorial="ws-invite">
           <div className={styles.linkField}>
             <TextField
               aria-label="초대 링크"

@@ -1,4 +1,5 @@
 import { getAccessToken } from '../auth/tokenStore';
+import { demoResponse, demoStream, isDemoPath } from '../tutorial/demoApi';
 
 // 서버에 닿지 못했거나 응답 형식이 다를 때 쓰는 코드 (서버 에러 코드와 겹치지 않게 프론트 전용 이름을 쓴다)
 export const NETWORK_ERROR = 'NETWORK_ERROR';
@@ -67,6 +68,10 @@ async function refreshOrExpire() {
 
 /** user-service 등 백엔드 API 호출. 응답 형식은 { success, data, message, code } (docs/coding-conventions.md 4장) */
 export async function request<T = void>(method: Method, path: string, body?: unknown): Promise<T> {
+  // QA 147 튜토리얼 데모 회의, 회의록은 서버에 묻지 않고 여기서 답한다
+  if (isDemoPath(path)) {
+    return demoResponse(method, path) as T;
+  }
   try {
     return await send<T>(method, path, body);
   } catch (error) {
@@ -147,6 +152,10 @@ export async function downloadFile(path: string): Promise<{ blob: Blob; fileName
  * signal로 끊으면 AbortError를 그대로 던진다
  */
 export async function openStream(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
+  // QA 147 튜토리얼 연습 회의는 서버에 묻지 않는다
+  if (isDemoPath(path)) {
+    return demoStream(path, body);
+  }
   const post = () => {
     const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'text/event-stream' };
     const accessToken = getAccessToken();

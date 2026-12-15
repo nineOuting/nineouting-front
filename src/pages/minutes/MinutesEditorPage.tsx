@@ -370,7 +370,8 @@ export default function MinutesEditorPage() {
   }
 
   const isWriter = minutes.writer.userId === myId;
-  const templateName = templates.find((template) => template.templateId === minutes.templateId)?.name;
+  // 내 양식 목록에 없는 양식(다른 사람의 양식, 튜토리얼 데모)은 회의록에 실린 양식 이름을 쓴다
+  const templateName = templates.find((template) => template.templateId === minutes.templateId)?.name ?? minutes.template?.name;
   const meta = [
     { icon: scheduleIcon, label: scheduleLabel(minutes.meetingStartAt, meeting?.endAt) },
     ...(minutes.location ? [{ icon: locationIcon, label: minutes.location }] : []),
@@ -602,6 +603,7 @@ export default function MinutesEditorPage() {
                 disabled={isDrafting}
                 onClick={() => setDialog('share')}
                 data-gtm="nn_minutes_complete_click"
+                data-tutorial="minutes-complete"
               >
                 작성 완료
               </button>

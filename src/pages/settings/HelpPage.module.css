@@ -59,3 +59,8 @@
   color: var(--text-secondary);
 }
 
+
+/* QA 147 [튜토리얼 다시 보기] */
+.tutorialButton {
+  align-self: flex-start;
+}

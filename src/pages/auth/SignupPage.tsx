@@ -29,6 +29,7 @@ import { TERMS, type TermsKey } from '../../constants/terms';
 import { formatSeconds, useCountdown } from '../../hooks/useCountdown';
 import { useTimedLock } from '../../hooks/useTimedLock';
 import auth from './auth.module.css';
+import { rememberSignup } from '../../tutorial/tutorialStore';
 import styles from './SignupPage.module.css';
 
 type Step = 'email' | 'code' | 'info';
@@ -199,6 +200,8 @@ export default function SignupPage() {
     setIsSubmitting(true);
     try {
       await signup(email, password, name.trim());
+      // QA 147 이 사람이 처음 로그인해 홈에 오면 환영 모달을 띄운다
+      rememberSignup(email);
       navigate('/signup/complete', { replace: true });
     } catch (error) {
       // 인증 후 30분이 지나면 서버가 인증 완료 표시를 지우므로 처음부터 다시 인증받게 한다

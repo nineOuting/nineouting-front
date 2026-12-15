@@ -81,7 +81,7 @@ export default function DefaultTemplateCard({
 
   return (
     // 피그마 Page 8 SummaryBar의 DefaultTemplate: "기본 양식 {이름} [변경]"
-    <span className={styles.inline}>
+    <span className={styles.inline} data-tutorial="ws-default-template">
       <span className={styles.label}>기본 양식</span>
       <span className={styles.name}>{name}</span>
       {isOwner ? (

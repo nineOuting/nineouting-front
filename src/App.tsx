@@ -23,6 +23,8 @@ import { settingsPath } from './pages/settings/useSettingsModal';
 import AppShell from './components/AppShell';
 import ChannelLauncher from './components/ChannelLauncher';
 import TooltipLayer from './components/TooltipLayer';
+import PracticeMeetingPage from './tutorial/PracticeMeetingPage';
+import TutorialLayer from './tutorial/TutorialLayer';
 import InvitationPage from './pages/workspace/InvitationPage';
 import InviteLinkPage from './pages/workspace/InviteLinkPage';
 import WorkspacePage from './pages/workspace/WorkspacePage';
@@ -38,6 +40,8 @@ function RootLayout() {
     <>
       <TooltipLayer />
       <Outlet />
+      {/* QA 147 온보딩 튜토리얼: 환영 모달, 튜토리얼 모달, 화면 위 말풍선 */}
+      <TutorialLayer />
       <ChannelLauncher />
     </>
   );
@@ -134,6 +138,15 @@ const router = createBrowserRouter(
         >
           <Route path="edit" element={<MeetingCreatePage />} />
         </Route>
+        {/* QA 147 튜토리얼 4단계 연습 회의 (회의실처럼 AppShell 밖) */}
+        <Route
+          path="/tutorial/practice"
+          element={
+            <RequireAuth>
+              <PracticeMeetingPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="/meetings/:meetingId/room"
           element={

@@ -68,7 +68,7 @@ export default function DefaultTemplateModal({
         </>
       }
     >
-      <ul className={galleryStyles.grid}>
+      <ul className={galleryStyles.grid} data-tutorial="ws-template-picker">
         {templates.map((template) => {
           const isSelected = template.templateId === pickedId;
           return (

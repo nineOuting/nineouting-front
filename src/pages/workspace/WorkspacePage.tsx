@@ -60,6 +60,7 @@ import WorkspaceMembersModal from './WorkspaceMembersModal';
 import WorkspaceSettingsModal from './WorkspaceSettingsModal';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
 import TransferOwnerDialog from './TransferOwnerDialog';
+import { useTutorialTour } from '../../tutorial/tutorialStore';
 import templateStyles from './DefaultTemplateCard.module.css';
 import styles from './WorkspacePage.module.css';
 
@@ -158,6 +159,18 @@ export default function WorkspacePage() {
   const closeToast = useCallback(() => setToast(null), []);
   const closeDialog = () => setDialog(null);
   const closeSwitcher = useCallback(() => setIsSwitcherOpen(false), []);
+  // QA 147 튜토리얼 1단계 첫 말풍선: 멤버 관리 창을 바로 열어 초대 줄을 가리키고, 다음 말풍선으로 가면 닫는다
+  const tour = useTutorialTour();
+  const isInviteTour = tour?.step === 1 && tour.index === 0;
+  const wasInviteTourRef = useRef(false);
+  useEffect(() => {
+    if (isInviteTour) {
+      setDialog({ type: 'members' });
+    } else if (wasInviteTourRef.current) {
+      setDialog(null);
+    }
+    wasInviteTourRef.current = isInviteTour;
+  }, [isInviteTour]);
   const closeFolderMenu = useCallback(() => setMenuFolderId(null), []);
   const switcherAnchorRef = useRef<HTMLButtonElement>(null);
   const isOwner = Boolean(workspace?.isOwner);
@@ -477,7 +490,12 @@ export default function WorkspacePage() {
           {workspace.description && <p className={styles.workspaceDescription}>{workspace.description}</p>}
         </div>
         <div className={styles.pageActions}>
-          <button type="button" className={styles.newFolder} onClick={() => setDialog({ type: 'newFolder' })}>
+          <button
+            type="button"
+            className={styles.newFolder}
+            data-tutorial="ws-new-folder"
+            onClick={() => setDialog({ type: 'newFolder' })}
+          >
             <Icon src={addIcon} size={ICON_SIZE} />새 폴더
           </button>
           {/* 피그마 Page 8 MoreButton: 워크스페이스 설정, 내 프로필, 나가기 */}
