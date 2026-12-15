@@ -826,6 +826,31 @@ export default function MeetingRoomPage() {
     }
   };
 
+  /**
+   * QA 163 회의 중 할 일 직접 추가. 새 itemId(manual-...)로 고친 할 일을 보내면 ai-service가 근거 없이도 보드에 남긴다
+   * (agenda-opinions-contract.md 5.5). 보드가 다시 오기 전에 먼저 화면에 넣고, 실패하면 뺀다
+   */
+  const addTodo = async (agendaId: string, task: string) => {
+    const itemId = `manual-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const added: RoomTodo = { id: itemId, task, assigneeStatus: 'UNASSIGNED', assigneeUserId: null, evidenceSeqs: [], edited: true };
+    const update = (change: (todos: RoomTodo[]) => RoomTodo[]) =>
+      setAgendas((prev) => prev.map((agenda) => (agenda.id === agendaId ? { ...agenda, todos: change(agenda.todos) } : agenda)));
+    update((todos) => [...todos, added]);
+    try {
+      await editAgendaItem(meetingIdNumber, 'todos', itemId, {
+        agendaId: Number(agendaId),
+        task,
+        assigneeName: null,
+        assigneeUserId: null,
+        dueText: null,
+        evidenceSeqs: [],
+      });
+    } catch (error) {
+      showError(error);
+      update((todos) => todos.filter(({ id }) => id !== itemId));
+    }
+  };
+
   /** REQ-091 [무시]·REQ-092 [확인]. 같은 알림은 다시 띄우지 않고 ai-service에 알린다 (회의록 작성자만 연다) */
   const dismissNotice = () => {
     closedOffTopicRef.current = offTopicKeyRef.current;
@@ -948,7 +973,8 @@ export default function MeetingRoomPage() {
     }
   };
   const overMinutes = plannedMinutes > 0 ? Math.floor(elapsedSeconds / 60) - plannedMinutes : 0;
-  const leftAgendaCount = agendas.filter(({ status }) => status !== 'decided').length;
+  // QA 161 상태가 없는 안건(결정할 사항 0개)은 결론 안 난 안건으로 세지 않는다
+  const leftAgendaCount = agendas.filter(({ status }) => status !== 'decided' && status !== 'none').length;
   // 안건을 언제부터 얼마나 이야기했는지: 그 안건으로 나뉜 첫 전사 줄부터 지금(지난 안건은 마지막 줄)까지
   const agendaLines = focusedAgenda ? transcript.filter(({ seq }) => lineAgendas[seq] === focusedAgenda.id) : [];
   const startedAtMs = detail.startedAt ? new Date(detail.startedAt).getTime() : undefined;
@@ -1105,6 +1131,11 @@ export default function MeetingRoomPage() {
               onSaveTodo={(todo, change) => {
                 if (focusedAgenda) {
                   void saveTodo(focusedAgenda.id, todo, change);
+                }
+              }}
+              onAddTodo={(task) => {
+                if (focusedAgenda) {
+                  void addTodo(focusedAgenda.id, task);
                 }
               }}
               todoPeople={todoPeople}
@@ -1302,7 +1333,7 @@ export default function MeetingRoomPage() {
           // 30초가 지나면 백엔드가 무시로 보낸다
           onExpire={closeSuggestion}
           onRegister={() => {
-            // 제안에는 결정할 사항이 없어 안건 추가 창을 제목만 채워 연다 (결정할 사항 1개 이상 필수)
+            // 제안에는 결정할 사항이 없어 안건 추가 창을 제목만 채워 연다
             setAddAgendaTitle(suggestion.title);
             closeSuggestion();
           }}

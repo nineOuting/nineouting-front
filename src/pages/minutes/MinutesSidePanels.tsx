@@ -35,7 +35,8 @@ export interface AgendaSummary {
   summary: string[];
   /** 주요 의견 (의견·근거) */
   opinions?: string[];
-  status?: AgendaStatusCode;
+  /** QA 161 결정할 사항이 0개인 안건은 null */
+  status?: AgendaStatusCode | null;
   decisions?: AgendaDecision[];
   /** 아직 합의되지 않은 부분 (우려·질문) */
   openIssues?: string[];
@@ -56,6 +57,10 @@ const DECISION_LABELS: Record<AgendaStatusCode, string> = {
 
 /** 안건 고르기 목록의 작은 상태 글: 결정 / 미결 / 논의 전 (QA 61, 논의만 하고 결정이 없으면 미결) */
 function agendaStateLabel(agenda: AgendaSummary) {
+  // QA 161 결정할 사항이 없는 안건은 상태를 보이지 않는다
+  if (agenda.status === null || agenda.decisions?.length === 0) {
+    return '';
+  }
   const undecided = agenda.decisions?.filter(({ status }) => status === 'UNDECIDED').length ?? 0;
   if (undecided > 0) {
     return '미결';
@@ -175,7 +180,7 @@ export default function MinutesSidePanels({ agendas, lines }: MinutesSidePanelsP
                             >
                               <span className={[styles.pickerDot, label === '결정' ? styles.pickerDotFilled : ''].filter(Boolean).join(' ')} />
                               <span className={styles.pickerTexts}>
-                                <span className={styles.pickerState}>{label}</span>
+                                {label && <span className={styles.pickerState}>{label}</span>}
                                 <span className={styles.pickerTitle}>
                                   {agendaIndex + 1}. {agenda.title}
                                 </span>

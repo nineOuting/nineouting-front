@@ -1,5 +1,6 @@
 /** REQ-086 안건 상태: 논의 중 / 논의 전 / 결정 / 미결 / 결정 확인 필요(AI가 결정인지 확신하지 못함) */
-export type AgendaStatus = 'discussing' | 'notStarted' | 'decided' | 'undecided' | 'decisionCheck';
+/** none: 결정할 사항이 0개라 상태가 없는 안건 (QA 161, ai-service가 status: null로 보낸다) */
+export type AgendaStatus = 'discussing' | 'notStarted' | 'decided' | 'undecided' | 'decisionCheck' | 'none';
 
 /** REQ-124 결정할 사항 상태: 결정 / 미결 / 논의 전 / 결정 확인 필요 */
 export type DecisionStatus = 'decided' | 'undecided' | 'notDiscussed' | 'decisionCheck';
