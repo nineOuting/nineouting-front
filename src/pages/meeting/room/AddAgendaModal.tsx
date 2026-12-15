@@ -8,8 +8,6 @@ import useCloseGuard from '../../../components/useCloseGuard';
 const TITLE_MAX_LENGTH = 100;
 // MSG-029
 const EMPTY_TITLE_MESSAGE = '안건 제목을 입력해 주세요.';
-// meeting-service는 결정할 사항을 1개 이상 받는다 (AddAgendaRequest @NotEmpty, 2026-10-23 결정). 창에서는 받지 않으므로 이 문구를 대신 보낸다
-const PLACEHOLDER_DECISION = '결정할 사항';
 
 interface AddAgendaModalProps {
   /** 새 안건 제안(REQ-091)에서 열면 제안된 제목을 채워 둔다 */
@@ -31,7 +29,8 @@ export default function AddAgendaModal({ initialTitle = '', onCancel, onAdd }: A
     if (!title.trim()) {
       return;
     }
-    onAdd(title.trim(), [PLACEHOLDER_DECISION]);
+    // QA 161 결정할 사항 0개 안건을 받으므로 빈 목록으로 보낸다 (예전에는 '결정할 사항' 문구를 채워 보냈다)
+    onAdd(title.trim(), []);
   };
 
   return (

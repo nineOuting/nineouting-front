@@ -41,6 +41,10 @@ interface StatusPillProps {
 
 /** REQ-086 안건 상태 표시 */
 export default function StatusPill({ status, soft = false }: StatusPillProps) {
+  // QA 161 상태가 없는 안건(결정할 사항 0개)은 그리지 않는다
+  if (status === 'none') {
+    return null;
+  }
   return (
     <span className={[styles.pill, styles[status], soft ? styles.soft : ''].filter(Boolean).join(' ')}>
       <Icon src={ICONS[status]} size={ICON_SIZE} />
@@ -62,6 +66,9 @@ const BADGE_TONES: Record<PillTone, string> = {
  * 디자인 Badge: 아이콘 없이 글자만, 모서리 4px. 회의 끝내기 창의 남은 안건 상태 (디자인 07 Live_17, SCRUM-365)
  */
 export function StatusBadge({ status }: { status: AgendaStatus }) {
+  if (status === 'none') {
+    return null;
+  }
   return <span className={[styles.badge, BADGE_TONES[status]].join(' ')}>{LABELS[status]}</span>;
 }
 

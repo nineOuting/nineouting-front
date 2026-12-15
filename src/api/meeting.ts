@@ -162,7 +162,8 @@ export interface BoardTodo {
 
 export interface BoardAgenda {
   agendaId: number;
-  status: AgendaStatusCode;
+  /** QA 161 결정할 사항이 0개인 안건은 null (회의 중 사항을 더하면 그때부터 상태가 온다) */
+  status: AgendaStatusCode | null;
   summary?: BoardSummarySentence[];
   decisionPoints?: BoardDecisionPoint[];
   opinions?: BoardOpinion[];
@@ -485,7 +486,7 @@ export function resumeMeeting(meetingId: number) {
   return request('POST', `/api/meetings/${meetingId}/resume`);
 }
 
-/** REQ-090 회의 도중 안건 추가 (회의록 작성자). 결정할 사항은 1개 이상 */
+/** REQ-090 회의 도중 안건 추가 (회의록 작성자). 결정할 사항은 0~5개 (QA 161) */
 /** REQ-173 회의 중 안건 이름 고치기 (회의록 작성자) */
 export function renameMeetingAgenda(meetingId: number, agendaId: number, title: string) {
   return request<AgendaResponse>('PUT', `/api/meetings/${meetingId}/agendas/${agendaId}`, { title });

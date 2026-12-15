@@ -6,6 +6,7 @@ import AiNoticeLabel from '../../../components/AiNoticeLabel';
 import EmptyState from '../../../components/EmptyState';
 import Icon from '../../../components/Icon';
 import type { AgendaStatus, RoomAgenda, RoomTodo } from '../../../types/meetingRoom';
+import AddTodo from './AddTodo';
 import TodoList, { type AssigneePeople, type TodoChange } from './TodoList';
 import styles from './AgendaFocus.module.css';
 
@@ -20,6 +21,8 @@ const AGENDA_STATUS_LABELS: Record<AgendaStatus, string> = {
   undecided: '미결 안건',
   notStarted: '아직 논의 전',
   decisionCheck: '결정 확인 필요',
+  // QA 161 결정할 사항이 없는 안건은 상태를 보이지 않는다
+  none: '',
 };
 
 /** 안건을 언제부터 얼마나 논의했는지 (전사 줄의 안건 분류로 계산) */
@@ -38,6 +41,8 @@ interface AgendaFocusProps {
   timing?: AgendaTiming;
   canEdit: boolean;
   onSaveTodo: (todo: RoomTodo, change: TodoChange) => void;
+  /** QA 163 회의록 작성자가 회의 중 할 일을 직접 더한다 (근거 발언 없음). 연습 회의는 넘기지 않는다 */
+  onAddTodo?: (task: string) => void;
   /** 할 일 담당자 선택 창 목록 (회의 참석자 → 워크스페이스 멤버) */
   todoPeople?: AssigneePeople;
   /** 오른쪽 전사, 넵넵 AI 패널이 닫혀 있으면 요약 머리 오른쪽 끝에 다시 여는 버튼을 둔다 */
@@ -57,6 +62,7 @@ export default function AgendaFocus({
   timing,
   canEdit,
   onSaveTodo,
+  onAddTodo,
   todoPeople,
   isPanelOpen,
   onOpenPanel,
@@ -85,14 +91,21 @@ export default function AgendaFocus({
         </div>
       );
     }
+    const chipText = [
+      isCurrent ? '지금 논의 중' : AGENDA_STATUS_LABELS[agenda.status],
+      timing && (isCurrent ? `${timing.minutes}분째` : `${timing.since}부터 ${timing.minutes}분 논의`),
+    ]
+      .filter(Boolean)
+      .join(' · ');
     return (
       <div className={styles.reading}>
         <div className={styles.context}>
-          <p className={[styles.agendaChip, isCurrent ? styles.agendaChipLive : ''].filter(Boolean).join(' ')}>
-            {isCurrent && <span className={styles.liveDot} aria-hidden="true" />}
-            {isCurrent ? '지금 논의 중' : AGENDA_STATUS_LABELS[agenda.status]}
-            {timing && (isCurrent ? ` · ${timing.minutes}분째` : ` · ${timing.since}부터 ${timing.minutes}분 논의`)}
-          </p>
+          {chipText && (
+            <p className={[styles.agendaChip, isCurrent ? styles.agendaChipLive : ''].filter(Boolean).join(' ')}>
+              {isCurrent && <span className={styles.liveDot} aria-hidden="true" />}
+              {chipText}
+            </p>
+          )}
           <h1 className={styles.agendaTitle}>{agenda.title}</h1>
         </div>
 
@@ -149,6 +162,7 @@ export default function AgendaFocus({
             ) : (
               <p className={styles.todoEmpty}>회의에서 할 일이 나오면 담당자·기한과 함께 여기에 모여요</p>
             )}
+            {canEdit && onAddTodo && <AddTodo onAdd={onAddTodo} />}
           </section>
         )}
       </div>
