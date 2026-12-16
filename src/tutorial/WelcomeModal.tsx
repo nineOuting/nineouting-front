@@ -1,5 +1,6 @@
 import Button from '../components/Button';
 import Modal from '../components/Modal';
+import { track } from '../utils/track';
 import welcomeVisual from '../assets/tutorial/welcome-visual.png';
 import styles from './WelcomeModal.module.css';
 
@@ -10,8 +11,18 @@ interface WelcomeModalProps {
 
 /** QA 147 가입 후 홈에서 처음 뜨는 환영 모달 (피그마 WelcomeModal 4764:13376) */
 export default function WelcomeModal({ onStart, onLater }: WelcomeModalProps) {
+  // 튜토리얼 GTM 이벤트: [튜토리얼 시작하기]는 tutorial_start, [나중에 할게요]나 X로 닫으면 tutorial_later
+  const start = () => {
+    track('tutorial_start');
+    onStart();
+  };
+  const later = () => {
+    track('tutorial_later');
+    onLater();
+  };
+
   return (
-    <Modal labelledBy="welcome-title" onClose={onLater} className={styles.card}>
+    <Modal labelledBy="welcome-title" onClose={later} className={styles.card}>
       <img src={welcomeVisual} alt="" className={styles.visual} />
       <div className={styles.body}>
         <h2 id="welcome-title" className={styles.title}>
@@ -24,10 +35,10 @@ export default function WelcomeModal({ onStart, onLater }: WelcomeModalProps) {
         </p>
       </div>
       <div className={styles.footer}>
-        <Button variant="secondary" size="md" block={false} onClick={onLater}>
+        <Button variant="secondary" size="md" block={false} onClick={later}>
           나중에 할게요
         </Button>
-        <Button size="md" block={false} onClick={onStart}>
+        <Button size="md" block={false} onClick={start}>
           튜토리얼 시작하기
         </Button>
       </div>
