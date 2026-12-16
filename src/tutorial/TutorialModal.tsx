@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import Button from '../components/Button';
 import Icon from '../components/Icon';
 import Modal from '../components/Modal';
@@ -5,6 +6,7 @@ import closeIcon from '../assets/icons/close-sm.svg';
 import doneCheckIcon from '../assets/tutorial/done-check.svg';
 import doneVisual from '../assets/tutorial/done.png';
 import symbolIcon from '../assets/tutorial/symbol.svg';
+import { track } from '../utils/track';
 import { TUTORIAL_STEPS } from './tutorialSteps';
 import { TUTORIAL_STEP_COUNT, type TutorialStepNo } from './tutorialStore';
 import styles from './TutorialModal.module.css';
@@ -46,14 +48,29 @@ export default function TutorialModal({ step, completed, onSelect, onGo, onClose
   const info = step === 'done' ? null : TUTORIAL_STEPS.find((item) => item.step === step);
   const groups = [...new Set(TUTORIAL_STEPS.map((item) => item.group))];
 
+  // 튜토리얼 GTM 이벤트: 완료 화면이 뜨면 tutorial_complete
+  useEffect(() => {
+    if (step === 'done') {
+      track('tutorial_complete');
+    }
+  }, [step]);
+
+  // [다음에 하기]나 X로 닫으면 tutorial_skip (보고 있던 단계). 완료 화면에서 닫는 것은 건너뛰기가 아니다
+  const close = () => {
+    if (step !== 'done') {
+      track('tutorial_skip', { step });
+    }
+    onClose();
+  };
+
   return (
-    <Modal labelledBy="tutorial-title" onClose={onClose} className={styles.card}>
+    <Modal labelledBy="tutorial-title" onClose={close} className={styles.card}>
       <div className={styles.header}>
         <div className={styles.brand}>
           <img src={symbolIcon} alt="" className={styles.symbol} />
           <span className={styles.brandName}>넵넵 튜토리얼</span>
         </div>
-        <button type="button" className={styles.close} aria-label="튜토리얼 닫기" onClick={onClose}>
+        <button type="button" className={styles.close} aria-label="튜토리얼 닫기" onClick={close}>
           <Icon src={closeIcon} size={CLOSE_ICON_SIZE} />
         </button>
       </div>
@@ -109,10 +126,17 @@ export default function TutorialModal({ step, completed, onSelect, onGo, onClose
           <div className={styles.actions}>
             {info ? (
               <>
-                <Button size="md" block={false} onClick={() => onGo(info.step)}>
+                <Button
+                  size="md"
+                  block={false}
+                  onClick={() => {
+                    track('tutorial_step_click', { step: info.step });
+                    onGo(info.step);
+                  }}
+                >
                   {info.actionLabel}
                 </Button>
-                <button type="button" className={styles.later} onClick={onClose}>
+                <button type="button" className={styles.later} onClick={close}>
                   다음에 하기
                 </button>
               </>
