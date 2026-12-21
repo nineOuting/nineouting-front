@@ -19,8 +19,7 @@
 3. [전체 아키텍처](#전체-아키텍처)
 4. [AWS 구성](#aws-구성)
 5. [배포 흐름](#배포-흐름)
-6. [이 레포(프론트엔드)](#이-레포프론트엔드)
-7. [팀 소개](#팀-소개)
+6. [팀 소개](#팀-소개)
 
 <br>
 
@@ -123,47 +122,6 @@
 
 ![전체 구조](docs/readme/10-architecture.png)
 
-```mermaid
-flowchart LR
-    U["사용자 브라우저"]
-
-    subgraph Edge["진입"]
-        CF["CloudFront"]
-        S3W["S3<br/>화면 정적 파일"]
-        ALB["ALB"]
-    end
-
-    subgraph App["application"]
-        USER["user"]
-        WS["workspace"]
-        MEET["meeting"]
-        MIN["minutes"]
-        NOTI["notification"]
-        ADMIN["admin"]
-        REDIS[("Redis<br/>Pub/Sub · TTL · 캐시")]
-    end
-
-    subgraph AI["ai"]
-        STT["STT<br/>실시간 전사"]
-        AIS["AI<br/>정리 · RAG"]
-    end
-
-    subgraph Data["데이터 · 메시지"]
-        RDS[("RDS PostgreSQL<br/>서비스별 DB")]
-        SNS["SNS"]
-        SQS["SQS FIFO<br/>서비스별 큐"]
-    end
-
-    U -->|화면| CF --> S3W
-    CF -->|"API · WebSocket"| ALB
-    ALB --> USER & WS & MEET & MIN & NOTI & ADMIN
-    ALB -->|"음성 WebSocket"| STT
-    MEET <--> AIS
-    STT --> MEET
-    App --> RDS
-    App -->|이벤트 발행| SNS --> SQS -->|서비스별 구독| App
-```
-
 | 구성 | 쓰는 이유 |
 |---|---|
 | MSA (서비스 5개 + AI·STT) | 한 서비스의 장애가 회의 전체로 번지지 않도록 나눴습니다. DB도 서비스마다 따로 둡니다. |
@@ -178,34 +136,6 @@ flowchart LR
 ![인프라 설계: 운영 수준 멀티 AZ와 DEV 구성](docs/readme/11-infra-multi-az.png)
 
 ![EKS 네임스페이스 구성](docs/readme/13-eks.png)
-
-```mermaid
-flowchart TB
-    U["사용자"] --> R53["Route 53<br/>nepnep.app"]
-    R53 --> CF["CloudFront<br/>ACM 인증서 · HTTPS"]
-
-    CF -->|"기본 경로<br/>OAC"| S3F["S3<br/>프론트 정적 파일 (비공개)"]
-    CF -->|"/api · /ws<br/>캐시 안 함"| ALB["ALB<br/>ALB Controller가 Ingress로 관리"]
-
-    subgraph VPC["VPC"]
-        ALB
-        subgraph EKS["EKS 클러스터 1개 · 네임스페이스로 역할 분리"]
-            NS1["application<br/>서비스 5개 · admin · Redis"]
-            NS2["ai<br/>AI · STT (KEDA 확장)"]
-            NS3["observability<br/>Alloy · Loki · Tempo · Prometheus · Grafana"]
-            NS4["argocd · external-secrets<br/>배포 · 비밀값"]
-        end
-        RDS[("RDS PostgreSQL 16")]
-    end
-
-    ALB --> NS1 & NS2
-    NS1 & NS2 --> RDS
-    NS1 <--> MQ["SNS · SQS FIFO · DLQ"]
-    NS1 --> SES["SES<br/>메일 발송"]
-    NS4 --> SM["Secrets Manager"]
-    NS3 --> S3O["S3<br/>로그 · 트레이스 보관"]
-    ECR["ECR<br/>검사를 통과한 이미지"] --> EKS
-```
 
 | 영역 | 구성 | 쓰는 이유 |
 |---|---|---|
@@ -229,64 +159,11 @@ flowchart TB
 
 ![배포 흐름](docs/readme/15-deploy-flow.png)
 
-```mermaid
-flowchart LR
-    subgraph CI["GitHub Actions"]
-        B["빌드 · 테스트"] --> T["Trivy 검사<br/>HIGH·CRITICAL이면 중단"] --> E["ECR 게시<br/>digest 기록"]
-    end
-    E --> REL["정식 릴리스 v1.0.N<br/>다시 빌드하지 않음"]
-    REL --> PR["infra 레포<br/>digest 변경 PR"]
-    PR --> ARGO["Argo CD<br/>Git과 클러스터를 맞춤"]
-    ARGO --> POD["파드 digest 확인"]
-```
-
 - **digest로 배포**: 태그는 덮어쓸 수 있어서, 이미지 내용으로 만든 digest를 배포 설정에 적습니다. 문제가 생기면 직전 digest로 되돌립니다.
 - **GitOps**: 서버에 직접 배포하지 않고 Git에 기록하면 Argo CD가 맞춰 줍니다. 무엇이 떠 있는지 Git에 남습니다.
 - **Trivy**: 기반 이미지에 남은 취약점(예: xz 백도어)을 게시 전에 막습니다.
 
 ![검사한 이미지를 그대로 배포](docs/readme/16-digest.png)
-
-프론트엔드는 이미지 대신 정적 파일을 배포합니다. 자세한 내용은 [DEV-DEPLOY.md](DEV-DEPLOY.md)에 있습니다.
-
-```mermaid
-flowchart LR
-    D["dev 병합"] --> BUILD["npm ci · build"] --> OIDC["OIDC로<br/>임시 권한"] --> UP["S3 업로드<br/>assets 먼저, index.html 마지막"] --> INV["CloudFront<br/>캐시 갱신 · 결과 비교"]
-```
-
-<br>
-
-## 이 레포(프론트엔드)
-
-### 기술 스택
-- React 19 · TypeScript · Vite
-- React Router
-- CSS Modules
-- Oxlint
-
-### 폴더 구조
-
-```
-src/
-├── api/          # 서비스별 API 호출
-├── auth/         # 로그인 상태, 토큰 보관
-├── components/   # 공통 UI 컴포넌트
-├── meeting/      # 회의 중 실시간 전사(STT) WebSocket
-├── pages/        # 화면 (home, meeting, minutes, folder, workspace, settings ...)
-├── tutorial/     # 온보딩 튜토리얼
-├── hooks/ · utils/ · types/ · constants/
-└── main.tsx
-```
-
-### 로컬 실행
-
-```bash
-npm ci
-npm run dev      # 개발 서버
-npm run build    # 타입 검사 + 빌드
-npm run lint
-```
-
-개발 서버에서는 Vite가 `/api`, `/ws` 요청을 백엔드로 넘깁니다.
 
 <br>
 
